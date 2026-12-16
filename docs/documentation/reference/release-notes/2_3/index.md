@@ -92,7 +92,16 @@ This implements [PR #3712](https://github.com/operaton/operaton/pull/3712),
 
 ### Database Schema
 
-_TBD_
+Operaton 2.3 raises the database schema version from **7.25** to **7.26**. As of 2.3.0-M1 the tables, columns and
+indexes do not change: the upgrade scripts `<database>_engine_7.25_to_7.26.sql` only record the new version in
+`ACT_GE_SCHEMA_LOG`.
+
+Run the upgrade script for your database, or apply the Liquibase changelog, so that `ACT_GE_SCHEMA_LOG`
+reports the version that matches the engine. The scripts are part of the `operaton-sql-scripts-7.26.0.tar.gz`
+asset of the GitHub release. See [Database schema](../../../installation/database-schema.md) for the update procedure.
+
+The new schema version was introduced by [PR #4123](https://github.com/operaton/operaton/pull/4123)
+([#4122](https://github.com/operaton/operaton/issues/4122)).
 
 ### REST API
 
@@ -116,4 +125,27 @@ Deprecated methods within packages containing the segment `.impl.` are considere
 
 ## Versions & Compatibility
 
-_TBD_
+### Java
+
+Operaton requires **Java 17** as the minimum version.
+
+Operaton is tested and supported on **Java 17**, **Java 21**, and **Java 25**.
+
+### Spring
+
+Operaton is based on:
+
+- **Spring Boot 4.1.3**
+- **Spring Framework 7.0.11**
+
+### Quarkus Extension
+
+The Operaton Quarkus extension is based on **Quarkus 3.40.2.1 LTS**.
+
+### Distributions
+
+The Tomcat distribution is based on **Tomcat 11.0.30**.
+
+The WildFly distribution is based on **WildFly 42.0.1.Final**.
+
+_TBD: further compatibility details._
