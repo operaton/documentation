@@ -456,6 +456,15 @@ The following non-test dependencies have been upgraded since Operaton 2.1:
 
 ## Patch Releases
 
+### 2.2.3
+
+#### Dependency Upgrades
+
+- Apache Tomcat `11.0.29` → `11.0.30` for the Tomcat distribution, and Quarkus `3.40.1.2` → `3.40.2.1` for the Quarkus extension. (#4245, #4189, #4280)
+- Scripting engines: Groovy `5.1.3` → `5.1.4` and Jython `2.7.4` → `2.7.5`. (#4211)
+- JDBC drivers: PostgreSQL `42.7.14` → `42.7.15` and SQL Server `13.6.2.jre11` → `13.6.3.jre11`. (#4180, #4194)
+- Routine maintenance updates, among them MyBatis `3.5.19` → `3.5.20`, `netty` `4.2.21.Final` → `4.2.22.Final`, `jackson-bom` (Jackson 3) `3.1.8` → `3.1.10`, `resteasy-bom` `7.0.6.Final` → `7.0.7.Final`, `httpclient5` `5.6.5` → `5.6.6`, `weld-servlet-shaded` `6.0.4.Final` → `6.0.5.Final` and `joda-time` `2.15.1` → `2.15.2`. (#4183, #4245, #4250, #4264)
+
 ### 2.2.2
 
 #### Security Vulnerabilities
