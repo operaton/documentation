@@ -460,6 +460,7 @@ The following non-test dependencies have been upgraded since Operaton 2.1:
 
 #### Dependency Upgrades
 
+- Spring Boot `4.1.3` → `4.1.4` and Spring Framework `7.0.11` → `7.0.12` for the Spring Boot starter and the Spring integration, plus logback `1.6.8` → `1.6.10`. (#4302)
 - Apache Tomcat `11.0.29` → `11.0.30` for the Tomcat distribution, and Quarkus `3.40.1.2` → `3.40.2.1` for the Quarkus extension. (#4245, #4189, #4280)
 - Scripting engines: Groovy `5.1.3` → `5.1.4` and Jython `2.7.4` → `2.7.5`. (#4211)
 - JDBC drivers: PostgreSQL `42.7.14` → `42.7.15` and SQL Server `13.6.2.jre11` → `13.6.3.jre11`. (#4180, #4194)
