@@ -102,4 +102,8 @@ Operaton and its compatible Spring Boot Starter always share the same version. E
     <td>2.2.2</td>
     <td>4.1.3</td>
   </tr>
+  <tr>
+    <td>2.2.3</td>
+    <td>4.1.4</td>
+  </tr>
 </table>

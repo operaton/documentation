@@ -103,6 +103,10 @@ Only these default combinations are recommended (and supported) by Operaton.
     <td>2.2.2</td>
     <td>3.40.1.2 (LTS)</td>
   </tr>
+  <tr>
+    <td>2.2.3</td>
+    <td>3.40.2.1 (LTS)</td>
+  </tr>
 </table>
 
 In case a certain Quarkus version has a bug, you can override the existing Quarkus version by adding the following
