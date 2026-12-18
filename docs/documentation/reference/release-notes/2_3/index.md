@@ -135,8 +135,8 @@ Operaton is tested and supported on **Java 17**, **Java 21**, and **Java 25**.
 
 Operaton is based on:
 
-- **Spring Boot 4.1.3**
-- **Spring Framework 7.0.11**
+- **Spring Boot 4.1.4**
+- **Spring Framework 7.0.12**
 
 ### Quarkus Extension
 
