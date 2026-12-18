@@ -51,7 +51,7 @@ Add the logback dependency
 <dependency>
   <groupId>ch.qos.logback</groupId>
   <artifactId>logback-classic</artifactId>
-  <version>1.6.8</version>
+  <version>1.6.10</version>
 </dependency>
 ```
 
