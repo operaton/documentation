@@ -1,4 +1,6 @@
 ---
+# This page already lists its sub pages by hand.
+hide_child_pages: true
 
 title: "MCP Server"
 sidebar_position: 170
