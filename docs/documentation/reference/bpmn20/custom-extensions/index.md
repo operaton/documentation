@@ -1,4 +1,6 @@
 ---
+# This page already lists its sub pages by hand.
+hide_child_pages: true
 
 title: Extension Reference
 sidebar_position: 50
