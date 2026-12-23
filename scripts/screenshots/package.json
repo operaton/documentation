@@ -1,0 +1,16 @@
+{
+  "name": "operaton-docs-screenshots",
+  "private": true,
+  "type": "module",
+  "description": "Capture harness for the Operaton web application screenshots in this documentation.",
+  "scripts": {
+    "up": "docker compose up -d --wait",
+    "down": "docker compose down -v",
+    "seed": "node fixtures/seed.mjs",
+    "capture": "node capture.mjs",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

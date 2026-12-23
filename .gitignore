@@ -39,3 +39,10 @@ docs/superpowers/
 __pycache__/
 *.pyc
 *.pyo
+
+# Screenshot capture harness
+scripts/screenshots/node_modules/
+scripts/screenshots/package-lock.json
+
+# superpowers execution workspace (not committed)
+.superpowers/
