@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 600" width="880" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">The External Task Pattern</title>
+  <desc id="desc">Completing the user task creates an external task with topic Address Validation in the external task list of the process engine; an address validation worker fetches and locks it and later completes it, so the process continues.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .task-label { font-size: 13px; font-weight: 500; text-anchor: middle; fill: #1e293b; }
+      .annotation { font-size: 12px; fill: #475569; }
+      .heading { font-size: 13px; font-weight: 700; fill: #334155; }
+      .zone { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: 0.06em; }
+      .et-label { font-size: 12px; text-anchor: middle; fill: #ffffff; }
+      .et-label-new { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .step-title { font-size: 13px; font-weight: 700; fill: #0a607c; }
+      .step-title-end { font-size: 13px; font-weight: 700; fill: #0a607c; text-anchor: end; }
+      .code { font-size: 12px; fill: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .code-end { font-size: 12px; fill: #334155; text-anchor: end; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .note { font-size: 11px; font-style: italic; fill: #475569; }
+      .badge { fill: #0a607c; }
+      .badge-text { font-size: 12px; font-weight: 700; text-anchor: middle; fill: #ffffff; }
+      .worker-label { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #1f5f3b; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .glyph { fill: none; stroke: #1e293b; stroke-width: 1.25; }
+      .flow { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .list { fill: #f8fafc; stroke: #0f7b9d; stroke-width: 1.5; }
+      .et { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .et-new { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 2; stroke-dasharray: 5 3; }
+      .step { stroke: #0a607c; stroke-width: 2; fill: none; stroke-dasharray: 7 5; }
+      .boundary { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 2 4; }
+      .app { fill: #eaf6ef; stroke: #359962; stroke-width: 1.5; }
+    </style>
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-step" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a607c"/>
+    </marker>
+    <!-- task type glyphs -->
+    <g id="user-glyph">
+      <circle class="glyph" cx="0" cy="-4" r="4"/>
+      <path class="glyph" d="M-7,8 v-2 a7,6 0 0 1 14,0 v2 z"/>
+    </g>
+    <g id="service-glyph">
+      <circle cx="0" cy="0" r="6.5" fill="none" stroke="#1e293b" stroke-width="3" stroke-dasharray="2.6 2.5"/>
+      <circle class="glyph" cx="0" cy="0" r="5"/>
+      <circle class="glyph" cx="0" cy="0" r="2.2"/>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="879" height="599" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- zone labels and engine / worker boundary -->
+  <g id="zones">
+    <text class="zone" x="32" y="40">PROCESS ENGINE</text>
+    <line class="boundary" x1="24" y1="452" x2="856" y2="452"/>
+    <text class="zone" x="32" y="476">EXTERNAL WORKER</text>
+  </g>
+
+  <!-- BPMN process fragment -->
+  <g id="process">
+    <line class="flow" x1="120" y1="120" x2="198" y2="120" marker-end="url(#arrow-flow)"/>
+    <g id="task-provide-shipping-address">
+      <rect class="task" x="200" y="80" width="130" height="80" rx="10"/>
+      <use href="#user-glyph" x="216" y="96"/>
+      <text class="task-label" x="265" y="125">Provide Shipping</text>
+      <text class="task-label" x="265" y="142">Address</text>
+    </g>
+    <line class="flow" x1="330" y1="120" x2="418" y2="120" marker-end="url(#arrow-flow)"/>
+    <g id="task-validate-address">
+      <text class="annotation" x="420" y="56">Type: external</text>
+      <text class="annotation" x="420" y="72">Topic: Address Validation</text>
+      <rect class="task" x="420" y="80" width="130" height="80" rx="10"/>
+      <use href="#service-glyph" x="436" y="96"/>
+      <text class="task-label" x="485" y="125">Validate Address</text>
+    </g>
+    <line class="flow" x1="550" y1="120" x2="640" y2="120" marker-end="url(#arrow-flow)"/>
+  </g>
+
+  <!-- external task list in the engine -->
+  <g id="external-task-list">
+    <text class="heading" x="240" y="294">External Task List</text>
+    <rect class="list" x="240" y="304" width="440" height="96" rx="10"/>
+    <rect class="et" x="256" y="320" width="116" height="64" rx="8"/>
+    <text class="et-label" x="314" y="340">External Task:</text>
+    <text class="et-label" x="314" y="356">Employee</text>
+    <text class="et-label" x="314" y="372">Onboarding</text>
+    <rect class="et" x="384" y="320" width="116" height="64" rx="8"/>
+    <text class="et-label" x="442" y="340">External Task:</text>
+    <text class="et-label" x="442" y="356">Shipping</text>
+    <text class="et-label" x="442" y="372">Scheduling</text>
+    <rect class="et-new" x="512" y="320" width="116" height="64" rx="8"/>
+    <text class="et-label-new" x="570" y="340">External Task:</text>
+    <text class="et-label-new" x="570" y="356">Address</text>
+    <text class="et-label-new" x="570" y="372">Validation</text>
+    <text class="heading" x="642" y="357">…</text>
+  </g>
+
+  <!-- step 1: user task completed, engine creates the external task -->
+  <g id="step-1">
+    <path class="step" d="M64,262 L264,176 H470 V300" marker-end="url(#arrow-step)"/>
+    <circle class="badge" cx="44" cy="282" r="11"/>
+    <text class="badge-text" x="44" y="286">1</text>
+    <text class="step-title" x="62" y="287">Complete user task</text>
+    <text class="code" x="62" y="305">taskService.complete(..)</text>
+    <text class="note" x="480" y="250">creates external task</text>
+  </g>
+
+  <!-- step 2: worker fetches and locks -->
+  <g id="step-2">
+    <path class="step" d="M480,512 L560,408" marker-end="url(#arrow-step)"/>
+    <circle class="badge" cx="176" cy="484" r="11"/>
+    <text class="badge-text" x="176" y="488">2</text>
+    <text class="step-title" x="194" y="489">Fetch and lock</text>
+    <text class="code" x="194" y="507">externalTaskService.fetchAndLock(..)</text>
+  </g>
+
+  <!-- step 3: worker completes the external task, process continues -->
+  <g id="step-3">
+    <path class="step" d="M640,544 H720 V224 L556,154" marker-end="url(#arrow-step)"/>
+    <circle class="badge" cx="744" cy="300" r="11"/>
+    <text class="badge-text" x="744" y="304">3</text>
+    <text class="step-title" x="762" y="305">Complete</text>
+    <text class="code" x="732" y="325">externalTaskService</text>
+    <text class="code" x="732" y="341">.complete(..)</text>
+  </g>
+
+  <!-- external worker -->
+  <g id="address-validation-worker">
+    <rect class="app" x="420" y="512" width="220" height="64" rx="10"/>
+    <text class="worker-label" x="530" y="540">Address Validation</text>
+    <text class="worker-label" x="530" y="560">Worker</text>
+  </g>
+</svg>

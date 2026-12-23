@@ -86,7 +86,7 @@ for (Job failedJob : failedJobs) {
 
 Of course you can always explicitly model a retry mechanism:
 
-![Example img](../../../assets/documentation/user-guide/process-engine/retry.png)Retry Mechanism
+![Example img](../../../assets/documentation/user-guide/process-engine/retry.svg)Retry Mechanism
 
 We would recommend to limit it to cases where you want to see it in the process diagram for a good reason. We prefer asynchronous continuation, as it doesn't bloat your process diagram and basically can do the same thing with even less runtime overhead, as "walking" through the modeled loop involves additional action, e.g., writing an audit log.
 

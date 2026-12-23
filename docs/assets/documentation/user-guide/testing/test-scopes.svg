@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 648" width="904" height="648" role="img" aria-labelledby="title desc">
+  <title id="title">Testing Scopes</title>
+  <desc id="desc">Three nested test scopes: scope 1 tests the process model with data, EL and delegation code; scope 2 adds business logic and the runtime container; scope 3 adds external systems and the UI.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      /* scope colours: 1 = Operaton primary, 2 = violet, 3 = amber */
+      .scope-1 { fill: #f7fbfc; stroke: #0f7b9d; stroke-width: 2; }
+      .scope-2 { fill: #fcfbff; stroke: #7c3aed; stroke-width: 2; }
+      .scope-3 { fill: #fffdf9; stroke: #d97706; stroke-width: 2; }
+      .badge-1 { fill: #ffffff; stroke: #0f7b9d; stroke-width: 2.5; }
+      .badge-2 { fill: #ffffff; stroke: #7c3aed; stroke-width: 2.5; }
+      .badge-3 { fill: #ffffff; stroke: #d97706; stroke-width: 2.5; }
+      .badge-text { font-size: 16px; font-weight: 700; text-anchor: middle; }
+      .text-1 { fill: #0a607c; }
+      .text-2 { fill: #5b21b6; }
+      .text-3 { fill: #92400e; }
+      .leader-1 { stroke: #0f7b9d; stroke-width: 1.5; fill: none; }
+      .leader-2 { stroke: #7c3aed; stroke-width: 1.5; fill: none; }
+      .leader-3 { stroke: #d97706; stroke-width: 1.5; fill: none; }
+      .goal-title { font-size: 14px; font-weight: 700; }
+      .goal-item { font-size: 13px; fill: #334155; }
+      /* components */
+      .code { fill: #eaf6ef; stroke: #359962; stroke-width: 1.5; }
+      .code-label { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #1f5f3b; }
+      .external { fill: #f8fafc; stroke: #64748b; stroke-width: 1.5; }
+      .external-label { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #334155; }
+      .mock { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .mock-label { font-size: 12px; font-style: italic; text-anchor: middle; fill: #64748b; }
+      /* BPMN snippet */
+      .bpmn-panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.5; }
+      .task-label { font-size: 11px; font-weight: 600; text-anchor: middle; fill: #1e293b; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.5; }
+      .end-event { fill: #ffffff; stroke: #1e293b; stroke-width: 3.5; }
+      .gateway { fill: #ffffff; stroke: #1e293b; stroke-width: 1.5; }
+      .gateway-mark { stroke: #1e293b; stroke-width: 2.5; stroke-linecap: round; }
+      .flow { fill: none; stroke: #1e293b; stroke-width: 1.25; }
+      .glyph { fill: none; stroke: #1e293b; stroke-width: 1.1; }
+    </style>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <!-- envelope (message) glyph, centred on 0,0 -->
+    <g id="envelope">
+      <rect class="glyph" x="-6" y="-4.5" width="12" height="9" rx="1"/>
+      <path class="glyph" d="M-6,-4.5 L0,0.5 L6,-4.5"/>
+    </g>
+    <!-- bullet point -->
+    <circle id="bullet" cx="0" cy="0" r="2.5"/>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="903" height="647" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- ===== scope 3: external systems and UI ===== -->
+  <g id="scope-3">
+    <rect class="scope-3" x="32" y="40" width="552" height="580" rx="14"/>
+    <rect class="external" x="80" y="568" width="136" height="36" rx="8"/>
+    <text class="external-label" x="148" y="591">UI</text>
+    <rect class="external" x="240" y="568" width="136" height="36" rx="8"/>
+    <text class="external-label" x="308" y="591">External System</text>
+    <rect class="external" x="400" y="568" width="136" height="36" rx="8"/>
+    <text class="external-label" x="468" y="591">…</text>
+  </g>
+
+  <!-- ===== scope 2: business logic and runtime container ===== -->
+  <g id="scope-2">
+    <rect class="scope-2" x="56" y="80" width="504" height="468" rx="14"/>
+    <rect class="code" x="80" y="436" width="136" height="36" rx="8"/>
+    <text class="code-label" x="148" y="459">Some Library</text>
+    <rect class="code" x="240" y="436" width="136" height="36" rx="8"/>
+    <text class="code-label" x="308" y="459">Service Impl</text>
+    <rect class="code" x="400" y="436" width="136" height="36" rx="8"/>
+    <text class="code-label" x="468" y="459">Beans &amp; Entities</text>
+    <rect class="mock" x="80" y="488" width="160" height="36" rx="8"/>
+    <text class="mock-label" x="160" y="511">External System Mock</text>
+  </g>
+
+  <!-- ===== scope 1: process model with data, EL and delegation code ===== -->
+  <g id="scope-1">
+    <rect class="scope-1" x="88" y="120" width="440" height="300" rx="14"/>
+
+    <!-- process model -->
+    <g id="process-model">
+      <rect class="bpmn-panel" x="112" y="144" width="392" height="160" rx="8"/>
+      <path class="flow" d="M156,224 H166" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M232,224 H248" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M268,206 V172 H346" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M372,172 H458" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M268,242 V272 H334" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M416,272 H458" marker-end="url(#flow-arrow)"/>
+
+      <circle class="event" cx="144" cy="224" r="12"/>
+      <use href="#envelope" x="144" y="224"/>
+      <rect class="task" x="168" y="200" width="64" height="48" rx="8"/>
+      <text class="task-label" x="200" y="228">User Task</text>
+      <path class="gateway" d="M268,206 L286,224 L268,242 L250,224 Z"/>
+      <path class="gateway-mark" d="M262,218 L274,230 M274,218 L262,230"/>
+      <circle class="event" cx="360" cy="172" r="12"/>
+      <circle class="event" cx="360" cy="172" r="9"/>
+      <use href="#envelope" x="360" y="172"/>
+      <circle class="end-event" cx="472" cy="172" r="12"/>
+      <rect class="task" x="336" y="252" width="80" height="40" rx="8"/>
+      <text class="task-label" x="376" y="276">Service Task</text>
+      <circle class="end-event" cx="472" cy="272" r="12"/>
+    </g>
+
+    <rect class="code" x="128" y="316" width="160" height="36" rx="8"/>
+    <text class="code-label" x="208" y="339">Task/Execution Listener</text>
+    <rect class="code" x="328" y="316" width="160" height="36" rx="8"/>
+    <text class="code-label" x="408" y="339">Java Delegate</text>
+    <rect class="mock" x="128" y="364" width="160" height="36" rx="8"/>
+    <text class="mock-label" x="208" y="387">Some Library Mock</text>
+    <rect class="mock" x="328" y="364" width="160" height="36" rx="8"/>
+    <text class="mock-label" x="408" y="387">Service Mock</text>
+  </g>
+
+  <!-- ===== scope badges ===== -->
+  <g id="badges">
+    <circle class="badge-1" cx="88" cy="120" r="16"/>
+    <text class="badge-text text-1" x="88" y="126">1</text>
+    <circle class="badge-2" cx="56" cy="80" r="16"/>
+    <text class="badge-text text-2" x="56" y="86">2</text>
+    <circle class="badge-3" cx="584" cy="40" r="16"/>
+    <text class="badge-text text-3" x="584" y="46">3</text>
+  </g>
+
+  <!-- ===== goals ===== -->
+  <g id="goal-1">
+    <line class="leader-1" x1="528" y1="196" x2="624" y2="172"/>
+    <rect class="scope-1" x="624" y="96" width="256" height="152" rx="10"/>
+    <text class="goal-title text-1" x="640" y="122">Goal: Process Model with</text>
+    <text class="goal-title text-1" x="640" y="140">Data, EL &amp; Delegation Code</text>
+    <use href="#bullet" x="646" y="162" fill="#0f7b9d"/>
+    <text class="goal-item" x="656" y="166">In Memory DB</text>
+    <use href="#bullet" x="646" y="182" fill="#0f7b9d"/>
+    <text class="goal-item" x="656" y="186">Single Thread</text>
+    <use href="#bullet" x="646" y="202" fill="#0f7b9d"/>
+    <text class="goal-item" x="656" y="206">No Container</text>
+    <use href="#bullet" x="646" y="222" fill="#0f7b9d"/>
+    <text class="goal-item" x="656" y="226">No JobExecutor</text>
+  </g>
+  <g id="goal-2">
+    <line class="leader-2" x1="560" y1="420" x2="624" y2="364"/>
+    <rect class="scope-2" x="624" y="300" width="256" height="128" rx="10"/>
+    <text class="goal-title text-2" x="640" y="326">Goal: Integration with</text>
+    <text class="goal-title text-2" x="640" y="344">Business Logic and</text>
+    <text class="goal-title text-2" x="640" y="362">Runtime Container</text>
+    <use href="#bullet" x="646" y="384" fill="#7c3aed"/>
+    <text class="goal-item" x="656" y="388">Container</text>
+    <use href="#bullet" x="646" y="404" fill="#7c3aed"/>
+    <text class="goal-item" x="656" y="408">Arquillian &amp; co</text>
+  </g>
+  <g id="goal-3">
+    <line class="leader-3" x1="584" y1="560" x2="624" y2="524"/>
+    <rect class="scope-3" x="624" y="472" width="256" height="108" rx="10"/>
+    <text class="goal-title text-3" x="640" y="498">Goal: Integration with</text>
+    <text class="goal-title text-3" x="640" y="516">External Systems and UI</text>
+    <use href="#bullet" x="646" y="538" fill="#d97706"/>
+    <text class="goal-item" x="656" y="542">Integration Tests</text>
+    <use href="#bullet" x="646" y="558" fill="#d97706"/>
+    <text class="goal-item" x="656" y="562">Human Driven</text>
+  </g>
+</svg>

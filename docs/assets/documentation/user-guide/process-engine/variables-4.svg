@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" width="720" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">Execution Tree of a Running Process Instance</title>
+  <desc id="desc">The runtime structure of the parallel process: Execution 1 is the process instance; its child executions Execution 2 and Execution 3 sit at the active tasks "receive payment" and "ship order" and have created Task 1 and Task 2.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette.
+       Series: variables-4.svg, variables-5.svg and variables-6.svg share the scope tree positions;
+       the BPMN process below is the one from variables-3.svg, shifted by translate(8,256). -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      /* scope tree */
+      .execution { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .execution-label { font-size: 14px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .execution-sub { font-size: 12px; text-anchor: middle; fill: #d4ecf3; }
+      .parent-edge { fill: none; stroke: #334155; stroke-width: 2; }
+
+      .task { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 1.5; }
+      .task-label { font-size: 14px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      /* link from an execution to the activity it is waiting in */
+      .execution-link { fill: none; stroke: #0a607c; stroke-width: 2; }
+      .execution-link-start { fill: #0a607c; }
+      /* BPMN process (same as variables-3.svg) */
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .bpmn-task-label { font-size: 13px; font-weight: 600; text-anchor: middle; fill: #1e293b; }
+      .bpmn-task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .end-event { fill: #ffffff; stroke: #1e293b; stroke-width: 4; }
+      .gateway { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .gateway-mark { stroke: #1e293b; stroke-width: 3; stroke-linecap: round; }
+      .flow { fill: none; stroke: #1e293b; stroke-width: 1.5; }
+      .marker-glyph { fill: #ffffff; stroke: #1e293b; stroke-width: 1.2; }
+      /* active task token (the docs text refers to "red dots") */
+      .token { fill: #dc2626; stroke: #ffffff; stroke-width: 2; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <!-- user task marker, placed at a task's top-left corner -->
+    <g id="user-marker">
+      <circle class="marker-glyph" cx="16" cy="13" r="4"/>
+      <path class="marker-glyph" d="M9,25 Q9,18.5 16,18.5 Q23,18.5 23,25 Z"/>
+    </g>
+    <!-- parallel gateway, centred on 0,0 -->
+    <g id="parallel-gateway">
+      <path class="gateway" d="M0,-24 L24,0 L0,24 L-24,0 Z"/>
+      <path class="gateway-mark" d="M0,-11 V11 M-11,0 H11"/>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="719" height="519" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- ===== scope tree (identical in variables-4/5/6) ===== -->
+  <g id="scope-tree">
+    <g id="parent-edges">
+      <line class="parent-edge" x1="112" y1="136" x2="204" y2="99" marker-end="url(#arrow)"/>
+      <line class="parent-edge" x1="408" y1="136" x2="316" y2="99" marker-end="url(#arrow)"/>
+      <line class="parent-edge" x1="92" y1="200" x2="92" y2="175" marker-end="url(#arrow)"/>
+      <line class="parent-edge" x1="428" y1="200" x2="428" y2="175" marker-end="url(#arrow)"/>
+    </g>
+    <g id="execution-1">
+      <rect class="execution" x="185" y="32" width="150" height="64" rx="8"/>
+      <text class="execution-label" x="260" y="59">Execution 1</text>
+      <text class="execution-sub" x="260" y="78">(= Process Instance)</text>
+    </g>
+    <g id="execution-2">
+      <rect class="execution" x="32" y="136" width="120" height="36" rx="8"/>
+      <text class="execution-label" x="92" y="159">Execution 2</text>
+    </g>
+    <g id="task-1">
+      <rect class="task" x="32" y="200" width="120" height="36" rx="8"/>
+      <text class="task-label" x="92" y="223">Task 1</text>
+    </g>
+    <g id="execution-3">
+      <rect class="execution" x="368" y="136" width="120" height="36" rx="8"/>
+      <text class="execution-label" x="428" y="159">Execution 3</text>
+    </g>
+    <g id="task-2">
+      <rect class="task" x="368" y="200" width="120" height="36" rx="8"/>
+      <text class="task-label" x="428" y="223">Task 2</text>
+    </g>
+  </g>
+
+  <!-- ===== BPMN process (tokens are drawn last, on top of the execution links) ===== -->
+  <g id="process" transform="translate(8,256)">
+    <!-- sequence flows -->
+    <g id="flows">
+      <line class="flow" x1="80" y1="136" x2="126" y2="136" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M152,112 V80 H230" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M152,160 V192 H230" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M332,80 H408 V110" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M332,192 H408 V162" marker-end="url(#flow-arrow)"/>
+      <line class="flow" x1="432" y1="136" x2="478" y2="136" marker-end="url(#flow-arrow)"/>
+      <line class="flow" x1="580" y1="136" x2="630" y2="136" marker-end="url(#flow-arrow)"/>
+    </g>
+
+    <g id="start-event">
+      <circle class="event" cx="64" cy="136" r="16"/>
+    </g>
+    <use id="fork" href="#parallel-gateway" x="152" y="136"/>
+
+    <g id="task-receive-payment">
+      <rect class="bpmn-task" x="232" y="40" width="100" height="80" rx="10"/>
+      <use href="#user-marker" x="232" y="40"/>
+      <text class="bpmn-task-label" x="282" y="80">receive</text>
+      <text class="bpmn-task-label" x="282" y="97">payment</text>
+    </g>
+    <g id="task-ship-order">
+      <rect class="bpmn-task" x="232" y="152" width="100" height="80" rx="10"/>
+      <use href="#user-marker" x="232" y="152"/>
+      <text class="bpmn-task-label" x="282" y="201">ship order</text>
+    </g>
+
+    <use id="join" href="#parallel-gateway" x="408" y="136"/>
+
+    <g id="task-archive-order">
+      <rect class="bpmn-task" x="480" y="96" width="100" height="80" rx="10"/>
+      <use href="#user-marker" x="480" y="96"/>
+      <text class="bpmn-task-label" x="530" y="145">archive order</text>
+    </g>
+
+    <g id="end-event">
+      <circle class="end-event" cx="648" cy="136" r="16"/>
+    </g>
+
+  </g>
+
+  <!-- ===== executions point at their active task tokens ===== -->
+  <g id="execution-links">
+    <circle class="execution-link-start" cx="152" cy="164" r="3.5"/>
+    <line class="execution-link" x1="152" y1="164" x2="336" y2="300"/>
+    <circle class="execution-link-start" cx="368" cy="164" r="3.5"/>
+    <path class="execution-link" d="M368,164 C356,240 358,330 336,412"/>
+  </g>
+  <g id="active-tokens">
+    <circle class="token" cx="336" cy="300" r="12"/>
+    <circle class="token" cx="336" cy="412" r="12"/>
+  </g>
+</svg>

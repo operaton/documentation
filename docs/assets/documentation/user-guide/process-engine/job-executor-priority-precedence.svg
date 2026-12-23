@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 616" width="448" height="616" role="img" aria-labelledby="title desc">
+  <title id="title">Job Priority Precedence</title>
+  <desc id="desc">A job's priority is taken from an overriding job definition priority if one exists, otherwise from a priority defined on the BPMN XML activity, otherwise from a priority defined in the BPMN XML process, and otherwise the default priority 0 is used.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .event-end { fill: #ffffff; stroke: #1e293b; stroke-width: 4; }
+      .gateway { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .gateway-mark { stroke: #1e293b; stroke-width: 4; stroke-linecap: round; }
+      .flow { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .question { font-size: 13px; font-weight: 500; text-anchor: end; fill: #334155; }
+      .outcome { font-size: 13px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .flow-label { font-size: 12px; font-weight: 600; fill: #475569; }
+    </style>
+    <marker id="seq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <!-- exclusive gateway (centre at 0,0) -->
+    <g id="exclusive-gateway">
+      <path class="gateway" d="M0,-20 L20,0 L0,20 L-20,0 z"/>
+      <line class="gateway-mark" x1="-7" y1="-7" x2="7" y2="7"/>
+      <line class="gateway-mark" x1="7" y1="-7" x2="-7" y2="7"/>
+    </g>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="447" height="615" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- sequence flows (main path downwards: "No") -->
+  <g id="flows">
+    <line class="flow" x1="200" y1="56" x2="200" y2="118" marker-end="url(#seq)"/>
+    <line class="flow" x1="200" y1="160" x2="200" y2="258" marker-end="url(#seq)"/>
+    <line class="flow" x1="200" y1="300" x2="200" y2="398" marker-end="url(#seq)"/>
+    <line class="flow" x1="200" y1="440" x2="200" y2="518" marker-end="url(#seq)"/>
+    <path class="flow" d="M220,140 H344 V198" marker-end="url(#seq)"/>
+    <path class="flow" d="M220,280 H344 V338" marker-end="url(#seq)"/>
+    <path class="flow" d="M220,420 H344 V478" marker-end="url(#seq)"/>
+    <text class="flow-label" x="236" y="130">Yes</text>
+    <text class="flow-label" x="236" y="270">Yes</text>
+    <text class="flow-label" x="236" y="410">Yes</text>
+    <text class="flow-label" x="210" y="196">No</text>
+    <text class="flow-label" x="210" y="336">No</text>
+    <text class="flow-label" x="210" y="476">No</text>
+  </g>
+
+  <!-- start -->
+  <g id="start-event"><circle class="event" cx="200" cy="40" r="16"/></g>
+
+  <!-- 1: job definition priority -->
+  <g id="job-definition-priority">
+    <use href="#exclusive-gateway" x="200" y="140"/>
+    <text class="question" x="168" y="122">Is there an</text>
+    <text class="question" x="168" y="139">overriding Job</text>
+    <text class="question" x="168" y="156">Definition priority?</text>
+    <circle class="event-end" cx="344" cy="216" r="16"/>
+    <text class="outcome" x="344" y="252">Use Job Definition</text>
+    <text class="outcome" x="344" y="268">priority</text>
+  </g>
+
+  <!-- 2: activity priority -->
+  <g id="activity-priority">
+    <use href="#exclusive-gateway" x="200" y="280"/>
+    <text class="question" x="168" y="262">Priority defined</text>
+    <text class="question" x="168" y="279">on BPMN XML</text>
+    <text class="question" x="168" y="296">Activity?</text>
+    <circle class="event-end" cx="344" cy="356" r="16"/>
+    <text class="outcome" x="344" y="392">Evaluate Activity</text>
+    <text class="outcome" x="344" y="408">priority</text>
+  </g>
+
+  <!-- 3: process priority -->
+  <g id="process-priority">
+    <use href="#exclusive-gateway" x="200" y="420"/>
+    <text class="question" x="168" y="402">Priority defined</text>
+    <text class="question" x="168" y="419">in BPMN XML</text>
+    <text class="question" x="168" y="436">Process?</text>
+    <circle class="event-end" cx="344" cy="496" r="16"/>
+    <text class="outcome" x="344" y="532">Evaluate Process</text>
+    <text class="outcome" x="344" y="548">priority</text>
+  </g>
+
+  <!-- default -->
+  <g id="default-priority">
+    <circle class="event-end" cx="200" cy="536" r="16"/>
+    <text class="outcome" x="200" y="576">Use default</text>
+    <text class="outcome" x="200" y="592">priority (0)</text>
+  </g>
+</svg>
