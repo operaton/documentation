@@ -55,3 +55,19 @@ test("resolveOutputPath returns the path under docs/assets", () => {
     join(root, "docs/assets/documentation/webapps/cockpit/bpmn/cockpit-search.png"),
   );
 });
+
+// A Neo preview has no picture to replace, so `new: true` exempts a shot from
+// the "must already exist" and "dimensions must match" rules — and then the
+// declared dimensions are the only ones there are.
+test("accepts a new: true shot for an asset that does not exist yet", () => {
+  assert.doesNotThrow(() =>
+    validateShots([shot({ asset: "documentation/webapps/neo/processes.png", new: true })], root),
+  );
+});
+
+test("rejects a new: true shot without dimensions", () => {
+  assert.throws(
+    () => validateShots([{ ...shot({ asset: "documentation/webapps/neo/processes.png", new: true }), height: undefined }], root),
+    /missing height/,
+  );
+});

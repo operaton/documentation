@@ -86,7 +86,7 @@ export async function login(page, app) {
   // A failed sign-in leaves the form on screen and the route at #/login, and
   // every later shot would then capture the login page. Fail here instead.
   await password.waitFor({ state: "hidden", timeout: SELECTOR_TIMEOUT }).catch(() => {});
-  if (page.url().includes("#/login")) {
+  if (page.url().includes("#/login") || (await password.isVisible().catch(() => false))) {
     throw new Error(`sign-in to ${app} as demo/demo failed; still at ${page.url()}`);
   }
 }
