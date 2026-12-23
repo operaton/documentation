@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_orderAdHocSubprocess" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderAdHocSubprocess" name="Order: ad-hoc subprocess" isExecutable="false">
+    <bpmn:startEvent id="parcelLost" name="Parcel reported lost" />
+    <bpmn:adHocSubProcess id="resolveLostParcel" name="Resolve lost parcel">
+      <bpmn:task id="askCarrier" name="Ask carrier" />
+      <bpmn:task id="callCustomer" name="Call customer" />
+      <bpmn:task id="sendReplacement" name="Send replacement" />
+    </bpmn:adHocSubProcess>
+    <bpmn:endEvent id="caseClosed" name="Case closed" />
+    <bpmn:sequenceFlow id="flowToResolve" sourceRef="parcelLost" targetRef="resolveLostParcel" />
+    <bpmn:sequenceFlow id="flowToClosed" sourceRef="resolveLostParcel" targetRef="caseClosed" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderAdHocSubprocess">
+      <bpmndi:BPMNShape id="parcelLost_di" bpmnElement="parcelLost">
+        <dc:Bounds x="152" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="112" y="225" width="116" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="resolveLostParcel_di" bpmnElement="resolveLostParcel" isExpanded="true">
+        <dc:Bounds x="250" y="100" width="440" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="askCarrier_di" bpmnElement="askCarrier">
+        <dc:Bounds x="280" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="callCustomer_di" bpmnElement="callCustomer">
+        <dc:Bounds x="420" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sendReplacement_di" bpmnElement="sendReplacement">
+        <dc:Bounds x="560" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="caseClosed_di" bpmnElement="caseClosed">
+        <dc:Bounds x="752" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="738" y="225" width="65" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToResolve_di" bpmnElement="flowToResolve">
+        <di:waypoint x="188" y="200" /><di:waypoint x="250" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToClosed_di" bpmnElement="flowToClosed">
+        <di:waypoint x="690" y="200" /><di:waypoint x="752" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

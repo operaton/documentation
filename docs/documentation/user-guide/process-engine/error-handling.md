@@ -52,11 +52,11 @@ The BPMN 2.0 error event gives you the possibility to explicitly model errors, t
 ![Example img](../../../assets/documentation/user-guide/process-engine/bpmn.boundary.error.event.png)Error Boundary Event
 
 
-See the [Error Events](../../reference/bpmn20/events/error-events.md) section of the [BPMN 2.0 Implementation Reference](../../reference/bpmn20/index.md) and the [Throwing Errors from Delegation Code](../process-engine/delegation-code.md#throw-bpmn-errors-from-delegation-code) section of the [User Guide](../index.md) for more information.
+See the [Error Events](../../reference/bpmn20/events/error-events.md) section of the [BPMN 2.0 Reference](../../reference/bpmn20/index.md) and the [Throwing Errors from Delegation Code](../process-engine/delegation-code.md#throw-bpmn-errors-from-delegation-code) section of the [User Guide](../index.md) for more information.
 
 ### BPMN 2.0 Compensation and Business Transactions
 
-BPMN 2.0 transactions and compensations allow you to model business transaction boundaries (however, not in a technical ACID manner) and make sure already executed actions are compensated during a rollback. Compensation means to make the effect of the action invisible, e.g. book in goods if you have previously booked out the goods. See the [BPMN Compensation event](../../reference/bpmn20/events/cancel-and-compensation-events.md) and the [BPMN Transaction Subprocess](../../reference/bpmn20/subprocesses/transaction-subprocess.md) sections of the [BPMN 2.0 Implementation Reference](../../reference/bpmn20/index.md) for details.
+BPMN 2.0 transactions and compensations allow you to model business transaction boundaries (however, not in a technical ACID manner) and make sure already executed actions are compensated during a rollback. Compensation means to make the effect of the action invisible, e.g. book in goods if you have previously booked out the goods. See the [BPMN Compensation event](../../reference/bpmn20/events/cancel-and-compensation-events.md) and the [BPMN Transaction Subprocess](../../reference/bpmn20/subprocesses/transaction-subprocess.md) sections of the [BPMN 2.0 Reference](../../reference/bpmn20/index.md) for details.
 
 
 ## Monitoring and Recovery Strategies
