@@ -42,6 +42,12 @@ You can also switch to the preview tab, which displays the rendered process mode
 [process-definition-view]: ../bpmn/process-definition-view.md
 [failed-jobs]: ../bpmn/failed-jobs.md
 
+<NeoPreview
+  src={require("../../../../assets/documentation/webapps/neo/processes.png")}
+  alt="The Deployed Process Definitions list in Webapps Neo, showing name, incidents, active and suspended instance counts, key, version and ID for each definition."
+/>
+
+
 ## Process Instances Search
 
 ![Example img](../../../../assets/documentation/webapps/cockpit/bpmn/cockpit-search.png)Cockpit Search

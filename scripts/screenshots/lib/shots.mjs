@@ -1,10 +1,12 @@
 // Shot definitions: one declarative entry per existing screenshot.
 //
-// A Shot is { asset, url, waitFor, width, height, clipY?, steps? }.
+// A Shot is { asset, url, waitFor, width, height, clipY?, steps?, new? }.
 //   asset    path relative to docs/assets/ — the picture this shot replaces
 //   url      path relative to the engine's base URL
 //   waitFor  selector that must appear before the screen counts as loaded
 //   steps    optional [{ click?, fill?, value?, press?, waitFor? }], in order
+//   new      true for a picture that is not in the docs yet (a Neo preview);
+//            width and height are then authoritative instead of checked
 //
 // Validation runs before any browser starts, so a typo is an error rather than
 // a stray new file somewhere under the repository.
@@ -52,6 +54,9 @@ export function validateShots(shots, repoRoot) {
     seen.add(shot.asset);
 
     const out = resolveOutputPath(shot, repoRoot);
+    // A `new: true` shot has no picture to replace — a Neo preview, say — so
+    // its declared dimensions are authoritative rather than checked.
+    if (shot.new) continue;
     if (!existsSync(out)) {
       throw new Error(
         `shot ${shot.asset}: no existing image at ${join(ASSETS, shot.asset)} — ` +

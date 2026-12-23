@@ -9,7 +9,7 @@
     "seed": "node fixtures/seed.mjs",
     "capture": "docker compose run --rm capture capture.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:browser": "docker compose run --rm capture --test test/browser/determinism.test.mjs test/browser/preflight.test.mjs"
+    "test:browser": "docker compose run --rm capture --test test/browser/determinism.test.mjs test/browser/isolation.test.mjs test/browser/preflight.test.mjs test/browser/steps.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.49.1"
