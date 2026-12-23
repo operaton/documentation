@@ -8,7 +8,7 @@
     "down": "docker compose down -v",
     "seed": "node fixtures/seed.mjs",
     "capture": "node capture.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.49.1"
