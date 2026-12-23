@@ -39,7 +39,12 @@ const DETERMINISM_SCRIPT = (ms) => {
 
   const style = document.createElement("style");
   style.textContent =
-    "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}";
+    "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" +
+    // Always reserve the scrollbar gutter. Without it a page that grows past
+    // the viewport narrows mid-render, and anything that fits itself to the
+    // container width — a rendered BPMN diagram — lands at a different zoom
+    // depending on whether it rendered before or after the bar appeared.
+    "html{overflow-y:scroll!important}";
   const attach = () => document.head?.appendChild(style);
   if (document.head) attach();
   else document.addEventListener("DOMContentLoaded", attach, { once: true });
@@ -157,7 +162,10 @@ export async function applySteps(page, shot) {
     }
   }
 
-  await page.evaluate(() => document.fonts.ready);
+  // `document.fonts.ready` resolves with the FontFaceSet itself; returning it
+  // makes Playwright serialise that whole object graph, which on a page with
+  // many web fonts can exhaust the heap. Wait for it, return nothing.
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.waitForLoadState("networkidle");
 }
 

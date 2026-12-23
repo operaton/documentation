@@ -52,6 +52,17 @@ than 190 touched files. That rests on three things:
 - The container and the browser are pinned to `TZ=Europe/Berlin`, and capture freezes
   the page's clock, so rendered timestamps and relative times ("2 minutes ago") do not
   move between runs.
+- Capture shoots until two consecutive frames agree, so a screen is never photographed
+  half-loaded and asynchronous rendering has finished.
+
+One exception, measured rather than assumed: screens that render BPMN diagrams
+(`cockpit-deployed-processes.png`) are not bit-exact. The diagram renderer lays a few
+glyphs a fraction of a pixel apart from one render to the next — 13 pixels of 960,000 —
+so a re-run can rewrite that file with a visually identical picture. The test suite pins
+the difference to a noise budget rather than to zero.
+
+Webapps Neo pictures show process definition IDs, which are minted at deployment. They
+are stable while the engine lives, and change when the stack is torn down and re-seeded.
 
 ## What is not captured
 
