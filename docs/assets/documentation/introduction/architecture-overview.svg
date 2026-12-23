@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 480" width="840" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Operaton Components and Roles</title>
+  <desc id="desc">Business analysts and developers use a modeler and store models in a file repository. End users work with Tasklist or custom applications, operators with Cockpit, administrators with Admin. All of them talk to the process engine through its REST or Java API; the engine persists to a database.</desc>
+  <!-- Operaton diagram style: see process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .role { font-size: 14px; font-weight: 600; fill: #334155; text-anchor: middle; }
+      .role-sub { font-size: 12px; fill: #64748b; text-anchor: middle; }
+      .label { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .label-app { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #1f5f3b; }
+      .label-tool { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #334155; }
+      .label-inv { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .sub-inv { font-size: 12px; text-anchor: middle; fill: #d4ecf3; }
+      .edge-label { font-size: 11px; font-weight: 600; fill: #64748b; }
+      .phase { font-size: 15px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .tool { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .webapp { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 1.5; }
+      .custom { fill: #eaf6ef; stroke: #359962; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .api { fill: #ffffff; stroke: #0f7b9d; stroke-width: 1.5; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .edge { stroke: #64748b; stroke-width: 1.5; fill: none; }
+      .role-line { stroke: #cbd5e1; stroke-width: 1.5; fill: none; }
+      .repo { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5 3; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .db-label { font-size: 14px; font-weight: 600; fill: #6b4b00; text-anchor: middle; }
+      .repo-label { font-size: 13px; font-weight: 600; fill: #475569; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="839" height="479" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- roles -->
+  <g id="roles">
+    <text class="role" x="95" y="30">Business Analyst /</text>
+    <text class="role" x="95" y="48">Developer</text>
+    <line class="role-line" x1="95" y1="54" x2="95" y2="70"/>
+
+    <text class="role" x="330" y="40">End User</text>
+    <path class="role-line" d="M330,46 V56 M255,70 V56 H405 V70"/>
+
+    <text class="role" x="595" y="30">Operator</text>
+    <text class="role-sub" x="595" y="48">technical / business</text>
+    <line class="role-line" x1="595" y1="54" x2="595" y2="70"/>
+
+    <text class="role" x="755" y="40">Administrator</text>
+    <line class="role-line" x1="755" y1="46" x2="755" y2="70"/>
+  </g>
+
+  <!-- tools and applications -->
+  <g id="modeler">
+    <rect class="tool" x="30" y="70" width="130" height="56" rx="8"/>
+    <text class="label-tool" x="95" y="103">Modeler</text>
+  </g>
+  <g id="tasklist">
+    <rect class="webapp" x="190" y="70" width="130" height="56" rx="8"/>
+    <text class="label" x="255" y="103">Tasklist</text>
+  </g>
+  <g id="custom-application">
+    <rect class="custom" x="340" y="70" width="130" height="56" rx="8"/>
+    <text class="label-app" x="405" y="94">Custom</text>
+    <text class="label-app" x="405" y="113">Application</text>
+  </g>
+  <g id="cockpit">
+    <rect class="webapp" x="530" y="70" width="130" height="56" rx="8"/>
+    <text class="label" x="595" y="103">Cockpit</text>
+  </g>
+  <g id="admin">
+    <rect class="webapp" x="690" y="70" width="130" height="56" rx="8"/>
+    <text class="label" x="755" y="103">Admin</text>
+  </g>
+
+  <!-- API connections -->
+  <g id="api-edges">
+    <path class="edge" d="M255,126 V170 H405 V126 M400,170 V200"/>
+    <text class="edge-label" x="262" y="152">REST</text>
+    <text class="edge-label" x="412" y="152">REST / Java</text>
+    <path class="edge" d="M595,126 V220 H510 M755,126 V220 H595"/>
+    <text class="edge-label" x="602" y="152">REST</text>
+    <text class="edge-label" x="762" y="152">REST</text>
+  </g>
+
+  <!-- process engine with API -->
+  <g id="process-engine">
+    <rect class="api" x="290" y="200" width="220" height="40" rx="8"/>
+    <text class="label" x="400" y="226">REST / Java API</text>
+    <rect class="engine" x="290" y="240" width="220" height="80" rx="8"/>
+    <text class="label-inv" x="400" y="276">Process Engine</text>
+    <text class="sub-inv" x="400" y="296">BPMN · CMMN · DMN</text>
+  </g>
+
+  <!-- file repository (models) -->
+  <g id="file-repository">
+    <line class="edge" x1="95" y1="126" x2="95" y2="226"/>
+    <path class="repo" d="M25,240 v40 a70,12 0 0 0 140,0 v-40"/>
+    <ellipse class="repo" cx="95" cy="240" rx="70" ry="12"/>
+    <text class="repo-label" x="95" y="276">File Repository</text>
+    <line class="edge" x1="165" y1="270" x2="290" y2="270"/>
+    <text class="edge-label" x="206" y="262">deploy</text>
+  </g>
+
+  <!-- database -->
+  <g id="database">
+    <line class="edge" x1="400" y1="320" x2="400" y2="342"/>
+    <path class="db" d="M330,354 v30 a70,12 0 0 0 140,0 v-30"/>
+    <ellipse class="db" cx="400" cy="354" rx="70" ry="12"/>
+    <text class="db-label" x="400" y="384">Database</text>
+  </g>
+
+  <!-- phases -->
+  <g id="phases">
+    <path d="M20,420 H170 L188,440 L170,460 H20 z" fill="#0a607c"/>
+    <text class="phase" x="98" y="446">Model</text>
+    <path d="M180,420 H800 L818,440 L800,460 H180 L198,440 z" fill="#0f7b9d"/>
+    <text class="phase" x="500" y="446">Execute</text>
+  </g>
+</svg>
