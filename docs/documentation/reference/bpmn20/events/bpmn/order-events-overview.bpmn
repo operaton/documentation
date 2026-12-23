@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_orderEventsOverview" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderEventsOverview" name="Order: events overview" isExecutable="false">
+    <bpmn:startEvent id="orderReceived" name="Order received">
+      <bpmn:outgoing>flowToCharge</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="orderReceived_def" />
+    </bpmn:startEvent>
+    <bpmn:task id="chargeCreditCard" name="Charge credit card">
+      <bpmn:incoming>flowToCharge</bpmn:incoming>
+      <bpmn:outgoing>flowToPack</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:boundaryEvent id="paymentFailed" name="Payment failed" attachedToRef="chargeCreditCard">
+      <bpmn:outgoing>flowToRejected</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="paymentFailed_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:task id="packParcel" name="Pack parcel">
+      <bpmn:incoming>flowToPack</bpmn:incoming>
+      <bpmn:outgoing>flowToDelivered</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="parcelDelivered" name="Parcel delivered">
+      <bpmn:incoming>flowToDelivered</bpmn:incoming>
+      <bpmn:outgoing>flowToCompleted</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="parcelDelivered_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="orderCompleted" name="Order completed">
+      <bpmn:incoming>flowToCompleted</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="orderRejected" name="Order rejected">
+      <bpmn:incoming>flowToRejected</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flowToCharge" sourceRef="orderReceived" targetRef="chargeCreditCard" />
+    <bpmn:sequenceFlow id="flowToPack" sourceRef="chargeCreditCard" targetRef="packParcel" />
+    <bpmn:sequenceFlow id="flowToDelivered" sourceRef="packParcel" targetRef="parcelDelivered" />
+    <bpmn:sequenceFlow id="flowToCompleted" sourceRef="parcelDelivered" targetRef="orderCompleted" />
+    <bpmn:sequenceFlow id="flowToRejected" sourceRef="paymentFailed" targetRef="orderRejected" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderEventsOverview">
+      <bpmndi:BPMNShape id="orderReceived_di" bpmnElement="orderReceived">
+        <dc:Bounds x="152" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="129" y="145" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="chargeCreditCard_di" bpmnElement="chargeCreditCard">
+        <dc:Bounds x="240" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="paymentFailed_di" bpmnElement="paymentFailed">
+        <dc:Bounds x="292" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="212" y="185" width="76" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="packParcel_di" bpmnElement="packParcel">
+        <dc:Bounds x="400" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="parcelDelivered_di" bpmnElement="parcelDelivered">
+        <dc:Bounds x="562" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="534" y="145" width="93" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCompleted_di" bpmnElement="orderCompleted">
+        <dc:Bounds x="662" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="636" y="145" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderRejected_di" bpmnElement="orderRejected">
+        <dc:Bounds x="402" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="379" y="265" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToCharge_di" bpmnElement="flowToCharge">
+        <di:waypoint x="188" y="120" /><di:waypoint x="240" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToPack_di" bpmnElement="flowToPack">
+        <di:waypoint x="340" y="120" /><di:waypoint x="400" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToDelivered_di" bpmnElement="flowToDelivered">
+        <di:waypoint x="500" y="120" /><di:waypoint x="562" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCompleted_di" bpmnElement="flowToCompleted">
+        <di:waypoint x="598" y="120" /><di:waypoint x="662" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToRejected_di" bpmnElement="flowToRejected">
+        <di:waypoint x="310" y="178" /><di:waypoint x="310" y="240" /><di:waypoint x="402" y="240" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

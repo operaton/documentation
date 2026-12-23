@@ -2,120 +2,93 @@
 
 title: 'Conditional Events'
 sidebar_position: 70
-
-menu:
-  main:
-    identifier: "bpmn-ref-events-conditional-events"
-    parent: "bpmn-ref-events"
-    description: "Events catching conditional events."
+description: "React as soon as a condition on process variables becomes true."
 
 ---
 
-The conditional event defines an event which is triggered if a given condition is evaluated to true.
-It can be used as start event of an event sub process, as intermediate event and boundary event.
-The start and boundary event can be interrupting and non interrupting.
+![Conditional start event symbol](../../../../assets/documentation/reference/bpmn20/conditional_start_event.svg)
+![Conditional intermediate catch event symbol](../../../../assets/documentation/reference/bpmn20/conditional_intermediate_catch_event.svg)
+![Non-interrupting conditional event symbol](../../../../assets/documentation/reference/bpmn20/conditional_intermediate_non_interrupting_event.svg)
 
-In Operaton, conditional events are triggered with the help of process variables.
-See the [Trigger Conditional Events](#trigger-conditional-events) section for details.
+A **conditional event** is triggered when its condition becomes true. In Operaton the condition is an expression on process variables.
 
-In the following BPMN model, all supported conditional events are used.
+## When to use it
 
-![Example img](../../../../assets/documentation/reference/bpmn20/events/event-conditional.svg)Conditional Events Overview
+- The process must wait until data reaches a certain state: *"Wait until the items are in stock."*
+- A running activity must be interrupted or accompanied when data changes: *"The order was cancelled while the parcel is being packed."*
+- A process should start when a condition is met: *"Stock falls below 10 pieces."*
 
-As you can see, an intermediate conditional event is like a wait until the condition is satisfied. In this example, if
-the processor becomes available and the condition is, for example, `${processorAvailable == true}`, the condition will be satisfied and the execution process continues to the next activity.
+A conditional event watches data. If the decision can be made right away from data that is already there, use an [exclusive gateway](../gateways/exclusive-gateway.md). To wait for a point in time, use a [timer event](./timer-events.md). To wait for something another system tells you, use a [message event](./message-events.md).
 
-If the condition of the conditional boundary event, which checks if the application was changed, is satisfied, then the corresponding user task will be interrupted.
+## Example
 
-During the entire execution of the process instance, the application can be canceled. If the condition of the conditional start event is
-satisfied, the execution of the process instance will be interrupted by the event sub process.
-This will cancel the current processing of the application.
+<div data-bpmn-diagram="./bpmn/order-conditional-events"></div>
+
+After the stock check, the order waits at the intermediate conditional event "Items in stock" until `${stock >= quantity}` is true. While the parcel is packed, the conditional boundary event watches the variable `cancelled`. When it becomes `true`, "Pack parcel" is interrupted and the items return to stock.
 
 ## Condition
 
-To specify when a conditional event should be triggered, a `condition` element must be specified as a sub-element of `conditionalEventDefinition`.
+Every conditional event needs a `condition` inside its `conditionalEventDefinition`:
 
 ```xml
 <conditionalEventDefinition>
-  <condition type="tFormalExpression">${var1 == 1}</condition>
+  <condition type="tFormalExpression">${stock >= quantity}</condition>
 </conditionalEventDefinition>
 ```
 
-The specified condition can be an EL expression and has access to the process instance variables.
-For information about EL expressions, see the [Expression Language](../../../user-guide/process-engine/expression-language.md)
-section. A condition is evaluated every time a variable changes, see the [Trigger Conditional Events](#trigger-conditional-events) section for details.
+The condition is an [expression](../../../user-guide/process-engine/expression-language.md) that can read the process variables. The engine evaluates it when the event becomes active and then every time a variable changes; see [Trigger conditional events](#trigger-conditional-events). A condition that refers to a variable that does not exist counts as not fulfilled.
 
-To prevent the continuous evaluation of a condition, the evaluation can be restricted to specific variable changes.
-For that, the Operaton extension attributes `operaton:variableName` and `operaton:variableEvents` can be used.
+By default every creation, update or deletion of any variable causes an evaluation. Two extension attributes restrict that. They can be combined:
 
-By default, condition evaluation is triggered by any kind of variable change, i.e., create/update/delete of any variable. `variableName` can be used to restrict that to changes of a specific variable. `variableEvents` can be used to restrict the type of change. It is possible to specify more than one variable change event as a comma separated list.
-The attributes can be used in combination.
-
-The `conditionalEventDefinition` can, for example, look like this:
+- `operaton:variableName`: evaluate only when this variable changes.
+- `operaton:variableEvents`: evaluate only for these kinds of change. Allowed values are `create`, `update` and `delete`, as a comma-separated list.
 
 ```xml
-<conditionalEventDefinition operaton:variableName="var1"
+<conditionalEventDefinition operaton:variableName="stock"
                             operaton:variableEvents="create, update">
-  <condition type="tFormalExpression">${var1 == 1}</condition>
+  <condition type="tFormalExpression">${stock >= quantity}</condition>
 </conditionalEventDefinition>
 ```
 
-The condition above is only evaluated if the variable `var1` is created or updated.
-The attributes are especially useful on non interrupting events, since these events can be triggered more than once!
+This condition is only evaluated when the variable `stock` is created or updated. The attributes matter most on non-interrupting events, because these can trigger more than once.
 
-## Conditional Boundary Event
+## Conditional boundary event
 
-A conditional boundary event acts like an observer which is triggered if a specific condition is satisfied.
+A conditional boundary event observes an activity while it is active.
 
-There is a difference between an interrupting and a non interrupting conditional event. The interrupting event is the default.
-The non-interrupting event leads to the original activity not being interrupted, the instance remains active.
-Instead, an additional path of execution is created, taking the outgoing transition of the event.
-A non interrupting conditional event can be triggered more than once as long as the activity it is attached to is active.
+- **Interrupting** (the default): when the condition is fulfilled, the activity is cancelled and the process continues at the boundary event.
+- **Non-interrupting** (`cancelActivity="false"`): the activity stays active, and an additional path of execution starts at the boundary event. The event can trigger again as long as the activity is active.
 
-In the XML representation for non interrupting conditional events, the cancelActivity attribute is set to false:
 ```xml
-<boundaryEvent id="conditionalEvent" attachedToRef="taskWithCondition" cancelActivity="false">
+<boundaryEvent id="orderCancelled" attachedToRef="packParcel" cancelActivity="false">
   <conditionalEventDefinition>
-    <condition type="tFormalExpression">${var1 == 1}</condition>
+    <condition type="tFormalExpression">${cancelled}</condition>
   </conditionalEventDefinition>
 </boundaryEvent>
 ```
 
-## Intermediate Conditional Catch Event
+## Intermediate conditional catch event
 
-An intermediate conditional event is like a wait until the condition is true. When the execution arrives at the catching event activity,
-the condition is evaluated for the first time. If the condition is satisfied, the execution process continues to the next activity.
-If the condition is not satisfied, the execution stays in this activity until the condition is satisfied.
-
-An intermediate conditional event is defined as an intermediate catching event.
-The specific sub-element type in this case is a conditionalEventDefinition element.
+An intermediate conditional event makes the process wait until the condition is true. When the token (the marker of where the process currently is) arrives, the engine evaluates the condition for the first time. If it is fulfilled, the token moves on immediately. If not, the token waits at the event until the condition is fulfilled.
 
 ```xml
-<intermediateCatchEvent id="conditionalEvent">
+<intermediateCatchEvent id="itemsInStock" name="Items in stock">
   <conditionalEventDefinition>
-    <condition type="tFormalExpression">${var1 == 1}</condition>
+    <condition type="tFormalExpression">${stock >= quantity}</condition>
   </conditionalEventDefinition>
 </intermediateCatchEvent>
 ```
 
-## Conditional Start Event
+## Conditional start event
 
-A conditional start event can be used to start a process by evaluating some condition. One process can have one or more conditional start events.
+A conditional start event starts a process instance when its condition is fulfilled. A process can have several conditional start events.
 
-If more than one conditions are fulfilled the respective number of processes will be triggered.
-
-When deploying a process definition with conditional start events, the following considerations apply:
-
-* The condition of the conditional start event must be unique across a given process definition, i.e., a process definition must not have multiple conditional start events with the same condition. The engine throws an exception upon deployment of a process definition in case two or more conditional start events contain the same condition.
-* Process versioning: Upon deployment of a new version of a process definition, the conditional subscriptions of the previous version are cancelled.
-This is also the case for conditional events that are not present in the new version.
-
-When starting a process instance, a conditional start event can be triggered using the following method on the RuntimeService:
+The engine does not watch data outside of process instances. You ask it to evaluate the start conditions through the `RuntimeService` and provide the variables:
 
 ```java
 List<ProcessInstance> instances = runtimeService
     .createConditionEvaluation()
-    .setVariable("temperature", 24)
+    .setVariable("stock", 8)
     .evaluateStartConditions();
 // or
 List<ProcessInstance> instances = runtimeService
@@ -123,147 +96,131 @@ List<ProcessInstance> instances = runtimeService
     .setVariables(variableMap)
     .evaluateStartConditions();
 ```
-The provided variables are used to evaluate the conditions. Also they are passed as variables to the newly created process instances.
-The XML representation of a conditional start event is the normal start event declaration with a `conditionalEventDefinition` child element.
 
-Optional: Adding `variableName` attribute to `conditionalEventDefinition` allows to specify a variable name on which a condition of a conditional event should be evaluated exclusively.
+The engine evaluates the conditions with these variables and starts one process instance for each fulfilled condition. The variables are passed to the new process instances.
+
 ```xml
-<startEvent id="conditionalStartEvent">
-  <conditionalEventDefinition operaton:variableName="temperature">
-    <condition type="tFormalExpression">${temperature > 20}</condition>
+<startEvent id="stockLow" name="Stock low">
+  <conditionalEventDefinition operaton:variableName="stock">
+    <condition type="tFormalExpression">${stock < 10}</condition>
   </conditionalEventDefinition>
 </startEvent>
 ```
 
-## Conditional Start Event for Event Sub Process
+The optional `operaton:variableName` names the variable on which the condition is evaluated exclusively.
 
-Similar to conditional boundary events, conditional start events for event sub process can be interrupting and non interrupting.
+Deployment rules:
 
-Note: An Event Sub-Process must have a single start event.
+- Each conditional start event of a process definition needs a different condition. The engine rejects a deployment in which two or more conditional start events have the same condition.
+- When a new version of a process definition is deployed, the conditional subscriptions of the previous version are cancelled. This includes conditional start events that no longer exist in the new version.
 
-The XML representation of a conditional start event is the normal start event declaration with a conditionalEventDefinition child-element:
+## Conditional start event for event subprocess {#conditional-start-event-for-event-sub-process}
+
+A conditional start event can start an [event subprocess](../subprocesses/event-subprocess.md). Like a boundary event it is interrupting by default, or non-interrupting with `isInterrupting="false"`. An event subprocess has exactly one start event.
 
 ```xml
-<subProcess id="EventSubProcess" triggeredByEvent="true">
-  <startEvent id="conditionalStartEvent">
+<subProcess id="handleCancellation" triggeredByEvent="true">
+  <startEvent id="orderCancelled">
     <conditionalEventDefinition>
-      <condition type="tFormalExpression">${var1 == 1}</condition>
+      <condition type="tFormalExpression">${cancelled}</condition>
     </conditionalEventDefinition>
   </startEvent>
+  <!-- ... -->
 </subProcess>
 ```
 
-## Trigger Conditional Events
+## Trigger conditional events
 
-### Triggering on Scope Instantiation
+A scope is the process instance or an activity that contains other activities, such as a subprocess. Conditions are evaluated at two occasions: when a scope starts, and when a variable changes.
 
-When a BPMN scope is instantiated, the event conditions which are available in this scope
-are evaluated. This behavior is called *triggering on scope instantiation*.
+### Triggering on scope instantiation
 
-Consider the following process model:
+When a scope is instantiated, the engine evaluates the conditions of the conditional events that are available in this scope.
 
 <div data-bpmn-diagram="./bpmn/event-conditional2" ></div>
 
-When a process instance is started, i.e., the process definition scope is instantiated, the condition of the sub process is evaluated before the none start
-event is executed. If fulfilled, it triggers immediately and the none start event never executes. The same applies to activities with conditional boundary events and intermediate conditional events.
+When a process instance of this model starts, the condition of the event subprocess is evaluated before the none start event is executed. If it is fulfilled, the event subprocess triggers immediately and the none start event never executes. The same applies to activities with conditional boundary events and to intermediate conditional events.
 
-### Triggering via Variable API
+### Triggering via variable API {#triggering-via-variable-api}
 
-Besides the triggering on scope instantiation, conditional events can also be triggered when a process variable changes.
-That is the case if a variable is created, updated or deleted.
+Conditional events are also evaluated when a process variable is created, updated or deleted.
 
-### Set Variable From Outside
+### Set variable from outside
 
-Variables can be changed from the outside with the help of the [variable API](../../../user-guide/process-engine/variables.md).
-See the following example how to set a variable on the variable scope of the process instance:
+You can change variables from outside with the [variable API](../../../user-guide/process-engine/variables.md), for example on the process instance:
 
 ```java
-  //set variable on process instance
-  runtimeService.setVariable(processInstance.getId(), "variable", 1);
+// set variable on process instance
+runtimeService.setVariable(processInstance.getId(), "cancelled", true);
 ```
 
-This statement triggers the evaluation of all applicable conditional events. For details, see the sections on [Top-Down Evaluation](#top-down-evaluation) and [Scoped Evaluation](#scoped-evaluation).
+This call triggers the evaluation of all applicable conditional events. [Top-down evaluation](#top-down-evaluation) and [Scoped evaluation](#scoped-evaluation) describe which events these are and in which order they are evaluated.
 
-### Set Variable From Delegation Code
+### Set variable from delegation code
 
-Variables can not only be set from outside, but also also from within a process instance via [delegation code](../../../user-guide/process-engine/delegation-code.md).
-
-For example:
+[Delegation code](../../../user-guide/process-engine/delegation-code.md) inside the process instance can change variables too:
 
 ```java
-public class SetVariableDelegate implements JavaDelegate {
+public class CancelOrderDelegate implements JavaDelegate {
   @Override
   public void execute(DelegateExecution execution) throws Exception {
-    execution.setVariable("variable", 1);
+    execution.setVariable("cancelled", true);
   }
 }
 ```
 
-When set from delegation code, variable changes do not trigger conditional events immediately, to not interfere with the remaining code execution. Instead, the changes are recorded and collectively dispatched at the end of a phase of the activity instance lifecycle.
+Such a change does not trigger conditional events immediately, so that the remaining code is not disturbed. The engine records the changes and dispatches them together at the end of the current phase of the activity instance lifecycle:
 
-In the following picture the different activity instance phases are displayed.
+![Phases of an activity instance](../../../../assets/documentation/reference/bpmn20/events/activityInstanceState.png)
 
-![API Services](../../../../assets/documentation/reference/bpmn20/events/activityInstanceState.png)
+- `Starting`: input mappings and execution start listeners are called.
+- `Execute`: the activity does its work.
+- `Ending`: output mappings and execution end listeners are called.
 
- * `Starting` corresponds to the starting phase of the activity instance. At this time the input mappings and execution start listeners are called.
- * `Execute` corresponds to the executing phase of the activity instance.
- * `Ending` corresponds to the ending phase of the activity instance. At this time the output mappings and execution end listeners are called.
+If a start execution listener sets a variable, conditional events are triggered only after *all* start listeners have run and the activity instance is ready to enter the `Execute` phase.
 
-For example, let us assume a variable is set in a start execution listener of an activity. Conditional events are only triggered after *all* start listeners have been executed and the activity instance is ready to enter the `Execute` phase.
+### Top-down evaluation
 
-### Top-Down Evaluation
-
-A variable change causes condition evaluation and event triggering in a *top-down* fashion.
-That means the evaluation starts at the conditional events of the BPMN scope in which the variable was changed. It then step by step descends into the instances of nested BPMN scopes (e.g., embedded sub processes). This is done until a conditional event is triggered that interrupts the current scope instance (thereby cancelling all children) or until there are no more deeper nested scopes.
-
-For example see the following BPMN process model:
+A variable change is evaluated from the top down. The engine starts with the conditional events of the scope in which the variable was changed and then descends step by step into the instances of nested scopes, such as embedded subprocesses. It stops when a triggered conditional event interrupts the current scope instance, which cancels all its children, or when there are no deeper scopes.
 
 <div data-bpmn-diagram="./bpmn/conditionalEventScopesHighestFirst" ></div>
 
-If a variable is set in the context of the sub process instance, then the conditional boundary event of the sub process is evaluated first.
-If the condition is satisfied, then the execution is interrupted, otherwise the conditional boundary event of `UserTask B` is evaluated and
-triggered, if the condition is satisfied.
+If a variable is set on the subprocess instance, the conditional boundary event of the subprocess is evaluated first. If its condition is fulfilled, the subprocess is interrupted. Otherwise the conditional boundary event of `UserTask B` is evaluated and triggers if its condition is fulfilled.
 
-### Scoped Evaluation
+### Scoped evaluation
 
-Variable changes in the context of a scope instance can only trigger the conditional events to which the variable is *visible*, but do not interfere with unrelated scope instances.
-That means if a variable changes, only those conditional events are evaluated that listen in the context of that scope instance or its children.
-
-See the following BPMN process model:
+A variable change can only trigger the conditional events to which the variable is *visible*. Only events that listen in the scope instance where the variable changed, or in its children, are evaluated. Unrelated scope instances are not affected.
 
 <div data-bpmn-diagram="./bpmn/conditionalEventScopes" ></div>
 
-If we have started the process above and `UserTask B` and `UserTask A` are active, then the [activity instance](../../../user-guide/process-engine/process-engine-concepts.md#activity-instances) hierarchy is:
+When `UserTask A` and `UserTask B` are active, the [activity instance](../../../user-guide/process-engine/process-engine-concepts.md#activity-instances) hierarchy is:
 
     ProcessInstance
        UserTask A
        SubProcess
          UserTask B
 
-If a variable is set in the context of the `SubProcess` instance, then only the conditional boundary event of `UserTask B` is evaluated. The boundary event of `UserTask A` cannot trigger as the variable is not *visible* in its context. The user guide section on [variable scopes and variable visibility](../../../user-guide/process-engine/variables.md#variable-scopes-and-variable-visibility) provides details on the general concept.
+If a variable is set on the `SubProcess` instance, only the conditional boundary event of `UserTask B` is evaluated. The boundary event of `UserTask A` cannot trigger, because the variable is not visible in its context. See [variable scopes and variable visibility](../../../user-guide/process-engine/variables.md#variable-scopes-and-variable-visibility) for the general concept.
 
-## Operaton Extensions
+## Operaton extensions
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#variablename">operaton:variableName</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#variableevents">operaton:variableEvents</a>,
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-    &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:variableName`](../custom-extensions/extension-attributes.md#variablename), [`operaton:variableEvents`](../custom-extensions/extension-attributes.md#variableevents) |
+| Extension elements | – |
+| Constraints | – |
 
-## Additional Resources
+## Tips and pitfalls
 
-* [Conditional Events](https://camunda.com/bpmn/reference/#events-conditional) in the [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/)
+- **Nothing happens without a variable change.** The engine does not poll. A condition such as "the date has passed" never becomes true by itself; use a [timer event](./timer-events.md) for time.
+- **Set `operaton:variableName`.** Otherwise every variable change in the process instance evaluates the condition, and a non-interrupting event may trigger again and again.
+- **Mind where the variable is set.** A variable set locally in a nested scope does not trigger conditional events of outer or sibling scopes.
+- **A condition that is already true triggers at once.** The event is evaluated when its scope starts, so the activity behind it may never run.
+- **Name the event after the state.** "Items in stock" reads better than the expression.
+
+## Related
+
+- [Event Subprocess](../subprocesses/event-subprocess.md): react to a condition during a whole scope
+- [Event-based Gateway](../gateways/event-based-gateway.md): wait for a condition or another event, whichever comes first
+- [Process Variables](../../../user-guide/process-engine/variables.md) in the user guide: scopes and the variable API
+- [Expression Language](../../../user-guide/process-engine/expression-language.md): how to write conditions

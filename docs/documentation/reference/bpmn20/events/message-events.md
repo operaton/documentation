@@ -2,181 +2,207 @@
 
 title: 'Message Events'
 sidebar_position: 30
+description: "Message events start a process, wait for, or send a named message that is addressed to a single recipient."
 
-menu:
-  main:
-    identifier: "bpmn-ref-events-message-events"
-    parent: "bpmn-ref-events"
-    description: "Events catching / throwing messages."
 ---
 
-Message events are events which reference a named message. A message has a name and a payload. Unlike a signal, a message event is always directed at a single recipient.
+![Message start event symbol](../../../../assets/documentation/reference/bpmn20/message_start_event.svg)
+![Message intermediate catching event symbol](../../../../assets/documentation/reference/bpmn20/message_intermediate_catch_event.svg)
+![Non-interrupting message boundary event symbol](../../../../assets/documentation/reference/bpmn20/message_intermediate_non_interrupting_catch_event.svg)
+![Message intermediate throwing event symbol](../../../../assets/documentation/reference/bpmn20/message_intermediate_throw_event.svg)
+![Message end event symbol](../../../../assets/documentation/reference/bpmn20/message_throw_end_event.svg)
 
+A **message event** references a named message, which has a name and a payload and is always directed at **one** recipient.
 
-## Defining a Message
+## When to use it
 
-A message event definition is declared by using the `messageEventDefinition` element. The attribute `messageRef` references a message element declared as a child element of the definitions root element. The following is an excerpt of a process in which two message events are declared and referenced by a start event and an intermediate catching message event.
+- A process starts when something arrives from outside: *Order received*.
+- A process waits for an answer from a person, system or other process: *Payment received*.
+- Something from outside may interrupt or accompany a running activity: *Order cancelled* while the parcel is packed.
+- A process sends something to another party: *Invoice sent*, *Shipping confirmed*.
 
-### Example
+If every interested process instance should react, use a [signal event](./signal-events.md), which is broadcast. If you need boundary events on the waiting step, use a [receive task](../tasks/receive-task.md). To wait for the first of several messages or a timeout, use an [event-based gateway](../gateways/event-based-gateway.md).
+
+## Example
+
+<div data-bpmn-diagram="./bpmn/order-message-events"></div>
+
+The message *Order received* starts the process. The process sends the invoice and then waits until the message *Payment received* arrives. If the message *Order cancelled* arrives while the parcel is packed, the boundary event interrupts the task and the payment is refunded. Otherwise the process ends by sending the shipping confirmation.
+
+## Defining a message {#defining-a-message}
+
+A `message` element, a child of `definitions`, declares the message name. A `messageEventDefinition` inside an event references it with `messageRef`.
 
 ```xml
-<definitions id="definitions"
-  xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
-  xmlns:operaton="http://activiti.org/bpmn"
-  targetNamespace="Examples"
-  xmlns:tns="Examples">
+<definitions ...>
+  <message id="orderReceivedMessage" name="orderReceived" />
+  <message id="paymentReceivedMessage" name="paymentReceived" />
 
-  <message id="newInvoice" name="newInvoiceMessage" />
-  <message id="payment" name="paymentMessage" />
-
-  <process id="invoiceProcess">
-
-    <startEvent id="messageStart" >
-        <messageEventDefinition messageRef="newInvoice" />
+  <process id="order">
+    <startEvent id="orderReceived">
+      <messageEventDefinition messageRef="orderReceivedMessage" />
     </startEvent>
     ...
-    <intermediateCatchEvent id="paymentEvt" >
-        <messageEventDefinition messageRef="payment" />
+    <intermediateCatchEvent id="paymentReceived">
+      <messageEventDefinition messageRef="paymentReceivedMessage" />
     </intermediateCatchEvent>
     ...
   </process>
 </definitions>
 ```
 
+The value of `name` is the message name that you use in the [Message API](#message-api).
+
 ### Expressions
 
-You can use expressions for the name in the message event definition (except for the message start event). The name is then resolved as soon as a process reaches the scope of the message. For example when the process instances reaches a Message Intermediate Catching Event, then the expression within the name is resolved.
-
-By using expressions within the message name, you can influence the message name dynamically based on process variables. An example could look as follows:
+The message name can contain an expression. The engine resolves it when the process instance reaches the scope of the message event, for example when the token arrives at an intermediate catching event. This lets you build the name from process variables:
 
 ```xml
-<message id="newInvoice" name="newInvoiceMessage-${execution.processBusinessKey}" />
+<message id="paymentReceivedMessage" name="paymentReceived-${execution.processBusinessKey}" />
 ```
 
-**Note:** It is not allowed to use expressions in the message name of a start event of the process definition. So using an expression in the message definition and then referencing this definition in a message start event of the process entry point will cause an error. However, it is allowed to use expressions in the message start event of a subprocess. Therefore, using an expression in the message definition and then referencing this definition in the message start event within a subprocess will work just fine.
+An expression is not allowed in the message name of a start event of a process: deployment fails. It is allowed for the message start event of an event subprocess.
 
-### Operaton Extensions
+## Message start event
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
+Starts a process instance when a message with the given name is delivered.
 
-## Message Api
+Rules at deployment:
 
-As an embeddable process engine, the Operaton engine is not concerned with the receiving part of the message. This would be environment dependent and entails platform-specific activities such as connecting to a JMS (Java Messaging Service) Queue/Topic or processing a Webservice or REST request. The reception of messages is therefore something you have to implement as part of the application or infrastructure into which the process engine is embedded.
+- Within one process definition, each message start event needs a different message name. Otherwise the engine throws an exception.
+- Across all deployed process definitions, a message name can belong to the start event of only one process definition. Otherwise the engine throws an exception.
+- When you deploy a new version of a process definition, the engine cancels the message subscriptions of the previous version. This also applies to message events that no longer exist in the new version.
 
-After you have received a message, you can choose whether you employ the engine's built-in correlation or explicitly deliver the message to start a new process instance or trigger a waiting execution.
+Rules at start:
 
-### Using the Runtime Service's Correlation Methods
+- Message start events are supported in top-level processes and [event subprocesses](../subprocesses/event-subprocess.md), not in embedded subprocesses.
+- With several message start events, the message name selects the start event.
+- `startProcessInstanceByKey(...)` and `startProcessInstanceById(...)` use the none start event if there is one. If the process has several message start events and no none start event, they throw an exception. If the process has a single message start event and no other start event, they use it.
+- A [call activity](../subprocesses/call-activity.md) can only call a process with message start events if that process also has a single none start event, or if it has a single message start event and no other start events.
 
-The engine offers a basic correlation mechanism that will either signal an execution waiting for a specific message or instantiate a process with a matching message start event. The `RuntimeService` provides a fluent message correlation API:
+```xml
+<startEvent id="orderReceived" name="Order received">
+  <messageEventDefinition messageRef="orderReceivedMessage" />
+</startEvent>
+```
 
-The result of the correlation is an object of type `MessageCorrelationResult`. It contains the type of the correlation, which is either `execution` or `processDefinition`.
-The first type is set if the message was correlated to an intermediate message catch event. The second is set if the message was correlated to a start event.
-If the type is set to `execution`, then the result contains an `Execution` object which can be accessed via the `result.getExecution()` method. If the type is set to
-`processDefinition`, the result contains a `ProcessInstance` object which was created through the start event, which is accessible via the `result.getProcessInstance()` method.
+To start the process, [correlate the message](#message-api) or call `startProcessInstanceByMessage(...)`.
+
+## Message intermediate catching event
+
+The token waits at the event until a message with the given name is delivered to this process instance. Then it continues on the outgoing sequence flow. While waiting, the engine holds a message event subscription for the execution.
+
+```xml
+<intermediateCatchEvent id="paymentReceived" name="Payment received">
+  <messageEventDefinition messageRef="paymentReceivedMessage" />
+</intermediateCatchEvent>
+```
+
+## Message boundary event
+
+Listens for a message while the activity it is attached to is running. The subscription exists only as long as the activity is active.
+
+- **Interrupting** (default): the engine cancels the activity and follows the sequence flow that leaves the boundary event.
+- **Non-interrupting** (`cancelActivity="false"`): the token stays in the activity, and an additional token follows the sequence flow that leaves the boundary event.
+
+```xml
+<boundaryEvent id="orderCancelled" name="Order cancelled" attachedToRef="packParcel" cancelActivity="true">
+  <messageEventDefinition messageRef="orderCancelledMessage" />
+</boundaryEvent>
+```
+
+## Message intermediate throwing event
+
+Sends a message to an external recipient, then continues. The engine does not deliver anything by itself: the event behaves like a [service task](../tasks/service-task.md), so you provide the sending code as a Java delegate, an expression or an external task.
+
+```xml
+<intermediateThrowEvent id="invoiceSent" name="Invoice sent">
+  <messageEventDefinition operaton:class="org.example.SendInvoiceDelegate" />
+</intermediateThrowEvent>
+```
+
+## Message end event
+
+Sends a message and ends the current path of execution. Like the throwing event, it behaves like a [service task](../tasks/service-task.md).
+
+```xml
+<endEvent id="shippingConfirmed" name="Shipping confirmed">
+  <messageEventDefinition operaton:class="org.example.SendShippingConfirmationDelegate" />
+</endEvent>
+```
+
+## Message API {#message-api}
+
+The engine does not receive messages from the outside world. Receiving them (from a queue, a REST call, an e-mail ...) is the job of your application. Once it has a message, it hands it to the engine through the Java API or the REST API (<RestRef operation="deliverMessage" text="Correlate a message" tag="Message" />). You can let the engine find the recipient (correlation) or address the recipient explicitly.
+
+### Correlating a message {#using-the-runtime-services-correlation-methods}
+
+**Correlation** means finding the recipient of a message: either a process definition to start, or an execution (a path of a running process instance) that waits for it.
 
 ```java
-// correlate the message
-MessageCorrelationResult result = runtimeService.createMessageCorrelation("messageName")
-  .processInstanceBusinessKey("AB-123")
-  .setVariable("payment_type", "creditCard")
+MessageCorrelationResult result = runtimeService.createMessageCorrelation("paymentReceived")
+  .processInstanceBusinessKey("order-4711")
+  .setVariable("paymentType", "creditCard")
   .correlateWithResult();
 ```
-You can also explicitly query for the subscription and trigger it:
+
+Correlation succeeds if exactly **one** of the following matches. If nothing or more than one matches, the engine throws an exception.
+
+- **Process definition**: it can be started by a message with this name.
+- **Execution**: it waits for a message with this name, and its process instance matches the given business key and correlation keys, if you provide them. Correlation keys are matched against process instance variables. The message name is optional: without it, any execution that matches the other criteria is a match. This helps when the sender knows a correlation key but not the message name used in the model.
+
+The `MessageCorrelationResult` tells you what happened. Its type is `execution` if the message went to a waiting execution (`result.getExecution()`), or `processDefinition` if it started a process instance (`result.getProcessInstance()`). On success, the engine sets the variables that you passed on the correlated or new process instance.
+
+To match on variables in the scope of the waiting execution only, ignoring parent scopes, use local variables:
 
 ```java
-ProcessInstance pi = runtimeService.startProcessInstanceByKey("processWaitingInReceiveTask");
-
-EventSubscription subscription = runtimeService.createEventSubscriptionQuery()
-  .processInstanceId(pi.getId()).eventType("message").singleResult();
-
-runtimeService.messageEventReceived(subscription.getEventName(), subscription.getExecutionId());
+runtimeService.createMessageCorrelation("paymentReceived")
+  .localVariableEquals("orderId", "4711")
+  .correlateWithResult();
 ```
-The `messageName` identifies the message as defined in the message name attribute in the process definition xml.
 
-Correlation is successful if a single matching entity exists among the following:
-
-* **Process Definition**: A process definition matches if it can be started by a message named `messageName`.
-* **Execution (Process Instance)**: An execution matches if it is waiting for a message named `messageName` (if provided) and its process instance matches the given `businessKey` and `correlationKeys` (if provided). The `correlationKeys` map is matched against the process instance variables. If `messageName` is not provided, any execution that matches the other criteria matches the overall correlation. This can be useful when the sending party only knows a dynamic correlation key but not the message name as defined in the process model.
-
-Alternatively, it is possible to correlate a message to multiple matched executions and to a process definition that can be instantiated by this message in one go. To do so, you can correlate a message by using the message correlation builder as follows:
+To deliver a message to **all** matching executions and to a matching process definition in one call, use `correlateAllWithResult()`. It returns one result per correlation:
 
 ```java
 List<MessageCorrelationResult> results = runtimeService
-  .createMessageCorrelation("aMessageName")
+  .createMessageCorrelation("orderCancelled")
   .correlateAllWithResult();
 ```
-The result will be a list of `MessageCorrelationResult` objects. Each result corresponds to a correlation.
 
-It is possible to retrieve the process variables on message correlation. By specifying the boolean parameter `shouldDeserializeValues`, you decide whether the variables' values to be serialized or not. Please see the example below:
+To get the process variables back after correlation, use `correlateWithResultAndVariables`. The boolean parameter decides whether variable values are deserialized:
 
 ```java
 MessageCorrelationResultWithVariables result = runtimeService
-  .createMessageCorrelation("aMessageName")
-  .setVariable("name", "value")
+  .createMessageCorrelation("paymentReceived")
+  .setVariable("amount", 59.90)
   .correlateWithResultAndVariables(shouldDeserializeValues);
 VariableMap processVariables = result.getVariables();
 ```
 
-Additionally, message correlation builder provides the possibility to correlate the message by local execution variables.
+### Explicitly triggering a message {#explicitly-triggering-a-message}
+
+To make sure a message only **starts** a process instance, use the correlation API:
 
 ```java
-List<MessageCorrelationResult> results = runtimeService
-  .createMessageCorrelation("aMessageName")
-  .localVariableEquals("localVarName", "localVarValue"))
-  .correlateAllWithResult();
-```
-
-In this case, the matching execution will be selected based on variables existing in its scope (ignoring all parent scopes).
-
-In case of successful correlation, the correlated or newly created process instance is updated with the variables from the `processVariables` map.
-
-
-### Explicitly Triggering a Message
-
-Alternatively, you can explicitly deliver a message to start a process instance or trigger a waiting execution.
-
-If the message should trigger the starting of a new process instance then you can use the correlation API:
-
-```java
-ProcessInstance startedProcessInstance = runtimeService
-  .createMessageCorrelation("messageName")
-  .processInstanceBusinessKey("businessKey")
-  .setVariable("name", "value")
+ProcessInstance processInstance = runtimeService
+  .createMessageCorrelation("orderReceived")
+  .processInstanceBusinessKey("order-4711")
+  .setVariable("amount", 59.90)
   .correlateStartMessage();
 
-// or
+// or, with the variables in the result
 
 MessageCorrelationResultWithVariables result = runtimeService
-  .createMessageCorrelation("aMessageName")
-  .processInstanceBusinessKey("businessKey")
+  .createMessageCorrelation("orderReceived")
+  .processInstanceBusinessKey("order-4711")
   .startMessageOnly()
-  .setVariable("name", "value")
+  .setVariable("amount", 59.90)
   .correlateWithResultAndVariables(shouldDeserializeValues);
-ProcessInstance startedProcessInstance = result.getProcessInstance();
+ProcessInstance processInstance = result.getProcessInstance();
 VariableMap processVariables = result.getVariables();
 ```
 
-Or you can use one of the following methods offered by the runtime service:
+Or use one of these `RuntimeService` methods:
 
 ```java
 ProcessInstance startProcessInstanceByMessage(String messageName);
@@ -184,32 +210,37 @@ ProcessInstance startProcessInstanceByMessage(String messageName, Map<String, Ob
 ProcessInstance startProcessInstanceByMessage(String messageName, String businessKey, Map<String, Object> processVariables);
 ```
 
-These methods allow starting a process instance using the referenced message.
-
-If the message needs to be received by an existing process instance, you first have to correlate the message to a specific process instance (see the next section) and then trigger continuation of the waiting execution. The runtime service offers the following methods to trigger an execution based on a message event subscription:
+To deliver a message to a running process instance yourself, first find the waiting execution (see the queries below), then trigger it:
 
 ```java
 void messageEventReceived(String messageName, String executionId);
 void messageEventReceived(String messageName, String executionId, HashMap<String, Object> processVariables);
 ```
 
-For an asynchronous correlation to existing process instances, you can use a [Batch operation](../../../user-guide/process-engine/batch-operations.md#correlate-messages-to-process-instances).
+For example, with an event subscription query:
 
-### Querying for Message Event Subscriptions
+```java
+EventSubscription subscription = runtimeService.createEventSubscriptionQuery()
+  .processInstanceId(processInstance.getId()).eventType("message").singleResult();
 
-The engine supports message start events and intermediate message events.
+runtimeService.messageEventReceived(subscription.getEventName(), subscription.getExecutionId());
+```
 
-In case of a message start event, the message event subscription is associated with a particular process definition. Such message subscriptions can be queried using a ProcessDefinitionQuery:
+To correlate a message asynchronously to many existing process instances, use a [batch operation](../../../user-guide/process-engine/batch-operations.md#correlate-messages-to-process-instances).
+
+### Querying for message event subscriptions
+
+The subscription of a **message start event** belongs to a process definition. Query it with a `ProcessDefinitionQuery`:
 
 ```java
 ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
-  .messageEventSubscription("newCallCenterBooking")
+  .messageEventSubscription("orderReceived")
   .singleResult();
 ```
 
-As there can only be one process definition for a specific message subscription, the query always returns zero or one results. If a process definition is updated, only the newest version of the process definition has a subscription to the message event.
+Only one process definition can subscribe to a given start message, so the query returns zero or one result. Only the latest version of a process definition holds the subscription.
 
-In case of an intermediate catch message event, the message event subscription is associated with a particular execution. Such message event subscriptions can be queried using an ExecutionQuery:
+The subscription of an **intermediate catching or boundary event** belongs to an execution. Query it with an `ExecutionQuery`:
 
 ```java
 Execution execution = runtimeService.createExecutionQuery()
@@ -218,220 +249,37 @@ Execution execution = runtimeService.createExecutionQuery()
   .singleResult();
 ```
 
-Such queries are called correlation queries and usually require knowledge about the processes (in this case, there is a maximum of one process instance for a given orderId).
+Such a query is a correlation query. It usually relies on knowledge about the process, here that at most one process instance exists for an `orderId`.
 
+## Operaton extensions
 
-## Message Start Event
+### Message events
 
-A message start event can be used to start a process instance using a named message. This effectively allows us to select the right start event from a set of alternative start events using the message name.
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority) |
+| Extension elements | [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | – |
 
-When deploying a process definition with one or more message start events, the following considerations apply:
+### `messageEventDefinition` of throwing and end events
 
-* The name of the message start event must be unique across a given process definition, i.e., a process definition must not have multiple message start events with the same name. The engine throws an exception upon deployment of a process definition in case two or more message start events reference the same message or if two or more message start events reference messages with the same message name.
-* The name of the message start event must be unique across all deployed process definitions. The engine throws an exception upon deployment of a process definition in case one or more message start events reference a message with the same name as a message start event already deployed by a different process definition.
-* Process versioning: Upon deployment of a new version of a process definition, the message subscriptions of the previous version are canceled. This is also the case for message events that are not present in the new version.
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:class`](../custom-extensions/extension-attributes.md#class), [`operaton:delegateExpression`](../custom-extensions/extension-attributes.md#delegateexpression), [`operaton:expression`](../custom-extensions/extension-attributes.md#expression), [`operaton:resultVariable`](../custom-extensions/extension-attributes.md#resultvariable), [`operaton:topic`](../custom-extensions/extension-attributes.md#topic), [`operaton:type`](../custom-extensions/extension-attributes.md#type), [`operaton:taskPriority`](../custom-extensions/extension-attributes.md#taskpriority) |
+| Extension elements | [`operaton:field`](../custom-extensions/extension-elements.md#field), [`operaton:connector`](../custom-extensions/extension-elements.md#connector) |
+| Constraints | One of `operaton:class`, `operaton:delegateExpression`, `operaton:type` or `operaton:expression` is mandatory.<br/>`operaton:resultVariable` can only be used together with `operaton:expression`.<br/>`operaton:type` can only be set to `external`.<br/>`operaton:topic` and `operaton:taskPriority` can only be used when `operaton:type` is `external`. |
 
-When starting a process instance, a message start event can be triggered using the following methods on the RuntimeService:
+## Tips and pitfalls
 
-```java
-ProcessInstance startProcessInstanceByMessage(String messageName);
-ProcessInstance startProcessInstanceByMessage(String messageName, Map<String, Object> processVariables);
-ProcessInstance startProcessInstanceByMessage(String messageName, String businessKey, Map<String, Object> processVariables);
-```
+- **A message is not stored.** If nobody waits for the message when you correlate it, correlation fails and the message is gone. If a message can arrive before the process is ready, retry in the sender, or model the process so that it already listens, for example with an [event subprocess](../subprocesses/event-subprocess.md).
+- **Correlate on something unique.** Use the business key or a variable such as `orderId`. If more than one execution matches, `correlateWithResult()` throws an exception.
+- **Throwing message events do not talk to catching ones.** A message throw or end event runs your code. To reach another process instance, that code has to call the correlation API.
+- **Name the message after what happened.** *Payment received*, not *Wait for payment*.
+- **Add a timeout.** A process that waits for a message that never comes waits forever. Combine the event with an [event-based gateway](../gateways/event-based-gateway.md) and a [timer](./timer-events.md), or use a receive task with a timer boundary event.
 
-The messageName is the name given in the name attribute of the message element referenced by the messageRef attribute of the messageEventDefinition. The following considerations apply when starting a process instance:
+## Related
 
-* Message start events are only supported in top-level processes. Message start events are not supported in embedded sub processes.
-* If a process definition has multiple message start events, `runtimeService.startProcessInstanceByMessage(...)` allows selection of the appropriate start event.
-* If a process definition has multiple message start events and a single none start event, `runtimeService.startProcessInstanceByKey(...)` and `runtimeService.startProcessInstanceById(...)` start a process instance using the none start event.
-* If a process definition has multiple message start events and no none start event, `runtimeService.startProcessInstanceByKey(...)` and `runtimeService.startProcessInstanceById(...)` throw an exception.
-* If a process definition has a single message start event, `runtimeService.startProcessInstanceByKey(...)` and `runtimeService.startProcessInstanceById(...)` start a new process instance using the message start event.
-* If a process is started from a call activity, message start event(s) are only supported if
-    * in addition to the message start event(s), the process has a single none start event
-    * the process has a single message start event and no other start events.
-
-The XML representation of a message start event is the normal start event declaration with a messageEventDefinition child-element:
-
-```xml
-<definitions id="definitions"
-  xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
-  xmlns:operaton="http://activiti.org/bpmn"
-  targetNamespace="Examples"
-  xmlns:tns="Examples">
-
-  <message id="newInvoice" name="newInvoiceMessage" />
-
-  <process id="invoiceProcess">
-
-    <startEvent id="messageStart" >
-        <messageEventDefinition messageRef="tns:newInvoice" />
-    </startEvent>
-    ...
-  </process>
-
-</definitions>
-```
-
-A process can be started using one of two different messages, this is useful if the process needs alternative ways to react to different start events but eventually continues in a uniform way.
-
-<div data-bpmn-diagram="./bpmn/event-message-start-alternative" > </div>
-
-
-## Message Intermediate Catching Event
-
-
-When a token arrives at the message intermediate catching event it will wait there until a message with the proper name arrives. As already described, the message must be handed into the engine via the appropriate API calls.
-
-The following example shows different message events in a process model:
-
-<div data-bpmn-diagram="./bpmn/event-message"></div>
-
-```xml
-<intermediateCatchEvent id="message">
-  <messageEventDefinition messageRef="newCustomerMessage" />
-</intermediateCatchEvent>
-```
-
-Instead of the message intermediate catching event, you might want to use a <a href="/docs/documentation/reference/bpmn20/tasks/receive-task">Receive Task</a>, which can serve similar purposes and can be used in combination with boundary events. In combination with the message intermediate catching event, you might want to use an <a href="/docs/documentation/reference/bpmn20/gateways/event-based-gateway">Event-based Gateway</a>.
-
-
-## Message Boundary Event
-
-Boundary events are catching events that are attached to an activity. This means that while the activity is running, the message boundary event is listening for a named message. When this is caught, two things might happen, depending on the configuration of the boundary event:
-
-* Interrupting boundary event: The activity is interrupted and the sequence flow going out of the event is followed.
-* Non-interrupting boundary event: One token stays in the activity and an additional token is created which follows the sequence flow going out of the event.
-
-
-## Message Intermediate Throwing Event
-
-A Message Intermediate Throwing event sends a message to an external service. This event has the same behavior as a [Service Task](../tasks/service-task.md).
-
-<div data-bpmn-diagram="./bpmn/event-message-throwing" > </div>
-
-```xml
-<intermediateThrowEvent id="message">
-  <messageEventDefinition operaton:class="org.operaton.bpm.MyMessageServiceDelegate" />
-</intermediateThrowEvent>
-```
-
-
-### Operaton Extensions for `messageEventDefinition`
-
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#class">operaton:class</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#delegateexpression">operaton:delegateExpression</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#expression">operaton:expression</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#resultvariable">operaton:resultVariable</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#topic">operaton:topic</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#type">operaton:type</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#taskpriority">operaton:taskPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#field">operaton:field</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#connector">operaton:connector</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      One of the attributes <code>operaton:class</code>, <code>operaton:delegateExpression</code>, <code>operaton:type</code> or <code>operaton:expression</code> is mandatory
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:resultVariable</code> can only be used in combination with the <code>operaton:expression</code> attribute
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:type</code> can only be set to <code>external</code>.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:topic</code> can only be used when the <code>operaton:type</code> attribute is set to <code>external</code>.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:taskPriority</code> can only be used when the <code>operaton:type</code> attribute is set to <code>external</code>.
-    </td>
-  </tr>
-</table>
-
-
-## Message End Event
-
-When process execution arrives at a Message End Event, the current path of execution is ended and a message is sent. The Message End Event has the same behavior as a [Service Task](../tasks/service-task.md).
-
-```xml
-<endEvent id="end">
-  <messageEventDefinition operaton:class="org.operaton.bpm.MyMessageServiceDelegate" />
-</endEvent>
-```
-
-
-### Operaton Extensions for `messageEventDefinition`
-
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#class">operaton:class</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#delegateexpression">operaton:delegateExpression</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#expression">operaton:expression</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#resultvariable">operaton:resultVariable</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#topic">operaton:topic</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#type">operaton:type</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#taskpriority">operaton:taskPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#field">operaton:field</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#connector">operaton:connector</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      One of the attributes <code>operaton:class</code>, <code>operaton:delegateExpression</code>, <code>operaton:type</code> or <code>operaton:expression</code> is mandatory
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:resultVariable</code> can only be used in combination with the <code>operaton:expression</code> attribute
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:type</code> can only be set to <code>external</code>.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:topic</code> can only be used when the <code>operaton:type</code> attribute is set to <code>external</code>.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:taskPriority</code> can only be used when the <code>operaton:type</code> attribute is set to <code>external</code>.
-    </td>
-  </tr>
-</table>
+- [Receive Task](../tasks/receive-task.md) and [Send Task](../tasks/send-task.md): the same behavior as tasks
+- [Event-based Gateway](../gateways/event-based-gateway.md): wait for the first of several events
+- [Signal Events](./signal-events.md): broadcast to all listeners
+- [Correlate a message for a tenant](../../../user-guide/process-engine/multi-tenancy.md#correlate-a-message)

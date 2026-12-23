@@ -16,13 +16,10 @@ This section explains some core process engine concepts that are used in both th
 
 ## Process Definitions
 
-A process definition defines the structure of a process. You could say that the process definition *is* the process. Operaton uses [BPMN 2.0](https://camunda.com/bpmn/) as its primary modeling language for modeling process definitions.
+A process definition defines the structure of a process. You could say that the process definition *is* the process. Operaton uses [BPMN 2.0](../../reference/bpmn20/index.md) as its primary modeling language for modeling process definitions.
 
 :::note[BPMN 2.0 Reference]
-  Operaton comes with two BPMN 2.0 References:
-
-* The [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/) introduces the fundamentals of BPMN 2.0 and helps you to get started modeling processes. (Make sure to read the [Tutorial](https://camunda.com/bpmn/) as well.)
-* The [BPMN 2.0 Implementation Reference](../../reference/bpmn20/index.md) covers the implementation of the individual BPMN 2.0 constructs Operaton. You should consult this reference if you want to implement and execute BPMN processes.
+The [BPMN 2.0 Reference](../../reference/bpmn20/index.md) explains every BPMN 2.0 element: what it means, when to use it, and how Operaton executes it. It is the place to start if you are new to BPMN, and the place to look up XML and Operaton extensions when you implement a process.
 :::
 
 

@@ -2,212 +2,195 @@
 
 title: 'User Task'
 sidebar_position: 30
-
-menu:
-  main:
-    identifier: "bpmn-ref-tasks-user-task"
-    parent: "bpmn-ref-tasks"
-    description: "A task performed by a human participant."
+description: "Let a person do a step of the process: assignment, due dates, forms and completion."
 
 ---
 
-A User Task is used to model work that needs to be done by a human actor. When the process execution arrives at such a User Task, a new task is created in the task list of the user(s) or group(s) assigned to that task.
+![User task symbol](../../../../assets/documentation/reference/bpmn20/user_task.svg)
 
-A User Task is defined in XML as follows. The id attribute is required, while the name attribute is optional.
+A **user task** is a step that a person performs with the help of software, typically a task list and a form.
+
+## When to use it
+
+- A person must decide, check, enter or approve something.
+- The engine must know who is responsible, when the work is due and when it is done.
+
+If software does the work, use a [service task](./service-task.md). If a person does the work but the engine does not need to track it, use a [manual task](./manual-task.md).
+
+## Example
+
+<div data-bpmn-diagram="./bpmn/order-user-task"></div>
+
+After the payment, a warehouse employee packs the parcel and then ships it. Each step appears in the task list of the warehouse team. The process waits at each user task until somebody completes it.
+
+## How the engine executes it
+
+1. A token (the marker for the current position of the process instance) arrives at the user task.
+2. The engine creates a task and sets its name, description, due date, follow-up date, priority, assignee and candidates from the XML. Expressions are evaluated at this moment.
+3. [Task listeners](../../../user-guide/process-engine/delegation-code.md#task-listener) for the `create` event run. The task is now visible in the task lists of the assignee or the candidates.
+4. The process instance waits. The task is stored in the database.
+5. When the task is completed, the engine stores the submitted variables and the token leaves the user task.
+
+See the [task lifecycle](../../../webapps/tasklist/task-lifecycle.md) for all states and operations between creation and completion.
+
+## XML
+
+The `id` is required, the `name` is optional.
 
 ```xml
-<userTask id="theTask" name="Important task" />
+<userTask id="packParcel" name="Pack parcel" operaton:candidateGroups="warehouse" />
 ```
-
 
 ## Description
 
-A User Task can also have a description. In fact, any BPMN 2.0 element can have a description. A description is defined by adding the documentation element.
+A user task can have a description, like any BPMN element. Add a `documentation` element:
 
 ```xml
-<userTask id="theTask" name="Schedule meeting" >
+<userTask id="packParcel" name="Pack parcel">
   <documentation>
-      Schedule an engineering meeting for next week with the new hire.
+    Pack all items of the order and attach the shipping label.
   </documentation>
+</userTask>
 ```
 
-The description text can be retrieved from the task in the standard Java way:
+Read the description from the task:
 
 ```java
 task.getDescription();
 ```
 
-
 ## Properties
 
 ### Due Date
 
-Each task has a field indicating the due date of that task. The Query API can be used to query for tasks that are due on, before or after a certain date.
+Each task has a due date field. The query API finds tasks that are due on, before or after a certain date.
 
-There is an activity extension which allows you to specify an expression in your task-definition to set the initial due date of a task when it is created. The expression should always resolve to a java.util.Date, java.util.String ([ISO8601](http://en.wikipedia.org/wiki/ISO_8601) formatted) or null. When using ISO8601 formatted Strings, you may either specify an exact point in time or a time period relative to the time the task is created. For example, you could use a date that was entered in a previous form in the process or calculated in a previous Service Task.
+`operaton:dueDate` sets the initial due date when the task is created. The expression must resolve to a `java.util.Date`, a `java.lang.String` in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format, or `null`. An ISO 8601 string is either an exact point in time or a period relative to the creation of the task. The value can come from a form or from an earlier service task.
 
 ```xml
-<userTask id="theTask" name="Important task" operaton:dueDate="${dateVariable}"/>
+<userTask id="packParcel" name="Pack parcel" operaton:dueDate="${dateVariable}"/>
 ```
 
-The due date of a task can also be altered using the TaskService or in TaskListeners using the passed DelegateTask.
+You can also change the due date through the `TaskService`, or in a task listener through the `DelegateTask`.
 
 ### Follow Up Date
 
-Each task has a field indicating the follow up date of that task. The Query API can be used to query for tasks that need to be followed up on, before or after a certain date.
+Each task has a follow-up date field: the date on which somebody should look at the task again. The query API finds tasks to follow up on, before or after a certain date.
 
-There is an activity extension which allows you to specify an expression in your task-definition to set the initial follow up date of a task when it is created. The expression should always resolve to a java.util.Date, java.util.String ([ISO8601](http://en.wikipedia.org/wiki/ISO_8601) formatted) or null. When using ISO8601 formatted Strings, you may either specify an exact point in time or a time period relative to the time the task is created. For example, you could use a date that was entered in a previous form in the process or calculated in a previous Service Task.
+`operaton:followUpDate` sets the initial follow-up date. It accepts the same values as `operaton:dueDate`.
 
 ```xml
-<userTask id="theTask" name="Important task" operaton:followUpDate="${dateVariable}"/>
+<userTask id="packParcel" name="Pack parcel" operaton:followUpDate="${dateVariable}"/>
 ```
 
 ## User Assignment
 
-A User Task can be directly assigned to a single user, a list of users or a list of groups.
+A user task can be assigned to one user (the **assignee**), or offered to a list of users or groups (the **candidates**). A task with an assignee appears in the personal task list of that user and not in the task lists of others. One of the candidates has to claim a task that has no assignee.
+
+### User Assignment using Operaton Extensions
+
+The Operaton attributes are the shortest way to assign a task.
+
+**Assignee.** Assigns the task directly to one user.
+
+```xml
+<userTask id="packParcel" name="Pack parcel" operaton:assignee="kermit" />
+```
+
+**Candidate users.** Makes users candidates for the task.
+
+```xml
+<userTask id="packParcel" name="Pack parcel" operaton:candidateUsers="kermit, gonzo" />
+```
+
+**Candidate groups.** Makes groups candidates for the task.
+
+```xml
+<userTask id="packParcel" name="Pack parcel" operaton:candidateGroups="warehouse, management" />
+```
+
+You can define `candidateUsers` and `candidateGroups` on the same user task.
+
+Find the tasks through the `TaskService`:
+
+```java
+// tasks assigned to kermit
+List<Task> tasks = taskService.createTaskQuery().taskAssignee("kermit").list();
+
+// tasks for which kermit is a candidate, directly or through a group
+List<Task> tasks = taskService.createTaskQuery().taskCandidateUser("kermit").list();
+```
+
+The candidate query also returns tasks offered to a group that `kermit` is a member of, if the identity component is used. The groups of a user are resolved at runtime and are managed through the `IdentityService`.
 
 ### Assignment using BPMN Resource Assignments
 
-BPMN defines some native assignment concepts which can be used in operaton.
-As a more powerful alternative, Operaton also defines a set of custom extension elements (see below).
+BPMN defines its own assignment elements. They are more verbose and do the same.
 
-### Human Performer
-
-This is done by defining a humanPerformer sub element. Such a humanPerformer definition needs a resourceAssignmentExpression that actually defines the user. Currently, only formalExpressions are supported.
+**Human performer** is the same as `operaton:assignee`. It needs a `resourceAssignmentExpression` that defines the user. Only `formalExpression` is supported. Only one user can be the human performer.
 
 ```xml
-<process ... >
-  ...
-  <userTask id='theTask' name='important task' >
-    <humanPerformer>
-      <resourceAssignmentExpression>
-        <formalExpression>kermit</formalExpression>
-      </resourceAssignmentExpression>
-    </humanPerformer>
-  </userTask>
+<userTask id="packParcel" name="Pack parcel">
+  <humanPerformer>
+    <resourceAssignmentExpression>
+      <formalExpression>kermit</formalExpression>
+    </resourceAssignmentExpression>
+  </humanPerformer>
+</userTask>
 ```
 
-Only one user can be assigned to the task as a human performer. In the engine terminology, this user is called the assignee. Tasks that have an assignee are not visible in the task lists of other users and can be found in the so-called personal task list of the assignee instead.
-
-Tasks directly assigned to users can be retrieved through the TaskService as follows:
-
-```java
-List<Task> tasks = taskService.createTaskQuery().taskAssignee("kermit").list();
-```
-
-### Potential Owner
-
-Tasks can also be put in the so-called candidate task list of people. In that case, the potentialOwner construct must be used. The usage is similar to the humanPerformer construct. Please note that for each element in the formal expression it is required to specifically define if it is a user or a group (the engine cannot guess this).
+**Potential owner** is the same as `operaton:candidateUsers` and `operaton:candidateGroups`. Each entry in the formal expression states whether it is a user or a group.
 
 ```xml
-<process ... >
-  ...
-  <userTask id='theTask' name='important task' >
-    <potentialOwner>
-      <resourceAssignmentExpression>
-        <formalExpression>user(kermit), group(management)</formalExpression>
-      </resourceAssignmentExpression>
-    </potentialOwner>
-  </userTask>
+<userTask id="packParcel" name="Pack parcel">
+  <potentialOwner>
+    <resourceAssignmentExpression>
+      <formalExpression>user(kermit), group(warehouse)</formalExpression>
+    </resourceAssignmentExpression>
+  </potentialOwner>
+</userTask>
 ```
 
-Tasks defined with the potential owner construct can be retrieved as follows (or a similar TaskQuery, such as for tasks which have an assignee, can be used):
-
-```java
-List<Task> tasks = taskService.createTaskQuery().taskCandidateUser("kermit");
-```
-
-This will retrieve all tasks where `kermit` is a candidate user, i.e., the formal expression contains the user `kermit`. This will also retrieve all tasks that are assigned to a group of which `kermit` is a member (e.g., `group(management)`, if kermit is a member of that group and the identity component is used). The groups of a user are resolved at runtime and these can be managed through the IdentityService.
-
-If no specifics are given whether the given text string is a user or a group, the engine defaults to group. So the following two alternatives lead to the same result:
+An entry without `user(...)` or `group(...)` is treated as a group. These two lines have the same effect:
 
 ```xml
 <formalExpression>accountancy</formalExpression>
 <formalExpression>group(accountancy)</formalExpression>
 ```
 
-### User Assignment using Operaton Extensions
-
-It is clear that user and group assignments are quite cumbersome for use cases where the assignment is more complicated. To avoid these complexities, custom extensions on the User Task are possible.
-
-### Assignee
-
-The `assignee` attribute: this custom extension allows direct assignment of a User Task to a given user.
-
-```xml
-<userTask id="theTask" name="my task" operaton:assignee="kermit" />
-```
-This is exactly the same as using a humanPerformer construct as defined above.
-
-### Candidate Users
-
-The `candidateUsers` attribute: this custom extension allows you to make a user a candidate for a task.
-
-```xml
-<userTask id="theTask" name="my task" operaton:candidateUsers="kermit, gonzo" />
-```
-
-This is exactly the same as using a potentialOwner construct as defined above. Note that it is not required to use the `user(kermit)` declaration as is the case with the potential owner construct, since this attribute can only be used for users.
-
-### Candidate Groups
-
-The `candidateGroups` attribute: this custom extension allows you to make a group a candidate for a task.
-
-```xml
-<userTask id="theTask" name="my task" operaton:candidateGroups="management, accountancy" />
-```
-
-This is exactly the same as using a potentialOwner construct as defined above. Note that it is not required to use the `group(management)` declaration as is the case with the potential owner construct, since this attribute can only be used for groups.
-
-### Combining Candidate Users and Groups
-
-`candidateUsers` and `candidateGroups` can both be defined for the same User Task.
-
-
 ### Assignment based on Data and Service Logic
 
-In the above examples, constant values such as `kermit` or `management` are used. But what if the exact name of an assignee or a candidate group is not known at design time? And what if the assignee is not a constant value but depends on data such as _"The person who started the process"_? Maybe the assignment logic is also more complex and needs to access an external data source such as LDAP to implement a lookup such as _"The manager of the employee who started the process"_.
-
-Such things can be implemented using assignment expressions or task listeners.
-
-### Assignment Expressions
-
-Assignment expressions allow accessing process variables or calling out to beans and services.
+Often the assignee is not known at design time: *"the person who started the process"*, or *"the manager of the employee"*, looked up in a directory such as LDAP. Use assignment expressions or task listeners for this.
 
 #### Using Process Variables
 
-Process variables are useful for assignments based on data which has been collected or calculated up front.
-
-The following example shows how to assign a User Task to the person who started the process:
+This example assigns a task to the person who started the process:
 
 ```xml
-<startEvent id="startEvent" operaton:initiator="starter" />
+<startEvent id="orderReceived" operaton:initiator="starter" />
 ...
-<userTask id="task" name="Clarify Invoice" operaton:assignee="${ starter }"/>
-...
+<userTask id="clarifyOrder" name="Clarify order" operaton:assignee="${ starter }"/>
 ```
 
-First, the `operaton:initiator` extension is used to bind the user id of the person who started (_"initiated"_) the process to the variable `starter`. Then the expression `${ starter }` retrieves that value and uses it as assignee for the task.
-
-It is possible to use all process variables [visible](../../../user-guide/process-engine/variables.md#variable-scopes-and-variable-visibility) from the User Task in the expression.
+`operaton:initiator` stores the id of the user who started the process in the variable `starter`. The expression `${ starter }` reads it. An expression can use every process variable that is [visible](../../../user-guide/process-engine/variables.md#variable-scopes-and-variable-visibility) from the user task.
 
 #### Invoking a Service / Bean
 
-When using Spring or CDI, it is possible to delegate to a bean or service implementation. This way it is possible to call out to complex assignment logic without modeling it as an explicit service task in the process which would then produce a variable used in the assignment.
-
-In the following example, the assignee will be set by calling the `findManagerOfEmployee()` on the `ldapService` Spring/CDI bean. The `emp` parameter that is passed is a process variable.
+With Spring or CDI, an expression can call a bean. The assignment logic then needs no extra service task. Here the assignee is the result of `findManagerForEmployee()` on the bean `ldapService`; `emp` is a process variable.
 
 ```xml
-<userTask id="task" name="My Task" operaton:assignee="${ldapService.findManagerForEmployee(emp)}"/>
+<userTask id="approveRefund" name="Approve refund"
+          operaton:assignee="${ldapService.findManagerForEmployee(emp)}"/>
 ```
 
-This also works in a similar way for candidate users and groups:
+Candidate users and groups work the same way:
 
 ```xml
-<userTask id="task" name="My Task" operaton:candidateUsers="${ldapService.findAllSales()}"/>
+<userTask id="callCustomer" name="Call customer"
+          operaton:candidateUsers="${ldapService.findAllSales()}"/>
 ```
 
-Note that this will only work if the return type of the invoked methods is String or Collection\<String\> (for candidate users and groups):
+The methods must return a `String`, or a `Collection<String>` for candidate users and groups:
 
 ```java
 public class FakeLdapService {
@@ -224,17 +207,17 @@ public class FakeLdapService {
 
 ### Assignments in Listeners
 
-It is also possible to use [task listeners](../../../user-guide/process-engine/delegation-code.md#task-listener) for handling assignments. The following example demonstrates a task listener on the `create` event:
+A [task listener](../../../user-guide/process-engine/delegation-code.md#task-listener) on the `create` event can also assign the task:
 
 ```xml
-<userTask id="task1" name="My task" >
+<userTask id="packParcel" name="Pack parcel">
   <extensionElements>
-    <operaton:taskListener event="create" class="org.operaton.bpm.MyAssignmentHandler" />
+    <operaton:taskListener event="create" class="org.example.shop.MyAssignmentHandler" />
   </extensionElements>
 </userTask>
 ```
 
-The DelegateTask that is passed to the TaskListener implementation allows you to set the assignee and candidate-users/groups:
+The `DelegateTask` passed to the listener sets the assignee and the candidates:
 
 ```java
 public class MyAssignmentHandler implements TaskListener {
@@ -244,24 +227,19 @@ public class MyAssignmentHandler implements TaskListener {
     delegateTask.setAssignee("kermit");
     delegateTask.addCandidateUser("fozzie");
     delegateTask.addCandidateGroup("management");
-    ...
   }
 }
 ```
 
-:::note[Note]
-Assigning a task, or setting any other property through a TaskListener, will not result in an
-`assignment` or `update` event unless a `TaskService` method is used to perform these actions. This
-is intentional, in order to avoid creating event loops.
+:::note
+Assigning a task, or setting any other property, through a task listener does not fire an `assignment` or `update` event. Only `TaskService` methods fire them. This is intentional, to avoid event loops.
 :::
 
 ### Assignments and Identity Service
 
-Although the Operaton engine provides an identity management component, which is exposed through the IdentityService, it does not check whether a provided user is known by the identity component. This allows integration of the engine with existing identity management solutions when it is embedded into an application.
+The engine has an identity management component, exposed through the `IdentityService`. The engine does **not** check whether an assigned user or group is known to it. This lets you integrate an existing identity management solution when the engine is embedded in an application.
 
-However, note that you can use the identity service in a service / bean or listener to query your user repository if this is useful to you.
-
-You can query for users with the help of the identity service. See the following example:
+You can still query the identity service in a bean or listener:
 
 ```java
 ProcessEngine processEngine = delegateTask.getProcessEngine();
@@ -276,20 +254,65 @@ User kermit = identityService.createUserQuery()
     .singleResult();
 ```
 
-## Reporting Bpmn Error
+## Forms
 
-See the documentation for [Error Boundary Events](../events/error-events.md#error-boundary-event).
+`operaton:formKey` tells the user interface which form to render:
 
-To report a business error during user task operation, use `TaskService#handleBpmnError`. It can be invoked only when the task is active.
-The `#handleBpmnError` method requires a mandatory argument: `errorCode`.
-The error code identifies a predefined error. If the given `errorCode` does not exist or there is no boundary event defined,
-the current activity instance simply ends and the error is not handled.
+```xml
+<userTask id="packParcel" name="Pack parcel" operaton:formKey="packParcel.html" />
+```
 
-See the following example:
+The form key is a symbolic value. The engine stores it and returns it through the API. Operaton Tasklist expects it in a certain format; see [Task Forms](../../../user-guide/task-forms/index.md). A custom application can interpret it freely, for example as the name of an HTML file, a JSF template or a view.
+
+Retrieve the form key with the form service:
 
 ```java
+String formKey = formService.getTaskFormData(someTaskId).getFormKey();
+```
 
-Task task = taskService.createTaskQuery().taskName("Perform check").singleResult();
+Or with a task query, which is useful for a whole list of tasks. You must call `initializeFormKeys()`; otherwise the form keys are not loaded.
+
+```java
+List<Task> tasks = taskService.createTaskQuery()
+  .taskAssignee("jonny")
+  .initializeFormKeys() // must be invoked
+  .list();
+
+for(Task task : tasks) {
+  String formKey = task.getFormKey();
+}
+```
+
+### Form submission
+
+When you submit a form, you can fetch the process variables in return:
+
+```java
+VariableMap processVariables = formService
+  .submitTaskFormWithVariablesInReturn(taskId, properties, shouldDeserializeValues);
+
+// or avoid unnecessary variable access
+formService.submitTaskForm(taskId, properties);
+```
+
+## Completion
+
+Complete a task and pass variables. Optionally retrieve the process variables in return:
+
+```java
+taskService.complete(taskId, variables);
+
+// or complete and retrieve the process variables
+VariableMap processVariables = taskService
+  .completeWithVariablesInReturn(taskId, variables, shouldDeserializeValues);
+```
+
+## Reporting Bpmn Error
+
+Instead of completing a task, a user can report a business error, for example *"item damaged"*. Call `TaskService#handleBpmnError`. The task must be active. The `errorCode` is mandatory and identifies a predefined error; error message and variables are optional.
+
+```java
+Task task = taskService.createTaskQuery().taskName("Pack parcel").singleResult();
 
 // ... business error appears
 
@@ -300,14 +323,11 @@ taskService.handleBpmnError(
   variables);
 ```
 
-A BPMN error with the error code `bpmn-error-543` is propagated. If a boundary event with this error code exists, the BPMN error will be caught and handled.
-The error message and variables are optional. They can provide additional information for the error. The variables will be passed to the execution if the BPMN error is caught.
+The engine propagates a BPMN error with the code `bpmn-error-543`. An [error boundary event](../events/error-events.md#error-boundary-event) with this error code catches it, and the variables are passed to the execution. If the error code does not exist or no boundary event is defined, the current activity instance ends and the error is not handled.
 
 ## Reporting Bpmn Escalation
 
-See the documentation for [Catching Escalation Events](../events/escalation-events.md#catching-escalation-events).
-
-Reporting an escalation during user task execution can be achieved via `TaskService#handleEscalation`. The user task should be active to do so. The `escalationCode` is compulsory to invoke the escalation, this code identifies a predefined escalation. If the given `escalationCode` does not exist, a Process Engine Exception will be thrown. See the following example:
+A user can also report an escalation with `TaskService#handleEscalation`. The task must be active. The `escalationCode` is mandatory and identifies a predefined escalation; the variables are optional.
 
 ```java
 taskService.handleEscalation(
@@ -316,128 +336,27 @@ taskService.handleEscalation(
   variables);
 ```
 
-Here an escalation is propagated with escalation code `escalation-432`. If a boundary event with this escalation code exists, the escalation will be caught and handled.
-The variables are optional. They will be passed to the execution if the escalation is caught.
+The engine propagates an escalation with the code `escalation-432`. A boundary event with this escalation code catches it, and the variables are passed to the execution. If the escalation code does not exist, the engine throws a `ProcessEngineException`. See [Catching Escalation Events](../events/escalation-events.md#catching-escalation-events).
 
-## Completion
+## Operaton extensions
 
-Completing a task is part of the [task lifecycle](../../../webapps/tasklist/task-lifecycle.md), along with create, set candidate, assign, etc. (also available via Java API). Complete a task by passing variables; optionally, the process variables can be retrieved:
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:assignee`](../custom-extensions/extension-attributes.md#assignee), [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:candidateGroups`](../custom-extensions/extension-attributes.md#candidategroups), [`operaton:candidateUsers`](../custom-extensions/extension-attributes.md#candidateusers), [`operaton:dueDate`](../custom-extensions/extension-attributes.md#duedate), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:followUpDate`](../custom-extensions/extension-attributes.md#followupdate), [`operaton:formHandlerClass`](../custom-extensions/extension-attributes.md#formhandlerclass), [`operaton:formKey`](../custom-extensions/extension-attributes.md#formkey), [`operaton:formRef`](../custom-extensions/extension-attributes.md#formref), [`operaton:formRefBinding`](../custom-extensions/extension-attributes.md#formrefbinding), [`operaton:formRefVersion`](../custom-extensions/extension-attributes.md#formrefversion), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority), [`operaton:priority`](../custom-extensions/extension-attributes.md#priority) |
+| Extension elements | [`operaton:formData`](../custom-extensions/extension-elements.md#formdata), [`operaton:formProperty`](../custom-extensions/extension-elements.md#formproperty), [`operaton:taskListener`](../custom-extensions/extension-elements.md#tasklistener), [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | `operaton:assignee` cannot be used together with the `humanPerformer` element.<br/>Only one `operaton:formData` extension element is allowed.<br/>`operaton:exclusive` is only evaluated if `operaton:asyncBefore` or `operaton:asyncAfter` is `true`. |
 
-```java
-taskService.complete(taskId, variables);
+## Tips and pitfalls
 
-// or complete and retrieve the process variables
-VariableMap processVariables = taskService
-  .completeWithVariablesInReturn(taskId, variables, shouldDeserializeValues);
-```
+- **Assign to groups, not to people.** A task with candidate groups survives holidays and job changes. A fixed assignee does not.
+- **The engine does not validate assignees.** A typo in a user or group id creates a task that nobody sees. Test assignment expressions.
+- **One user task is one person's piece of work.** If the same person does three things in a row, model one task with a checklist in the form, not three tasks.
+- **Model the deadline in the process if it must have consequences.** A due date only informs and filters. To react to a late task, attach a [timer boundary event](../events/timer-events.md).
+- **Initialize form keys in queries.** Without `initializeFormKeys()`, the form key of a queried task is not available.
 
-## Forms
+## Related
 
-It is possible to provide information to render a User Task form by using the `operaton:formKey`
-attribute:
-
-```xml
-<userTask id="someTask" operaton:formKey="someForm.html">
-  ...
-</userTask>
-```
-
-The form key is a symbolic value which can be set in the BPMN XML file by using the extension attribute
-`formKey` and retrieved at runtime using the process engine API.
-
-If the User Task form is displayed inside the Operaton Tasklist, the format of the formKey must follow
-special rules. [See the corresponding section in the user guide for details](../../../user-guide/task-forms/index.md).
-
-In custom applications, the value of the form key attribute can be interpreted freely. Based on the specific UI technology used,
-it can reference the name of an HTML file, a JSF / Facelets template, a Vaadin / GWT view, ...
-
-### Retrieving the Form Key using the Form Service.
-
-```java
-String formKey = formService.getTaskFormData(someTaskId).getFormKey();
-```
-
-### Retrieving the Form using the Task Service
-
-When performing a task query, it is possible to retrieve the form key as well. This is most useful
-if the form keys need to be retrieved for a complete list of tasks:
-
-```java
-List<Task> tasks = TaskService.createTaskQuery()
-  .assignee("jonny")
-  .initializeFormKeys() // must be invoked
-  .list();
-
-for(Task task : tasks) {
-  String formKey = task.getFormKey();
-}
-```
-
-Note that it is required to call the `.initializeFormKeys()` method on the `TaskQuery` object to
-make sure the form keys are initialized.
-
-### Form submission
-
-When a form is submitted, it is possible to fetch the process variables in return:
-
-```java
-VariableMap processVariables = formService
-  .submitTaskFormWithVariablesInReturn(taskId, properties, shouldDeserializeValues);
-
-// or avoid unnecessary variable access
-formService.submitTaskForm(taskId, properties);
-```
-
-## Operaton Extensions
-
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#assignee">operaton:assignee</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#candidategroups">operaton:candidateGroups</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#candidateusers">operaton:candidateUsers</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#duedate">operaton:dueDate</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#formhandlerclass">operaton:formHandlerClass</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#formkey">operaton:formKey</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#formref">operaton:formRef</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#formrefbinding">operaton:formRefBinding</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#formrefversion">operaton:formRefVersion</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#priority">operaton:priority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#formdata">operaton:formData</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#formproperty">operaton:formProperty</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#tasklistener">operaton:taskListener</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      The attribute <code>operaton:assignee</code> cannot be used simultaneously with the <code>humanPerformer</code>
-      element
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      Only one <code>operaton:formData</code> extension element is allowed
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The <code>operaton:exclusive</code> attribute is only evaluated if the attribute
-      <code>operaton:asyncBefore</code> or <code>operaton:asyncAfter</code> is set to <code>true</code>
-    </td>
-  </tr>
-</table>
+- [Task Forms](../../../user-guide/task-forms/index.md): form keys and form types in Tasklist
+- [Task lifecycle](../../../webapps/tasklist/task-lifecycle.md): create, claim, delegate, complete
+- [Task listeners](../../../user-guide/process-engine/delegation-code.md#task-listener): react to task events
+- [Manual Task](./manual-task.md): human work that the engine does not track

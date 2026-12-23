@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_orderStartEvents" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderStartEvents" name="Order: start events" isExecutable="false">
+    <bpmn:startEvent id="webOrderReceived" name="Web order received">
+      <bpmn:outgoing>flowWebToCheck</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="webOrderReceived_def" />
+    </bpmn:startEvent>
+    <bpmn:startEvent id="phoneOrderEntered" name="Phone order entered">
+      <bpmn:outgoing>flowPhoneToCheck</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="checkStock" name="Check stock">
+      <bpmn:incoming>flowWebToCheck</bpmn:incoming>
+      <bpmn:incoming>flowPhoneToCheck</bpmn:incoming>
+      <bpmn:outgoing>flowToCharge</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="chargeCreditCard" name="Charge credit card">
+      <bpmn:incoming>flowToCharge</bpmn:incoming>
+      <bpmn:outgoing>flowToCompleted</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="orderCompleted" name="Order completed">
+      <bpmn:incoming>flowToCompleted</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flowWebToCheck" sourceRef="webOrderReceived" targetRef="checkStock" />
+    <bpmn:sequenceFlow id="flowPhoneToCheck" sourceRef="phoneOrderEntered" targetRef="checkStock" />
+    <bpmn:sequenceFlow id="flowToCharge" sourceRef="checkStock" targetRef="chargeCreditCard" />
+    <bpmn:sequenceFlow id="flowToCompleted" sourceRef="chargeCreditCard" targetRef="orderCompleted" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderStartEvents">
+      <bpmndi:BPMNShape id="webOrderReceived_di" bpmnElement="webOrderReceived">
+        <dc:Bounds x="152" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="118" y="145" width="104" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="phoneOrderEntered_di" bpmnElement="phoneOrderEntered">
+        <dc:Bounds x="152" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="115" y="265" width="110" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="checkStock_di" bpmnElement="checkStock">
+        <dc:Bounds x="270" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="chargeCreditCard_di" bpmnElement="chargeCreditCard">
+        <dc:Bounds x="420" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCompleted_di" bpmnElement="orderCompleted">
+        <dc:Bounds x="572" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="546" y="145" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowWebToCheck_di" bpmnElement="flowWebToCheck">
+        <di:waypoint x="188" y="120" /><di:waypoint x="270" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowPhoneToCheck_di" bpmnElement="flowPhoneToCheck">
+        <di:waypoint x="188" y="240" /><di:waypoint x="320" y="240" /><di:waypoint x="320" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCharge_di" bpmnElement="flowToCharge">
+        <di:waypoint x="370" y="120" /><di:waypoint x="420" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCompleted_di" bpmnElement="flowToCompleted">
+        <di:waypoint x="520" y="120" /><di:waypoint x="572" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

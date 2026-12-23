@@ -39,3 +39,30 @@
 .implemented td {
   color: #df8a13;
 }
+
+/* BPMN 2.0 reference: symbol overview and event coverage table */
+.bpmn-symbols p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.bpmn-symbols a:hover img {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.bpmn-symbols--unsupported img,
+.bpmn-events td img {
+  opacity: 0.3;
+}
+.bpmn-events tr.implemented td img,
+.bpmn-events td.implemented img {
+  opacity: 1;
+}
+/* BPMN symbols are dark line drawings: give them a light backdrop in dark mode */
+[data-theme='dark'] .markdown img[alt$='symbol' i] {
+  background: #fff;
+  border-radius: 6px;
+  padding: 4px;
+}

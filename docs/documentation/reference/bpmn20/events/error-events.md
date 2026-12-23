@@ -2,233 +2,199 @@
 
 title: 'Error Events'
 sidebar_position: 50
+description: "Throw and catch business errors: something failed, and the process must take another path."
 
-menu:
-  main:
-    identifier: "bpmn-ref-events-error-events"
-    parent: "bpmn-ref-events"
-    description: "Events catching / throwing errors."
 ---
 
-Error events are events which are triggered by a defined error.
+![Error start event symbol](../../../../assets/documentation/reference/bpmn20/error_event_subprocess_start_event.svg)
+![Error boundary event symbol](../../../../assets/documentation/reference/bpmn20/error_boundary_catch_event.svg)
+![Error end event symbol](../../../../assets/documentation/reference/bpmn20/error_throw_end_event.svg)
 
-<div data-bpmn-diagram="./bpmn/event-error"></div>
+An **error event** throws or catches a named business error: the work could not be done as planned, so the process leaves the normal path.
 
+## When to use it
 
-## Business Errors vs. Technical Errors
+- A step can fail for a business reason that the process must react to: *"The credit card was declined."*
+- A subprocess or a called process cannot reach its goal and the surrounding process must handle that.
+- Several steps share the same reaction to a failure, modeled once in an event subprocess.
 
-A BPMN error is meant for business errors - which are different than technical exceptions. So, this is different than Java exceptions - which are, by default, handled in their own way.
+An error is always **interrupting**: the work in which it occurred is cancelled. If the work should continue while somebody is informed, use an [escalation event](./escalation-events.md). Technical problems (database down, service unreachable) are not BPMN errors. Let the engine handle them with retries and [incidents](../../../user-guide/process-engine/incidents.md); see [Transactions in Processes](../../../user-guide/process-engine/transactions-in-processes.md#transaction-boundaries).
 
-You might also want to check out the basics of [Threading and Transactions](../../../user-guide/process-engine/transactions-in-processes.md#transaction-boundaries) in the [User Guide](../../../user-guide/index.md) first.
+## Example
 
+<div data-bpmn-diagram="./bpmn/order-error-events"></div>
 
-## Defining an Error
+"Charge credit card" throws the error `PAYMENT_FAILED` when the card is declined. The error boundary event on the task catches it, the task is cancelled, and the process informs the customer instead of shipping the parcel.
 
-An error event definition references an error element. The following is an example of an error end event, referencing an error declaration:
+## Defining an error
+
+An error is declared once, as a child of `definitions`. Events refer to it with `errorRef`. The `errorCode` is what the engine uses to match a thrown error with a catching event.
 
 ```xml
 <definitions>
-  <error id="myError" errorCode="ERROR-OCCURED" name="ERROR-OCCURED"/>
+  <error id="paymentFailedError" name="Payment failed" errorCode="PAYMENT_FAILED" />
   <!-- ... -->
   <process>
     <!-- ... -->
-    <endEvent id="myErrorEndEvent">
-      <errorEventDefinition errorRef="myError" />
+    <endEvent id="paymentFailed">
+      <errorEventDefinition errorRef="paymentFailedError" />
     </endEvent>
   </process>
 </definitions>
 ```
 
-You can trigger this error event either with a throwing error event within your process definition or from Delegation Code, see the
-[Throwing BPMN Errors from Delegation Code](../../../user-guide/process-engine/delegation-code.md#throw-bpmn-errors-from-delegation-code) section of the [User Guide](../../../user-guide/index.md) for more information.
-
-Another possibility to define an error is setting of the type (class name) of any Java Exception as error code. Example:
+**Error message.** The [`operaton:errorMessage`](../custom-extensions/extension-attributes.md#errormessage) attribute of the `error` element adds a description. It may contain [expressions](../../../user-guide/process-engine/expression-language.md). A catching event reads the code and the message through [`operaton:errorCodeVariable`](../custom-extensions/extension-attributes.md#errorcodevariable) and [`operaton:errorMessageVariable`](../custom-extensions/extension-attributes.md#errormessagevariable):
 
 ```xml
-<definitions>
-  <error id="myException" errorCode="com.company.MyBusinessException"
-      name="myBusinessException"/>
-  <!-- ... -->
-  <process>
-    <!-- ... -->
-    <endEvent id="myErrorEndEvent">
-      <errorEventDefinition errorRef="myException" />
-    </endEvent>
-  </process>
-</definitions>
+<error id="paymentFailedError" name="Payment failed" errorCode="PAYMENT_FAILED"
+       operaton:errorMessage="Payment failed: ${declineReason}" />
+<!-- ... -->
+<boundaryEvent id="catchPaymentFailed" attachedToRef="chargeCreditCard">
+  <errorEventDefinition errorRef="paymentFailedError"
+                        operaton:errorCodeVariable="errorCode"
+                        operaton:errorMessageVariable="errorMessage" />
+</boundaryEvent>
 ```
 
-The exception type should only be used for business exceptions and not for technical exceptions in the process.
+When the error is caught, the engine creates the process variables `errorCode` and `errorMessage`. The variables only exist if the attributes are set.
 
-An error event handler references the same error element to declare that it catches the error.
-
-It is also possible to define an error message with the <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#errormessage">`operaton:errorMessage`</a> extension for an error element to give further information about the error.
-The referencing error event definition must specify <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#errormessagevariable">`operaton:errorMessageVariable`</a> to receive the error message. The error message can also contain <a href="/docs/documentation/user-guide/process-engine/expression-language">expressions</a>.
+**Java exception as error code.** The `errorCode` can be the class name of a Java exception. The catching event then catches that exception when delegation code throws it. Use this only for business exceptions, not for technical ones.
 
 ```xml
-<definitions>
-  <error id="myError" errorCode="ERROR-OCCURED" name="ERROR-OCCURED"
-      operaton:errorMessage="Something went wrong: ```${errorCause}" />
-  <!-- ... -->
-  <process>
-    <!-- ... -->
-    <endEvent id="myErrorEndEvent">
-      <errorEventDefinition errorRef="myError" operaton:errorMessageVariable="err"/>
-    </endEvent>
-  </process>
-</definitions>
-```
-When the error thrown by the error end event is catched a process variable with the name `err` will be created that holds the evaluated message.
-
-For External Tasks, it is also possible to define error events by using a [operaton:errorEventDefinition](../custom-extensions/extension-elements.md#erroreventdefinition) as shown in the following example. It additionally requires an expression that must evaluate to `true` in order for the BPMN error to be thrown. For further details on how to use those error events, consult the [External Tasks Guide](../../../user-guide/process-engine/external-tasks.md#error-event-definitions).
-
-```xml
-<serviceTask id="validateAddressTask"
-  name="Validate Address"
-  operaton:type="external"
-  operaton:topic="AddressValidation" >
-  <extensionElements>
-    <operaton:errorEventDefinition id="addressErrorDefinition"
-      errorRef="addressError"
-      expression="${externalTask.getErrorDetails().contains('address error found')}" />
-  </extensionElements>
-</serviceTask>
+<error id="paymentException" name="Payment exception"
+       errorCode="com.example.shop.PaymentDeclinedException" />
 ```
 
-## Error Start Event
+## Throwing an error
 
-An error start event can only be used to trigger an Event Sub-Process - it __cannot__ be used to start a process instance. The error start event is always interrupting.
+An error is thrown in one of three ways:
+
+- An [error end event](#error-end-event) in the model.
+- Delegation code (Java delegate, listener) that throws a `BpmnError`; see [Throw BPMN Errors from Delegation Code](../../../user-guide/process-engine/delegation-code.md#throw-bpmn-errors-from-delegation-code):
+
+  ```java
+  public class ChargeCreditCardDelegate implements JavaDelegate {
+    public void execute(DelegateExecution execution) throws Exception {
+      try {
+        // charge the card
+      } catch (CardDeclinedException e) {
+        throw new BpmnError("PAYMENT_FAILED", "Card declined: " + e.getMessage());
+      }
+    }
+  }
+  ```
+
+- An external task. The worker reports a BPMN error, or the task declares an [`operaton:errorEventDefinition`](../custom-extensions/extension-elements.md#erroreventdefinition) whose expression must evaluate to `true` for the error to be thrown. See the [External Tasks guide](../../../user-guide/process-engine/external-tasks.md#error-event-definitions).
+
+  ```xml
+  <serviceTask id="validateAddress" name="Validate address"
+               operaton:type="external" operaton:topic="AddressValidation">
+    <extensionElements>
+      <operaton:errorEventDefinition id="addressErrorDefinition" errorRef="addressError"
+        expression="${externalTask.getErrorDetails().contains('address error found')}" />
+    </extensionElements>
+  </serviceTask>
+  ```
+
+A thrown error travels upwards through the scopes (a scope is an activity that contains other activities, such as a subprocess or the process itself) until a matching error boundary event or error start event catches it. From a called process it continues at the call activity.
+
+## Error start event
+
+An error start event starts an [event subprocess](../subprocesses/event-subprocess.md) when an error occurs in the scope that contains the event subprocess. It cannot start a process instance, and it is always interrupting: the remaining work in that scope is cancelled.
 
 <div data-bpmn-diagram="./bpmn/event-subprocess-alternative1"></div>
 
-Three optional attributes can be added to the error start event: <code>errorRef</code>, <code>operaton:errorCodeVariable</code> and <code>operaton:errorMessageVariable</code>:
 ```xml
-<definitions>
-  <error id="myException" errorCode="com.company.MyBusinessException" name="myBusinessException"/>
-  ...
-  <process>
-    ...
-    <subProcess id="SubProcess_1" triggeredByEvent="true">>
-      <startEvent id="myErrorStartEvent">
-        <errorEventDefinition errorRef="myException" operaton:errorCodeVariable="myErrorVariable"
-  		  operaton:errorMessageVariable="myErrorMessageVariable" />
-      </startEvent>
-    ...
-    </subProcess>
-  ...
-  </process>
-</definitions>
-```
-* If `errorRef` is omitted, the subprocess will start for every error event that occurs.
-* The `operaton:errorCodeVariable` will contain the error code that was specified with the error.
-* The `operaton:errorMessageVariable` will contain the error message that was specified with the error.
-
-`operaton:errorCodeVariable` and `operaton:errorMessageVariable` can be retrieved like any other process variable, but only if the attribute was set.
-
-
-## Error End Event
-
-When process execution arrives at an error end event, the current path of execution is ended and an error is thrown. This error can be caught by a matching intermediate error boundary event. In case no matching error boundary event is found, the execution semantics defaults to the none end event semantics.
-
-### Operaton Extensions
-
-### Error Event Definition
-
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#errorcodevariable">operaton:errorCodeVariable</a>,
-	  <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#errormessagevariable">operaton:errorMessageVariable</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
-
-### Error Definition
-
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#errormessage">operaton:errorMessage</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>&ndash;</td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
-
-
-## Error Boundary Event
-
-An intermediate catching error event on the boundary of an activity, or error boundary event for short, catches errors that are thrown within the scope of the activity on which it is defined.
-
-Defining a error boundary event makes most sense on an embedded subprocess, or a call activity, as a subprocess creates a scope for all activities inside the subprocess. Errors are thrown by error end events. Such an error will propagate its parent scopes upwards until a scope is found on which a error boundary event is defined that matches the error event definition.
-
-When an error event is caught, the activity on which the boundary event is defined is destroyed, also destroying all current executions therein (e.g., concurrent activities, nested subprocesses, etc.). Process execution continues following the outgoing sequence flow of the boundary event.
-
-<div data-bpmn-diagram="./bpmn/event-subprocess-alternative2"></div>
-
-A error boundary event is defined as a typical boundary event. As with the other error events, the errorRef references an error defined outside of the process element:
-
-```xml
-<definitions>
-  <error id="myError" errorCode="ERROR-OCCURED" name="name of error"/>
+<subProcess id="handlePaymentFailure" triggeredByEvent="true">
+  <startEvent id="paymentFailedStart">
+    <errorEventDefinition errorRef="paymentFailedError"
+                          operaton:errorCodeVariable="errorCode"
+                          operaton:errorMessageVariable="errorMessage" />
+  </startEvent>
   <!-- ... -->
-  <process>
-    <!-- ... -->
-    <subProcess id="mySubProcess">
-      <!-- ... -->
-    </subProcess>
-    <boundaryEvent id="catchError" attachedToRef="mySubProcess">
-      <errorEventDefinition errorRef="myError" operaton:errorCodeVariable="myErrorVariable"
-	    operaton:errorMessageVariable="myErrorMessageVariable" />
-    </boundaryEvent>
-  </process>
-</definitions>
+</subProcess>
 ```
 
-The errorCode is used to match the errors that are caught:
+All three attributes are optional:
 
-*   If errorRef is omitted, the error boundary event will catch any error event, regardless of the errorCode of the error.
-*   In case an errorRef is provided and it references an existing error, the boundary event will only catch errors with the defined error code.
-*   If the errorCodeVariable is set, the error code can be retrieved using this variable.
-*   If the errorMessageVariable is set, the error message can be retrieved using this variable.
+- Without `errorRef`, the event subprocess starts for every error.
+- `operaton:errorCodeVariable` names the variable that receives the error code.
+- `operaton:errorMessageVariable` names the variable that receives the error message.
 
+## Error boundary event
 
-## Unhandled BPMN Error
+An error boundary event sits on the border of an activity and catches errors that are thrown inside that activity. It fits best on a service task whose code throws a `BpmnError`, on an embedded subprocess, or on a call activity.
 
-It can happen that no catching boundary event was defined for an error event. The default behaviour in this case is to log information and end the current execution.
-This behaviour can be changed with <code>enableExceptionsAfterUnhandledBpmnError</code> property set to <code>true</code>
-(via the process engine configuration or the deployment descriptor) and Process Engine Exception will be thrown if unhandled BPMN Error occurs.
+When it catches an error, the engine:
 
+1. Cancels the activity the event is attached to, including everything still running inside it (parallel paths, nested subprocesses).
+2. Continues on the outgoing sequence flow of the boundary event.
 
-## Catch and Re-Throw Pattern
+```xml
+<subProcess id="takePayment">
+  <!-- ... -->
+</subProcess>
+<boundaryEvent id="catchPaymentFailed" attachedToRef="takePayment">
+  <errorEventDefinition errorRef="paymentFailedError"
+                        operaton:errorCodeVariable="errorCode"
+                        operaton:errorMessageVariable="errorMessage" />
+</boundaryEvent>
+```
 
-An error can be handled by the error start event in the event sub process and the same error can be thrown from the event sub process to handle the error on the higher level scope (in the example  below, the error thrown from the Event Subprocess is handled by the error boundary event in the Subprocess).
+The error code decides what is caught:
+
+- Without `errorRef`, the boundary event catches every error, whatever its code.
+- With `errorRef`, it catches only errors with the error code of the referenced error.
+
+## Error end event
+
+When a token (the marker of where the process currently is) arrives at an error end event, this path of execution ends and the error is thrown. If nothing catches it, the event behaves like a none end event, see [Unhandled BPMN error](#unhandled-bpmn-error).
+
+```xml
+<endEvent id="paymentFailed" name="Payment failed">
+  <errorEventDefinition errorRef="paymentFailedError" />
+</endEvent>
+```
+
+## Unhandled BPMN error
+
+If no boundary event or event subprocess catches a thrown error, the engine by default logs the fact and ends the current path of execution. To get a `ProcessEngineException` instead, set the property `enableExceptionsAfterUnhandledBpmnError` to `true` in the process engine configuration or the deployment descriptor.
+
+## Catch and re-throw pattern
+
+An event subprocess can catch an error, do some work, and throw the same error again with an error end event. The scope above then handles it. In the example, the error boundary event on the subprocess catches the error that the event subprocess re-throws.
 
 <div data-bpmn-diagram="./bpmn/catchandthrowpattern"></div>
 
-### Additional Resources
+## Operaton extensions
 
-*   [Error Events](https://camunda.com/bpmn/reference/#events-error) in the [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/)
-*   [Incidents](../../../user-guide/process-engine/incidents.md) in the [User Guide](../../../user-guide/index.md)
+### Error event definition
+
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:errorCodeVariable`](../custom-extensions/extension-attributes.md#errorcodevariable), [`operaton:errorMessageVariable`](../custom-extensions/extension-attributes.md#errormessagevariable), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority) |
+| Extension elements | [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | – |
+
+### Error definition
+
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:errorMessage`](../custom-extensions/extension-attributes.md#errormessage) |
+| Extension elements | – |
+| Constraints | – |
+
+## Tips and pitfalls
+
+- **Errors are for business failures.** "Card declined" is an error. "Payment service unreachable" is a technical problem: let the job fail, retry, and create an incident.
+- **Always give the catching event an `errorRef`.** A catch-all event also swallows errors you did not think of.
+- **Make sure every error is caught.** By default an unhandled error only ends its path with a log entry, which is hard to notice.
+- **Name the error after what happened.** "Payment failed" tells the reader more than "Error 17". Keep the `errorCode` stable, because code and model must agree on it.
+- **An error cannot be non-interrupting.** For "tell someone, but keep going", use an [escalation event](./escalation-events.md).
+
+## Related
+
+- [Escalation Events](./escalation-events.md): raise attention without cancelling the work
+- [Event Subprocess](../subprocesses/event-subprocess.md): handle an error for a whole scope
+- [Error Handling](../../../user-guide/process-engine/error-handling.md) in the user guide: strategies for business and technical errors
+- [Incidents](../../../user-guide/process-engine/incidents.md): what happens with technical failures

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_orderTerminateEvent" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderTerminateEvent" name="Order: terminate end event" isExecutable="false">
+    <bpmn:startEvent id="orderReceived" name="Order received">
+      <bpmn:outgoing>flowToSplit</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:parallelGateway id="split">
+      <bpmn:incoming>flowToSplit</bpmn:incoming>
+      <bpmn:outgoing>flowToPack</bpmn:outgoing>
+      <bpmn:outgoing>flowToFraudCheck</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="packParcel" name="Pack parcel">
+      <bpmn:incoming>flowToPack</bpmn:incoming>
+      <bpmn:outgoing>flowPacked</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:task id="checkForFraud" name="Check for fraud">
+      <bpmn:incoming>flowToFraudCheck</bpmn:incoming>
+      <bpmn:outgoing>flowToDecision</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="fraudSuspected" name="Fraud suspected?" default="flowNoFraud">
+      <bpmn:incoming>flowToDecision</bpmn:incoming>
+      <bpmn:outgoing>flowFraud</bpmn:outgoing>
+      <bpmn:outgoing>flowNoFraud</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="orderRejected" name="Order rejected">
+      <bpmn:incoming>flowFraud</bpmn:incoming>
+      <bpmn:terminateEventDefinition id="orderRejectedDefinition" />
+    </bpmn:endEvent>
+    <bpmn:parallelGateway id="join">
+      <bpmn:incoming>flowPacked</bpmn:incoming>
+      <bpmn:incoming>flowNoFraud</bpmn:incoming>
+      <bpmn:outgoing>flowToShip</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="shipParcel" name="Ship parcel">
+      <bpmn:incoming>flowToShip</bpmn:incoming>
+      <bpmn:outgoing>flowToCompleted</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="orderCompleted" name="Order completed">
+      <bpmn:incoming>flowToCompleted</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flowToSplit" sourceRef="orderReceived" targetRef="split" />
+    <bpmn:sequenceFlow id="flowToPack" sourceRef="split" targetRef="packParcel" />
+    <bpmn:sequenceFlow id="flowToFraudCheck" sourceRef="split" targetRef="checkForFraud" />
+    <bpmn:sequenceFlow id="flowPacked" sourceRef="packParcel" targetRef="join" />
+    <bpmn:sequenceFlow id="flowToDecision" sourceRef="checkForFraud" targetRef="fraudSuspected" />
+    <bpmn:sequenceFlow id="flowFraud" name="yes" sourceRef="fraudSuspected" targetRef="orderRejected">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fraudSuspected}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flowNoFraud" name="no" sourceRef="fraudSuspected" targetRef="join" />
+    <bpmn:sequenceFlow id="flowToShip" sourceRef="join" targetRef="shipParcel" />
+    <bpmn:sequenceFlow id="flowToCompleted" sourceRef="shipParcel" targetRef="orderCompleted" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderTerminateEvent">
+      <bpmndi:BPMNShape id="orderReceived_di" bpmnElement="orderReceived">
+        <dc:Bounds x="152" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="129" y="245" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="split_di" bpmnElement="split" isMarkerVisible="true">
+        <dc:Bounds x="245" y="195" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="packParcel_di" bpmnElement="packParcel">
+        <dc:Bounds x="350" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="checkForFraud_di" bpmnElement="checkForFraud">
+        <dc:Bounds x="350" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fraudSuspected_di" bpmnElement="fraudSuspected" isMarkerVisible="true">
+        <dc:Bounds x="505" y="295" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="485" y="352" width="93" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderRejected_di" bpmnElement="orderRejected">
+        <dc:Bounds x="622" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="599" y="345" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="join_di" bpmnElement="join" isMarkerVisible="true">
+        <dc:Bounds x="505" y="195" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shipParcel_di" bpmnElement="shipParcel">
+        <dc:Bounds x="610" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCompleted_di" bpmnElement="orderCompleted">
+        <dc:Bounds x="772" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="746" y="245" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToSplit_di" bpmnElement="flowToSplit">
+        <di:waypoint x="188" y="220" /><di:waypoint x="245" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToPack_di" bpmnElement="flowToPack">
+        <di:waypoint x="270" y="195" /><di:waypoint x="270" y="120" /><di:waypoint x="350" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToFraudCheck_di" bpmnElement="flowToFraudCheck">
+        <di:waypoint x="270" y="245" /><di:waypoint x="270" y="320" /><di:waypoint x="350" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowPacked_di" bpmnElement="flowPacked">
+        <di:waypoint x="450" y="120" /><di:waypoint x="530" y="120" /><di:waypoint x="530" y="195" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToDecision_di" bpmnElement="flowToDecision">
+        <di:waypoint x="450" y="320" /><di:waypoint x="505" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowFraud_di" bpmnElement="flowFraud">
+        <di:waypoint x="555" y="320" /><di:waypoint x="622" y="320" />
+        <bpmndi:BPMNLabel><dc:Bounds x="578" y="302" width="20" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowNoFraud_di" bpmnElement="flowNoFraud">
+        <di:waypoint x="530" y="295" /><di:waypoint x="530" y="245" />
+        <bpmndi:BPMNLabel><dc:Bounds x="538" y="263" width="15" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToShip_di" bpmnElement="flowToShip">
+        <di:waypoint x="555" y="220" /><di:waypoint x="610" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCompleted_di" bpmnElement="flowToCompleted">
+        <di:waypoint x="710" y="220" /><di:waypoint x="772" y="220" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

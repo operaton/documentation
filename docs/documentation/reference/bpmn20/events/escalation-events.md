@@ -2,156 +2,142 @@
 
 title: 'Escalation Events'
 sidebar_position: 55
+description: "Report from a subprocess to the surrounding process that something needs attention, without having to stop the work."
 
-menu:
-  main:
-    identifier: "bpmn-ref-events-escalation-events"
-    parent: "bpmn-ref-events"
-    description: "Events catching / throwing escalations."
 ---
 
-Escalation events are events which reference a named escalation. They are mostly used to communicate from a subprocess to an upper process. Unlike an error, an escalation event is non critical and execution continues at the location of throwing.
+![Escalation intermediate throw event symbol](../../../../assets/documentation/reference/bpmn20/escalation_intermediate_throw_event.svg)
+![Non-interrupting escalation boundary event symbol](../../../../assets/documentation/reference/bpmn20/escalation_boundary_catch_non_interrupting_event.svg)
+![Escalation end event symbol](../../../../assets/documentation/reference/bpmn20/escalation_throw_end_event.svg)
 
-<div data-bpmn-diagram="./bpmn/escalation-example"></div>
+An **escalation event** throws or catches a named escalation: a subprocess tells the process above it that something needs attention.
 
+## When to use it
 
-## Defining Escalation
+- A subprocess or called process must inform its parent, and the work goes on: *"The delivery is delayed."*
+- A higher level has to decide or help: *"The order value needs a manager's approval."*
+- A subprocess ends with a result that the parent treats differently from the normal one.
 
-An escalation event definition is declared by using the `escalationEventDefinition` element. The attribute `escalationRef` references an `escalation` element declared as a child element of the definitions root element. The following is an excerpt of a process in which an escalation event is declared and referenced by an escalation intermediate throw event.
+Escalation and error both travel from the inside to the outside, but they mean different things. An [error](./error-events.md) says *"this failed"* and always cancels the work in which it occurred. An escalation says *"somebody should look at this"*. The catching event decides whether the work continues (non-interrupting) or is cancelled (interrupting), and if nobody catches the escalation, the process continues as if nothing happened. To notify other process instances, use a [signal](./signal-events.md) or a [message](./message-events.md) instead.
+
+## Example
+
+<div data-bpmn-diagram="./bpmn/order-escalation-events"></div>
+
+The supplier announces a delay while the shop procures the items. The escalation throw event inside "Procure items" reports this, and procurement continues with "Receive items". The non-interrupting boundary event (dashed border) catches the escalation and starts a second path that informs the customer.
+
+## Defining escalation
+
+An escalation is declared once, as a child of `definitions`. Events refer to it with `escalationRef`. The engine matches a thrown escalation with a catching event by the `escalationCode`.
 
 ```xml
 <definitions>
-  <escalation id="lateShipment" escalationCode="ORDER-LATE-SHIPMENT" />
+  <escalation id="deliveryDelayed" name="Delivery delayed" escalationCode="DELIVERY_DELAYED" />
   <!-- ... -->
   <process>
     <!-- ... -->
-    <intermediateThrowEvent id="throwEscalation" name="late shipment">
-      <escalationEventDefinition escalationRef="lateShipment" />
+    <intermediateThrowEvent id="reportDelay" name="Delivery delayed">
+      <escalationEventDefinition escalationRef="deliveryDelayed" />
     </intermediateThrowEvent>
     <!-- ... -->
   </process>
 </definitions>
 ```
 
+## Catching escalation events
 
-## Catching Escalation Events
+A catching event may set two optional attributes on its `escalationEventDefinition`:
 
-### Escalation Start Event
+- `escalationRef`: the event catches only escalations with the escalation code of the referenced escalation. If `escalationRef` is missing, or the referenced escalation has no `escalationCode`, the event catches every escalation.
+- [`operaton:escalationCodeVariable`](../custom-extensions/extension-attributes.md#escalationcodevariable): the name of a variable that receives the code of the caught escalation.
 
-An escalation start event can only be used to trigger an event sub-process - it __cannot__ be used to start a process instance.
+### Escalation start event
+
+An escalation start event starts an [event subprocess](../subprocesses/event-subprocess.md). It cannot start a process instance. The event subprocess is triggered by an escalation that is thrown in the same scope or in a scope below it, such as a subprocess or a call activity. (A scope is an activity that contains other activities, or the process itself.) If the escalation comes from a call activity, the output variables defined on the call activity are passed to the event subprocess.
 
 <div data-bpmn-diagram="./bpmn/escalation-start-event"></div>
 
-An event sub-process with an escalation start event is triggered by an escalation event that occurs in the same scope or in a lower scope (e.g., sub-process or call activity). When the sub-process is triggered by an escalation event from a call activity, then the defined output variables of the call activity are passed to the sub-process.
-
-Two optional attributes can be added to the escalation start event, <code>escalationRef</code> and <code>escalationCodeVariable</code>:
-
 ```xml
-<subprocess triggeredByEvent="true">
-  <startEvent id="catchEscalation" isInterrupting="false">
-    <escalationEventDefinition operaton:escalationCodeVariable="code"/>
+<subProcess id="handleDelay" triggeredByEvent="true">
+  <startEvent id="delayReported" isInterrupting="false">
+    <escalationEventDefinition escalationRef="deliveryDelayed"
+                               operaton:escalationCodeVariable="escalationCode" />
   </startEvent>
   <!-- ... -->
-</subprocess>
+</subProcess>
 ```
 
-* If `escalationRef` is omitted or `escalationCode` of referenced escalation is omitted, the event sub-process is triggered by any escalation event, regardless of the escalation code of the escalation.
-* In case an `escalationRef` is set, the event sub-process is only triggered by escalation events with the defined escalation code.
-* If `escalationCodeVariable` is set, the escalation code of the occurred escalation event can be retrieved using this variable.
+With `isInterrupting="false"` the scope keeps running next to the event subprocess. Without it, the rest of the scope is cancelled.
 
-:::note[Current Limitations]
-* The escalation code of the start event must be unique across the event sub-processes of the same scope.
-* If a start event has no `escalationRef` or `escalationCode` of referenced escalation then another event sub-process with an escalation start event is not supported.
+:::note[Current limitations]
+* The escalation code of the start event must be unique among the event subprocesses of the same scope.
+* If a start event has no `escalationRef`, or the referenced escalation has no `escalationCode`, the scope cannot have another event subprocess with an escalation start event.
 :::
 
-### Operaton Extensions
+### Escalation boundary event
 
-The following extensions are supported for `escalationEventDefinition`.
-
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#escalationcodevariable">operaton:escalationCodeVariable</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>&ndash;</td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
-
-### Escalation Boundary Event
-
-An intermediate catching escalation event on the boundary of an activity, or escalation boundary event for short, catches escalations that are thrown within the scope of the activity on which it is defined.
-
-<div data-bpmn-diagram="./bpmn/escalation-boundary-event"></div>
-
-An escalation boundary event can only attached on an embedded sub-process or a call activity, since an escalation can only be thrown by an escalation intermediate throw event or an escalation end event. When the boundary event is triggered by an escalation event from a call activity, then the defined output variables of the call activity are passed to the scope of the boundary event.
-
-Two optional attributes can be added to the escalation boundary event, <code>escalationRef</code> and <code>escalationCodeVariable</code>, see [Escalation Start Event](#escalation-start-event).
+An escalation boundary event catches escalations that are thrown inside the activity it is attached to. It can only be attached to an embedded subprocess or a call activity, because only an escalation throw event or escalation end event can throw an escalation. If the escalation comes from a call activity, the output variables defined on the call activity are passed to the scope of the boundary event.
 
 ```xml
-<boundaryEvent id="catchEscalation" name="late shipment" attachedToRef="productProcurement">
-  <escalationEventDefinition escalationRef="lateShipment" cancelActivity="false" />
+<boundaryEvent id="delayReported" name="Delivery delayed"
+               attachedToRef="procureItems" cancelActivity="false">
+  <escalationEventDefinition escalationRef="deliveryDelayed" />
 </boundaryEvent>
 ```
 
-:::warning[Current Limitations]
-* The escalation code of the boundary event must be unique across the boundary events of the attached activity.
-* If a boundary event has no `escalationRef` or `escalationCode` of referenced escalation then another escalation boundary event is not supported.
+With `cancelActivity="false"` the event is non-interrupting: the activity continues and an additional path starts at the boundary event. Without it, the activity is cancelled and the process continues only at the boundary event.
+
+:::warning[Current limitations]
+* The escalation code of the boundary event must be unique among the boundary events of the same activity.
+* If a boundary event has no `escalationRef`, or the referenced escalation has no `escalationCode`, the activity cannot have another escalation boundary event.
 :::
 
-### Operaton Extensions
+## Throwing escalation events
 
-The following extensions are supported for `escalationEventDefinition`.
+### Escalation intermediate throw event
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#escalationcodevariable">operaton:escalationCodeVariable</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>&ndash;</td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
+When a token (the marker of where the process currently is) arrives at an escalation intermediate throw event, the engine throws the escalation:
 
-
-## Throwing Escalation Events
-
-### Escalation Intermediate Throw Event
-
-When process execution arrives at an escalation intermediate throw event, a named escalation is thrown. This escalation can be caught by an escalation boundary event or an event sub-process with an escalation start event which has the same or none escalation code.
-
-<div data-bpmn-diagram="./bpmn/escalation-intermediate-throw-event"></div>
-
-Like an error event, an escalation event is propagated to upper scopes (e.g., from sub-process or call activity) till it is caught. In case no boundary event or event sub-process caught the event, the execution just continues with normal flow. If the escalation is propagated to an upper scope via call activity then the defined output variables of the call activity are passed to the upper scope.
+1. Like an error, the escalation travels upwards from scope to scope, also from a called process to its call activity, until an escalation boundary event or an event subprocess with an escalation start event catches it. A catching event matches if it has the same escalation code or none.
+2. If the escalation passes a call activity, the output variables defined on the call activity are passed to the upper scope.
+3. If the catching event is non-interrupting, or if nothing catches the escalation, the token continues on the outgoing sequence flow of the throw event.
 
 ```xml
-<intermediateThrowEvent id="throwEscalation" name="order shipped">
-  <escalationEventDefinition escalationRef="orderShipped" />
+<intermediateThrowEvent id="reportDelay" name="Delivery delayed">
+  <escalationEventDefinition escalationRef="deliveryDelayed" />
 </intermediateThrowEvent>
 ```
 
-### Escalation End Event
+### Escalation end event
 
-When process execution arrives at an escalation end event, the current path of execution is ended and a named escalation is thrown. It has the same behavior as an [escalation intermediate throw event](#escalation-intermediate-throw-event).
-
-<div data-bpmn-diagram="./bpmn/escalation-end-event"></div>
+An escalation end event ends the current path of execution and throws the escalation. Apart from that it behaves like an [escalation intermediate throw event](#escalation-intermediate-throw-event).
 
 ```xml
-<endEvent id="throwEscalation" name="late shipment">
-  <escalationEventDefinition escalationRef="lateShipment" />
+<endEvent id="delayReportedEnd" name="Delivery delayed">
+  <escalationEventDefinition escalationRef="deliveryDelayed" />
 </endEvent>
 ```
+
+## Operaton extensions
+
+The extensions apply to the `escalationEventDefinition` of catching events.
+
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:escalationCodeVariable`](../custom-extensions/extension-attributes.md#escalationcodevariable) |
+| Extension elements | – |
+| Constraints | – |
+
+## Tips and pitfalls
+
+- **An escalation nobody catches is lost.** The process continues without any notice. Check that each thrown escalation has a catching event in a scope above it.
+- **Put `cancelActivity` on the boundary event.** The attribute belongs to `boundaryEvent`, not to `escalationEventDefinition`. Without it the boundary event is interrupting.
+- **Escalations only travel upwards.** They reach parent scopes of the same process instance and the calling process. They do not reach sibling activities or other process instances.
+- **Throw from inside a subprocess or called process.** An escalation thrown at the top level of a process that nobody called has nowhere to go, except to an event subprocess of that process.
+- **Do not use an escalation for a failure.** If the work cannot continue, an [error event](./error-events.md) says so more clearly.
+
+## Related
+
+- [Error Events](./error-events.md): the work failed and is cancelled
+- [Event Subprocess](../subprocesses/event-subprocess.md): catch an escalation for a whole scope
+- [Call Activity](../subprocesses/call-activity.md): escalations from called processes and output variables

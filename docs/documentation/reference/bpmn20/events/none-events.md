@@ -2,77 +2,85 @@
 
 title: 'None Events'
 sidebar_position: 20
+description: "Events without a trigger or result: the plain start, the milestone marker and the plain end."
 
-menu:
-  main:
-    identifier: "bpmn-ref-events-none-events"
-    parent: "bpmn-ref-events"
-    description: "Events without a specified trigger and no specified behavior."
 ---
 
-None events are unspecified events, also called 'blank' events. For instance, a 'none' start event technically means that the trigger for starting the process instance is unspecified. This means that the engine cannot anticipate when the process instance must be started. The none start event is used when the process instance is started through the API by calling one of the `startProcessInstanceBy...` methods.
+![None start event symbol](../../../../assets/documentation/reference/bpmn20/none_start_event.svg)
+![None intermediate event symbol](../../../../assets/documentation/reference/bpmn20/none_intermediate_event.svg)
+![None end event symbol](../../../../assets/documentation/reference/bpmn20/none_end_event.svg)
+
+A **none event** (also called a blank event) is an event without an icon: it has no defined trigger and no defined result.
+
+## When to use it
+
+- **None start event**: the process is started explicitly, through the API or a start form, and not by a message, timer or signal.
+- **None intermediate event**: you want to mark a milestone that the process has reached, such as *Order paid*.
+- **None end event**: a path of the process ends and nothing else has to happen.
+
+If something specific starts the process, use a [message](./message-events.md), [timer](./timer-events.md), [signal](./signal-events.md) or [conditional](./conditional-events.md) start event. If the end of a path must send or raise something, use a message, signal, [error](./error-events.md) or [terminate](./terminate-event.md) end event.
+
+## Example
+
+<div data-bpmn-diagram="./bpmn/order-none-events"></div>
+
+The process starts when someone starts it through the API. After the credit card is charged, the process passes the milestone *Order paid* without stopping. When the parcel is shipped, the path ends at *Order completed*.
+
+## None start event
+
+The engine cannot know when to start the process, so you start it through the API with one of the `startProcessInstanceBy...` methods:
 
 ```java
-ProcessInstance processInstance = runtimeService.startProcessInstanceByKey('invoice');
+ProcessInstance processInstance = runtimeService.startProcessInstanceByKey("order");
 ```
 
-Note: a subprocess must always have a none start event.
-
-<div data-bpmn-diagram="./bpmn/event-none"></div>
-
-
-## None End Event
-
-A 'none' end event means that the result thrown when the event is reached is unspecified. As such, the engine will not do anything besides ending the current path of execution. The XML representation of a none end event is the normal end event declaration, without any sub-element (other end event types all have a sub-element declaring the type).
+A process definition can have at most one none start event. An embedded subprocess must always have a none start event.
 
 ```xml
-<endEvent id="end" name="my end event" />
+<startEvent id="orderReceived" name="Order received" />
 ```
 
-## Intermediate None Event (throwing)
+See [Start Events](./start-events.md) for start forms, the initiator variable and asynchronous instantiation.
 
-The following process diagram shows a simple example of an intermediate none event, which is often used to indicate some state achieved in the process.
+## None intermediate event (throwing) {#intermediate-none-event-throwing}
 
-<div data-bpmn-diagram="./bpmn/event-none-intermediate" ></div>
-
-
-This can be a good hook to monitor some KPI's, basically by adding an execution listener
+The engine does nothing at this event. The token (the marker that shows where a process instance currently is) passes through. This makes the event a good hook for monitoring a milestone or KPI: attach an execution listener that reports the state to your monitoring tool or data warehouse.
 
 ```xml
-<intermediateThrowEvent id="noneEvent">
+<intermediateThrowEvent id="orderPaid" name="Order paid">
   <extensionElements>
-    <operaton:executionListener class="org.operaton.bpm.engine.test.bpmn.event.IntermediateNoneEventTest$MyExecutionListener" event="start" />
+    <operaton:executionListener class="org.example.OrderPaidListener" event="start" />
   </extensionElements>
 </intermediateThrowEvent>
 ```
 
-You can add some own code to the execution listener to maybe send some event to your BAM tool or DWH. The engine itself doesn't do anything in the event, it just passes through it.
+## None end event
 
+The engine ends the current path of execution and does nothing else. Other paths of the same process instance keep running. The process instance ends when its last path ends.
 
-## Operaton Extensions
+In XML it is an end event without a child element. All other end event types have a child element that declares the type.
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      The <code>operaton:exclusive</code> attribute is only evaluated if the attribute
-      <code>operaton:asyncBefore</code> or <code>operaton:asyncAfter</code> is set to <code>true</code>
-    </td>
-  </tr>
-</table>
+```xml
+<endEvent id="orderCompleted" name="Order completed" />
+```
+
+## Operaton extensions
+
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority) |
+| Extension elements | [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | `operaton:exclusive` is only evaluated if `operaton:asyncBefore` or `operaton:asyncAfter` is `true`. |
+
+## Tips and pitfalls
+
+- **Name events as states.** *Order received*, *Order paid*, *Order completed* tell the reader what is true at that point. Tasks are named as actions.
+- **Model every end explicitly.** Give each outcome its own named end event (*Order completed*, *Order rejected*), so the result of a process instance is visible in the diagram and in the history.
+- **A none end event ends one path only.** To stop all parallel paths at once, use a [terminate end event](./terminate-event.md).
+- **A none intermediate event is not a wait state.** The process does not stop there, unless you add `operaton:asyncBefore` or `operaton:asyncAfter`.
+
+## Related
+
+- [Start Events](./start-events.md): all ways to start a process
+- [Terminate Event](./terminate-event.md): end the whole scope, not only one path
+- [Execution listeners](../../../user-guide/process-engine/delegation-code.md#execution-listener): run code when an event is passed
