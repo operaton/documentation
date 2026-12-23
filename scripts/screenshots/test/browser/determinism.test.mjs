@@ -42,3 +42,26 @@ test("a captured page renders in the pinned timezone", async () => {
   });
   assert.equal(zone, "Europe/Berlin");
 });
+
+// Eight BPMN diagrams render asynchronously on this screen; capturing before
+// they settle produced a different picture on every run.
+test("two captures of a diagram-heavy screen are byte-identical", async () => {
+  const previews = {
+    asset: "documentation/webapps/cockpit/bpmn/cockpit-deployed-processes.png",
+    url: "/operaton/app/cockpit/default/#/processes",
+    waitFor: "table.cam-table",
+    width: 1200,
+    height: 800,
+    steps: [{ click: 'a:has-text("Previews")', waitFor: ".djs-container" }],
+  };
+  const roots = [await mkdtemp(join(tmpdir(), "prev-a-")), await mkdtemp(join(tmpdir(), "prev-b-"))];
+  const bytes = [];
+  for (const root of roots) {
+    await withBrowser(async (page) => {
+      await login(page, "cockpit");
+      await captureShot(page, previews, root);
+    });
+    bytes.push(await readFile(join(root, "docs/assets", previews.asset)));
+  }
+  assert.deepEqual(bytes[0], bytes[1]);
+});

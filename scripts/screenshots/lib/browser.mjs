@@ -116,7 +116,23 @@ export class ShotUnreachableError extends Error {
 export async function preflight(page, shot) {
   const height = Math.max(shot.height, (shot.clipY ?? 0) + shot.height);
   await page.setViewportSize({ width: shot.width, height });
+
+  // Shots share one page. The web applications keep search queries and other
+  // view state in web storage, so without this a pill left by one shot
+  // silently narrows the next one's table — a wrong picture that still looks
+  // plausible. The session itself lives in a cookie and survives.
+  await page
+    .evaluate(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    })
+    .catch(() => {});
+
+  // Reload after the hash route is set: a goto that only changes the fragment
+  // does not re-enter the route, so the previous shot's query would survive in
+  // the address and in the view.
   await page.goto(url(shot.url), { waitUntil: "domcontentloaded" });
+  await page.reload({ waitUntil: "domcontentloaded" });
 
   try {
     await page.locator(shot.waitFor).first().waitFor({ state: "visible", timeout: SELECTOR_TIMEOUT });
@@ -130,6 +146,8 @@ export async function preflight(page, shot) {
 export async function applySteps(page, shot) {
   for (const step of shot.steps ?? []) {
     if (step.click) await page.locator(step.click).first().click();
+    if (step.fill !== undefined) await page.locator(step.fill).first().fill(step.value ?? "");
+    if (step.press) await page.keyboard.press(step.press);
     if (step.waitFor) {
       try {
         await page.locator(step.waitFor).first().waitFor({ state: "visible", timeout: SELECTOR_TIMEOUT });
@@ -143,15 +161,36 @@ export async function applySteps(page, shot) {
   await page.waitForLoadState("networkidle");
 }
 
+/**
+ * Screenshot the clip once the picture has stopped changing.
+ *
+ * Diagrams and tables render asynchronously, and a capture taken while they
+ * are still settling differs on every run — and can catch a half-loaded
+ * screen. Shooting until two consecutive frames agree pins both.
+ */
+async function stableScreenshot(page, clip, { attempts = 12, settleMs = 400 } = {}) {
+  const shoot = () => page.screenshot({ clip, animations: "disabled", caret: "hide" });
+  let previous = await shoot();
+  for (let i = 0; i < attempts; i++) {
+    await page.waitForTimeout(settleMs);
+    const current = await shoot();
+    if (current.equals(previous)) return current;
+    previous = current;
+  }
+  throw new Error(`the screen never stopped changing after ${attempts} attempts`);
+}
+
 /** Capture the shot and write it to the asset path it replaces. */
 export async function captureShot(page, shot, repoRoot) {
   await preflight(page, shot);
   await applySteps(page, shot);
-  const buffer = await page.screenshot({
-    clip: { x: 0, y: shot.clipY ?? 0, width: shot.width, height: shot.height },
-    animations: "disabled",
-    caret: "hide",
-  });
+  const clip = { x: 0, y: shot.clipY ?? 0, width: shot.width, height: shot.height };
+  let buffer;
+  try {
+    buffer = await stableScreenshot(page, clip);
+  } catch (cause) {
+    throw new Error(`${shot.asset}: ${cause.message}`, { cause });
+  }
   const out = resolveOutputPath(shot, repoRoot);
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, buffer);

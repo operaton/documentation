@@ -4,7 +4,7 @@
 //   asset    path relative to docs/assets/ — the picture this shot replaces
 //   url      path relative to the engine's base URL
 //   waitFor  selector that must appear before the screen counts as loaded
-//   steps    optional [{ click?, waitFor? }] applied in order before capture
+//   steps    optional [{ click?, fill?, value?, press?, waitFor? }], in order
 //
 // Validation runs before any browser starts, so a typo is an error rather than
 // a stray new file somewhere under the repository.
