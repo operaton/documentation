@@ -46,3 +46,7 @@ scripts/screenshots/package-lock.json
 
 # superpowers execution workspace (not committed)
 .superpowers/
+
+# Crash dumps from the capture harness
+core
+core.*
