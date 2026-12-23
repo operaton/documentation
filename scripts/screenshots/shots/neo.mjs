@@ -6,7 +6,7 @@ export default [
   {
     asset: "documentation/webapps/neo/processes.png",
     url: "/processes",
-    waitFor: "table",
+    waitFor: 'h1:has-text("Deployed Process Definitions")',
     width: 1200,
     height: 700,
     new: true,

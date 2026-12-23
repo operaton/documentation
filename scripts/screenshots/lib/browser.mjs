@@ -4,14 +4,40 @@
 // rendering does not differ between the machine that captured a picture and
 // the next one to re-run the harness.
 
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { BASE_URL } from "./env.mjs";
+import { BASE_URL, get } from "./env.mjs";
 import { resolveOutputPath } from "./shots.mjs";
 
-/** The instant every captured page believes it is. */
-export const FROZEN_MS = Date.UTC(2026, 11, 23, 9, 0, 0); // 2026-12-23T10:00:00+01:00
+const HOUR = 3_600_000;
+
+// Used only when the engine has no history to derive an instant from.
+const FALLBACK_MS = Date.UTC(2026, 11, 23, 9, 0, 0);
+
+let frozen = null;
+
+/**
+ * The instant every captured page believes it is.
+ *
+ * Derived from the seeded data rather than hardcoded: the page's clock is
+ * frozen but the engine's is not, so an instant earlier than the newest
+ * instance would make every duration and "x ago" the applications render come
+ * out negative. Two hours after the newest instance, rounded up to the hour,
+ * is deterministic for a given dataset and always ahead of it.
+ */
+export async function frozenInstant() {
+  if (frozen !== null) return frozen;
+  let latest = FALLBACK_MS;
+  try {
+    const [newest] = await get("/engine-rest/history/process-instance?sortBy=startTime&sortOrder=desc&maxResults=1");
+    if (newest?.startTime) latest = Date.parse(newest.startTime);
+  } catch {
+    // No engine, or no history: the fallback keeps capture deterministic.
+  }
+  frozen = Math.ceil((latest + 2 * HOUR) / HOUR) * HOUR;
+  return frozen;
+}
 
 const TIMEZONE = "Europe/Berlin";
 const SELECTOR_TIMEOUT = 20_000;
@@ -62,7 +88,7 @@ export async function withBrowser(fn) {
       colorScheme: "light",
       reducedMotion: "reduce",
     });
-    await context.addInitScript(DETERMINISM_SCRIPT, FROZEN_MS);
+    await context.addInitScript(DETERMINISM_SCRIPT, await frozenInstant());
     const page = await context.newPage();
     return await fn(page);
   } finally {
@@ -100,8 +126,9 @@ export async function login(page, app) {
 export class ShotUnreachableError extends Error {
   constructor(shot, selector, cause) {
     super(
-      `${shot.asset}: the screen is not reachable — waited for "${selector}" at ${shot.url} ` +
-        `and it never appeared. Operaton may not have this screen; see ` +
+      `${shot.asset}: the screen is not reachable at ${shot.url} — ` +
+        `${cause?.message?.startsWith("redirected") ? cause.message : `waited for "${selector}" and it never appeared`}. ` +
+        `Operaton may not have this screen; see ` +
         `https://github.com/operaton/documentation/issues/285. Do not fake it.`,
     );
     this.name = "ShotUnreachableError";
@@ -139,12 +166,45 @@ export async function preflight(page, shot) {
   await page.goto(url(shot.url), { waitUntil: "domcontentloaded" });
   await page.reload({ waitUntil: "domcontentloaded" });
 
+  // The applications route an unknown address to their dashboard rather than
+  // erroring, so a selector loose enough to match that dashboard would pass
+  // and the picture would be filed under the absent screen's name. Check
+  // where we landed before checking what is on it.
+  const landed = await settledRoute(page);
+  const wanted = routeOf(url(shot.url));
+  if (landed !== wanted) {
+    throw new ShotUnreachableError(shot, shot.waitFor, new Error(`redirected to ${landed} instead of ${wanted}`));
+  }
+
   try {
     await page.locator(shot.waitFor).first().waitFor({ state: "visible", timeout: SELECTOR_TIMEOUT });
   } catch (cause) {
     throw new ShotUnreachableError(shot, shot.waitFor, cause);
   }
+}
 
+/** Path plus hash route, without any query the application appends to either. */
+function routeOf(href) {
+  const { pathname, hash } = new URL(href);
+  return pathname + hash.split("?")[0];
+}
+
+/**
+ * The route once the application has stopped changing it.
+ *
+ * A redirect happens after the router resolves, which is some way after
+ * `domcontentloaded`. Reading the address straight away sees the route we
+ * asked for and misses the redirect on a busy machine but not on an idle one.
+ */
+async function settledRoute(page, { reads = 20, everyMs = 250 } = {}) {
+  let previous = routeOf(page.url());
+  for (let i = 0; i < reads; i++) {
+    await page.waitForTimeout(everyMs);
+    const current = routeOf(page.url());
+    if (current === previous) return current;
+    previous = current;
+  }
+  return previous;
 }
 
 /** Drive the screen into the documented state. */

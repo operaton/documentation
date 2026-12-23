@@ -10,21 +10,12 @@
 import { readdir } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "./lib/cli.mjs";
 import { validateShots } from "./lib/shots.mjs";
 import { withBrowser, login, captureShot, preflight, ShotUnreachableError } from "./lib/browser.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, "..", "..");
-
-function parseArgs(argv) {
-  const args = { only: null, preflightOnly: false };
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--only") args.only = argv[++i];
-    else if (argv[i] === "--preflight-only") args.preflightOnly = true;
-    else throw new Error(`unknown argument: ${argv[i]}`);
-  }
-  return args;
-}
 
 /** Which web application a shot's URL belongs to, for the sign-in. */
 export function appOf(shot) {

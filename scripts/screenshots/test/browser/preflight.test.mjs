@@ -45,3 +45,20 @@ test("a capture run aborts on the first unreachable shot and writes no file", as
 
   assert.deepEqual(await readFile(asset), before, "the asset must be untouched when its screen is not reachable");
 });
+
+// Cockpit redirects an unknown route to its dashboard rather than erroring, so
+// a shot naming a screen Operaton does not have, with a selector loose enough
+// to match the dashboard, would be captured under the absent screen's filename.
+test("a shot whose route redirects elsewhere throws, even when its selector matches", async () => {
+  const redirected = {
+    asset: "documentation/webapps/cockpit/reporting/duration-report.png",
+    url: "/operaton/app/cockpit/default/#/no-such-screen",
+    waitFor: "section",
+    width: 1200,
+    height: 700,
+  };
+  await withBrowser(async (page) => {
+    await login(page, "cockpit");
+    await assert.rejects(() => preflight(page, redirected), /no-such-screen/);
+  });
+});

@@ -14,7 +14,7 @@ Run on demand — at a release, or when a UI change lands. Not wired into CI.
 
 ```bash
 cd scripts/screenshots
-npm install          # Playwright
+npm install          # playwright-core only; the browser comes from the pinned image
 npm run up           # Operaton 2.3.0-M1, waits for the engine
 npm run seed         # deploy fixtures, start instances, create the documented incident
 npm run capture      # write the PNGs
@@ -51,7 +51,9 @@ than 190 touched files. That rests on three things:
   a no-op.
 - The container and the browser are pinned to `TZ=Europe/Berlin`, and capture freezes
   the page's clock, so rendered timestamps and relative times ("2 minutes ago") do not
-  move between runs.
+  move between runs. The frozen instant is derived from the seeded data — two hours
+  after the newest process instance, rounded up to the hour — rather than hardcoded, so
+  it is always ahead of the engine's own clock and durations never render negative.
 - Capture shoots until two consecutive frames agree, so a screen is never photographed
   half-loaded and asynchronous rendering has finished.
 
@@ -68,8 +70,24 @@ are stable while the engine lives, and change when the stack is torn down and re
 
 The screens catalogued in [operaton/documentation#285](https://github.com/operaton/documentation/issues/285)
 are Camunda 7 EE features that Operaton does not ship. They cannot be captured and must
-not be faked. A shot whose screen is not reachable aborts the run naming the shot, which
-is what stops one of them from quietly producing a misleading picture.
+not be faked.
+
+A shot that cannot be reached aborts the run naming the shot, which is what stops one of
+them from quietly producing a misleading picture. Two things are checked, because the
+web applications route an unknown address to their dashboard rather than erroring: that
+the route the browser settled on is the one the shot asked for, and that the shot's
+selector is on it. Shots already written when a run aborts stay on disk; git shows which.
+
+## Running the tests
+
+```bash
+npm test            # pure logic, on the host; needs the stack up for the seed assertions
+npm run test:browser   # in the pinned image, one file at a time
+```
+
+The browser tests drive a real browser against a real engine and are timing sensitive.
+Give them the machine: running them beside a Docusaurus build has made a capture miss
+its settle window.
 
 ## Fixtures
 
