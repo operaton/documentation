@@ -26,7 +26,7 @@ Afterwards, you can [install the Operaton Modeler](#operaton-modeler).
 
 Please make sure you have the following installed:
 
-* Java Runtime Environment 17
+* Java 17 or higher (preferably an LTS version, 21 or 25)
 
 You can verify this by using your terminal, shell, or command line:
 

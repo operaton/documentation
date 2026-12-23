@@ -18,7 +18,7 @@ function HomepageHeader() {
         </Heading>
         <p className="hero__subtitle">{siteConfig.tagline}</p>
         <div className={styles.buttons}>
-          <Link className="button button--secondary button--lg" to="/docs/get-started/">
+          <Link className="button button--secondary button--lg" href="https://start.operaton.org">
             Get Started
           </Link>
           <Link className="button button--outline button--secondary button--lg" to="/docs/documentation/">
