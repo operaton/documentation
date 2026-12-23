@@ -39,7 +39,7 @@ match the service API.
 The main tables of the process engines are the entities of process definitions, executions, tasks, variables and
 event subscriptions. Their relationship is shown in the following UML model.
 
-![Example img](../../../../../assets/documentation/user-guide/process-engine/database/database-schema.png)Database Schema
+![Example img](../../../../../assets/documentation/user-guide/process-engine/database/database-schema.svg)Database Schema
 
 
 ## Process Definitions (ACT_RE_PROCDEF)

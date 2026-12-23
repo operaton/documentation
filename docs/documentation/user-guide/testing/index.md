@@ -383,7 +383,7 @@ To test this application, all components, including the application server itsel
 
 The following drawing shows a schematic representation of what this looks like for our example of a Java EE application:
 
-![Testing Scopes](../../../assets/documentation/user-guide/testing/test-scopes.png)
+![Testing Scopes](../../../assets/documentation/user-guide/testing/test-scopes.svg)
 
 Three test scopes are defined:
 

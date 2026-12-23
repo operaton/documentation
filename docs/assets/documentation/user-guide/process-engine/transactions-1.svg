@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" width="820" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Transaction Boundaries</title>
+  <desc id="desc">The client thread completes the user task "Provide shipping address" (1), the engine runs the service task "Validate address" in the same thread up to the timer wait state (2) and returns control to the caller (3); everything between the two boundaries is the first transaction.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <!-- Series: transactions-1.svg, transactions-2.svg, transactions-3.svg share the same layout and classes. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .heading { font-size: 16px; font-weight: 700; fill: #334155; }
+      .code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; fill: #0a4a5e; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .task-label { font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .event-label { font-size: 12px; fill: #475569; text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+      .flow { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .boundary { stroke: #0a607c; stroke-width: 2.5; stroke-dasharray: 8 6; }
+      .thread { stroke: #0f7b9d; stroke-width: 3.25; stroke-dasharray: 0.1 7.5; stroke-linecap: round; fill: none; }
+      .step { fill: #0f7b9d; }
+      .step-text { font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .tx { stroke: #64748b; stroke-width: 1.5; }
+      .tx-label { font-size: 13px; font-weight: 600; fill: #0a4a5e; text-anchor: middle; }
+      .glyph { fill: none; stroke: #475569; stroke-width: 1.4; stroke-linejoin: round; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <marker id="thread-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a607c"/>
+    </marker>
+    <!-- task type glyphs (16x16, origin top-left) -->
+    <g id="icon-user" class="glyph">
+      <circle cx="8" cy="5" r="3.5"/>
+      <path d="M1.5,16 v-2.5 a6.5,5 0 0 1 13,0 v2.5 z"/>
+    </g>
+    <g id="icon-service" class="glyph">
+      <circle cx="8" cy="8" r="5.5" stroke-width="3" stroke-dasharray="2.2 2.1"/>
+      <circle cx="8" cy="8" r="4"/>
+      <circle cx="8" cy="8" r="1.8"/>
+    </g>
+    <!-- timer intermediate event (centered on 0,0) -->
+    <g id="timer-event">
+      <circle class="event" r="18"/>
+      <circle class="event" r="14.5" stroke-width="1.25"/>
+      <circle r="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.25"/>
+      <path d="M0,-6.5 V0 L4.5,3" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <!-- numbered step badge (centered on 0,0) -->
+    <rect id="step-badge" class="step" x="-13" y="-13" width="26" height="26" rx="7"/>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="819" height="479" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- caller -->
+  <g id="client-thread">
+    <text class="heading" x="32" y="44">Application / Client Thread</text>
+    <text class="code" x="32" y="76">taskService.complete(id)</text>
+  </g>
+
+  <!-- BPMN fragment -->
+  <g id="process">
+    <line class="flow" x1="96" y1="330" x2="200" y2="330" marker-end="url(#flow-arrow)"/>
+    <g id="task-provide-address">
+      <rect class="task" x="200" y="290" width="120" height="80" rx="10"/>
+      <use href="#icon-user" x="210" y="298"/>
+      <text class="task-label" x="252" y="324">Provide</text>
+      <text class="task-label" x="252" y="340">shipping</text>
+      <text class="task-label" x="252" y="356">address</text>
+    </g>
+    <line class="flow" x1="320" y1="330" x2="400" y2="330" marker-end="url(#flow-arrow)"/>
+    <g id="task-validate-address">
+      <rect class="task" x="400" y="290" width="120" height="80" rx="10"/>
+      <use href="#icon-service" x="410" y="298"/>
+      <text class="task-label" x="460" y="327">Validate</text>
+      <text class="task-label" x="460" y="344">address</text>
+    </g>
+    <line class="flow" x1="520" y1="330" x2="582" y2="330" marker-end="url(#flow-arrow)"/>
+    <line class="flow" x1="618" y1="330" x2="720" y2="330" marker-end="url(#flow-arrow)"/>
+  </g>
+
+  <!-- transaction boundaries (wait states) -->
+  <g id="boundaries">
+    <line class="boundary" x1="296" y1="224" x2="296" y2="412"/>
+    <line class="boundary" x1="600" y1="224" x2="600" y2="412"/>
+  </g>
+
+  <!-- timer drawn above the boundary line -->
+  <g id="timer-wait-state">
+    <use href="#timer-event" x="600" y="330"/>
+    <text class="event-label" x="608" y="366" style="text-anchor: start">wait until next</text>
+    <text class="event-label" x="608" y="381" style="text-anchor: start">business day</text>
+  </g>
+
+  <!-- thread of control -->
+  <g id="thread-steps">
+    <path class="thread" d="M 120,96 L 284,226" marker-end="url(#thread-arrow)"/>
+    <use href="#step-badge" x="160" y="172"/>
+    <text class="step-text" x="160" y="177">1</text>
+
+    <path class="thread" d="M 308,236 L 588,236" marker-end="url(#thread-arrow)"/>
+    <use href="#step-badge" x="448" y="208"/>
+    <text class="step-text" x="448" y="213">2</text>
+
+    <path class="thread" d="M 600,220 C 600,120 500,72 248,71" marker-end="url(#thread-arrow)"/>
+    <use href="#step-badge" x="360" y="44"/>
+    <text class="step-text" x="360" y="49">3</text>
+  </g>
+
+  <!-- transactions -->
+  <g id="transactions">
+    <line class="tx" x1="298" y1="436" x2="598" y2="436" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text class="tx-label" x="448" y="462">1st Transaction</text>
+    <line class="tx" x1="602" y1="436" x2="796" y2="436" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text class="tx-label" x="700" y="462">2nd Transaction</text>
+  </g>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">One Process Engine with Tenant Identifiers</title>
+  <desc id="desc">A single process engine serves multiple tenants and stores their data in one database; each row, for example in table ACT_RE_PROCDEF, carries a tenant identifier in the TENANT_ID_ column.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .heading { font-size: 16px; font-weight: 700; fill: #334155; text-anchor: middle; }
+      .label-inv { font-size: 16px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .sub-inv { font-size: 12px; text-anchor: middle; fill: #d4ecf3; }
+      .db-label { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #6b4b00; }
+      .table-name { font-size: 14px; font-weight: 700; text-anchor: middle; fill: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .col { font-size: 12px; font-weight: 700; fill: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .col-tenant { font-size: 12px; font-weight: 700; fill: #dc2626; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .cell { font-size: 12px; fill: #334155; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .cell-tenant { font-size: 12px; fill: #dc2626; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .edge-db { stroke: #b07d00; stroke-width: 2; fill: none; }
+      .link { stroke: #b07d00; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+      .table { fill: #ffffff; }
+      .table-outline { fill: none; stroke: #94a3b8; stroke-width: 1.5; }
+      .table-head { fill: #f1f5f9; }
+      .tenant-col { fill: #fef2f2; }
+      .grid { stroke: #cbd5e1; stroke-width: 1; }
+    </style>
+    <marker id="arrow-db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b07d00"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="799" height="359" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- process engine with multiple tenants -->
+  <g id="process-engine">
+    <rect class="engine" x="48" y="40" width="220" height="80" rx="10"/>
+    <text class="label-inv" x="158" y="75">Process Engine</text>
+    <text class="sub-inv" x="158" y="96">with multiple tenants</text>
+    <line class="edge-db" x1="158" y1="120" x2="158" y2="194" marker-end="url(#arrow-db)"/>
+  </g>
+
+  <!-- one database for all tenants -->
+  <g id="database">
+    <path class="db" d="M88,208 v52 a70,12 0 0 0 140,0 v-52"/>
+    <ellipse class="db" cx="158" cy="208" rx="70" ry="12"/>
+    <text class="db-label" x="158" y="302">One Database</text>
+    <text class="db-label" x="158" y="321">for all Tenants</text>
+  </g>
+
+  <!-- rows stored in the database -->
+  <path class="link" d="M230,248 C300,248 340,248 360,214"/>
+
+  <!-- example table with tenant identifier column -->
+  <g id="table-act-re-procdef">
+    <text class="heading" x="572" y="40">Database Rows</text>
+    <text class="heading" x="572" y="60">with Tenant-Identifiers</text>
+    <rect class="table" x="360" y="76" width="424" height="136" rx="8"/>
+    <rect class="table-head" x="360" y="108" width="424" height="28"/>
+    <path class="tenant-col" d="M664,108 h120 v96 a8,8 0 0 1 -8,8 h-112 z"/>
+    <text class="table-name" x="572" y="98">ACT_RE_PROCDEF</text>
+    <line class="grid" x1="360" y1="108" x2="784" y2="108"/>
+    <line class="grid" x1="360" y1="136" x2="784" y2="136"/>
+    <line class="grid" x1="360" y1="174" x2="784" y2="174"/>
+    <line class="grid" x1="504" y1="108" x2="504" y2="212"/>
+    <line class="grid" x1="600" y1="108" x2="600" y2="212"/>
+    <line class="grid" x1="664" y1="108" x2="664" y2="212"/>
+    <!-- column headers -->
+    <text class="col" x="372" y="127">ID_</text>
+    <text class="col" x="516" y="127">KEY_</text>
+    <text class="col" x="612" y="127">…</text>
+    <text class="col-tenant" x="676" y="127">TENANT_ID_</text>
+    <!-- rows -->
+    <text class="cell" x="372" y="160">invoice:1:1f…</text>
+    <text class="cell" x="516" y="160">invoice</text>
+    <text class="cell" x="612" y="160">…</text>
+    <text class="cell-tenant" x="676" y="160">tenant1</text>
+    <text class="cell" x="372" y="198">invoice:1:8d…</text>
+    <text class="cell" x="516" y="198">invoice</text>
+    <text class="cell" x="612" y="198">…</text>
+    <text class="cell-tenant" x="676" y="198">tenant2</text>
+    <!-- outline drawn last so it stays on top of the cell fills -->
+    <rect class="table-outline" x="360" y="76" width="424" height="136" rx="8"/>
+  </g>
+</svg>

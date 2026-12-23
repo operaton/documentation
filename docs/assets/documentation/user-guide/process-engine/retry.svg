@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 280" width="816" height="280" role="img" aria-labelledby="title desc">
+  <title id="title">Explicitly Modeled Retry Mechanism</title>
+  <desc id="desc">After Make Coffee, an exclusive gateway leads to Add Milk and then Drink Coffee; an error boundary event on Add Milk ("D'oh! No more Milk!") leads to a one-minute timer, after which the flow loops back to the gateway to retry.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .task-label { font-size: 13px; font-weight: 500; text-anchor: middle; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .event-end { fill: #ffffff; stroke: #1e293b; stroke-width: 4; }
+      .gateway { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .gateway-mark { stroke: #1e293b; stroke-width: 4; stroke-linecap: round; }
+      .error-event { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.5; }
+      .error-glyph { fill: none; stroke: #dc2626; stroke-width: 1.5; stroke-linejoin: round; }
+      .timer-event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.5; }
+      .clock { fill: #ffffff; stroke: #1e293b; stroke-width: 1.5; }
+      .clock-hand { stroke: #1e293b; stroke-width: 1.5; stroke-linecap: round; }
+      .flow { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .event-label { font-size: 12px; font-weight: 500; fill: #334155; }
+      .event-label-error { font-size: 12px; font-weight: 600; fill: #b91c1c; }
+    </style>
+    <marker id="seq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="815" height="279" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- sequence flows -->
+  <g id="flows">
+    <line class="flow" x1="64" y1="72" x2="110" y2="72" marker-end="url(#seq)"/>
+    <line class="flow" x1="232" y1="72" x2="282" y2="72" marker-end="url(#seq)"/>
+    <line class="flow" x1="324" y1="72" x2="374" y2="72" marker-end="url(#seq)"/>
+    <line class="flow" x1="496" y1="72" x2="558" y2="72" marker-end="url(#seq)"/>
+    <line class="flow" x1="680" y1="72" x2="742" y2="72" marker-end="url(#seq)"/>
+    <!-- error path and retry loop -->
+    <line class="flow" x1="472" y1="128" x2="472" y2="194" marker-end="url(#seq)"/>
+    <path class="flow" d="M456,212 H304 V94" marker-end="url(#seq)"/>
+  </g>
+
+  <!-- start event -->
+  <g id="start-event"><circle class="event" cx="48" cy="72" r="16"/></g>
+
+  <!-- make coffee -->
+  <g id="make-coffee">
+    <rect class="task" x="112" y="32" width="120" height="80" rx="10"/>
+    <text class="task-label" x="172" y="77">Make Coffee</text>
+  </g>
+
+  <!-- exclusive gateway (merge for the retry loop) -->
+  <g id="retry-gateway">
+    <path class="gateway" d="M304,52 L324,72 L304,92 L284,72 z"/>
+    <line class="gateway-mark" x1="297" y1="65" x2="311" y2="79"/>
+    <line class="gateway-mark" x1="311" y1="65" x2="297" y2="79"/>
+  </g>
+
+  <!-- add milk with error boundary event -->
+  <g id="add-milk">
+    <rect class="task" x="376" y="32" width="120" height="80" rx="10"/>
+    <text class="task-label" x="436" y="77">Add Milk</text>
+  </g>
+  <g id="no-more-milk-error">
+    <circle class="error-event" cx="472" cy="112" r="16"/>
+    <circle class="error-event" cx="472" cy="112" r="12.5"/>
+    <path class="error-glyph" d="M464,120 L468.5,104.5 L473.5,113 L480,103.5 L475.5,119 L470.5,110.5 z"/>
+    <text class="event-label-error" x="496" y="136">D'oh! No more</text>
+    <text class="event-label-error" x="496" y="151">Milk!</text>
+  </g>
+
+  <!-- drink coffee -->
+  <g id="drink-coffee">
+    <rect class="task" x="560" y="32" width="120" height="80" rx="10"/>
+    <text class="task-label" x="620" y="77">Drink Coffee</text>
+  </g>
+
+  <!-- end event -->
+  <g id="end-event"><circle class="event-end" cx="760" cy="72" r="16"/></g>
+
+  <!-- intermediate timer catch event -->
+  <g id="wait-timer">
+    <circle class="timer-event" cx="472" cy="212" r="16"/>
+    <circle class="timer-event" cx="472" cy="212" r="12.5"/>
+    <circle class="clock" cx="472" cy="212" r="9"/>
+    <line class="clock-hand" x1="472" y1="212" x2="472" y2="205"/>
+    <line class="clock-hand" x1="472" y1="212" x2="477" y2="214"/>
+    <text class="event-label" x="472" y="252" text-anchor="middle">Wait for 1 minute</text>
+  </g>
+</svg>

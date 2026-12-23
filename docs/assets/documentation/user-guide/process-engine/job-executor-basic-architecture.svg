@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 336" width="720" height="336" role="img" aria-labelledby="title desc">
+  <title id="title">Job Executor Basic Architecture</title>
+  <desc id="desc">Job acquisition polls and locks jobs in the job table in the database and puts them into the in-memory acquired jobs queue, from which the job execution thread pool takes them.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .label { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .sub { font-size: 12px; text-anchor: middle; fill: #4b6b78; }
+      .queue-label { font-size: 14px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .edge-label { font-size: 12px; font-weight: 600; fill: #475569; }
+      .component { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 1.5; }
+      .queue { fill: #ffffff; stroke: #0f7b9d; stroke-width: 1.5; }
+      .queue-end { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 1.5; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .db-label { font-size: 14px; font-weight: 600; fill: #6b4b00; text-anchor: middle; }
+      .db-sub { font-size: 12px; fill: #6b4b00; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="719" height="335" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- job acquisition -->
+  <g id="job-acquisition">
+    <rect class="component" x="32" y="72" width="176" height="72" rx="8"/>
+    <text class="label" x="120" y="113">Job Acquisition</text>
+  </g>
+
+  <!-- acquired jobs queue (in-memory, drawn as a horizontal cylinder) -->
+  <g id="acquired-jobs-queue">
+    <text class="queue-label" x="360" y="44">Acquired Jobs Queue</text>
+    <text class="sub" x="360" y="62">(main memory)</text>
+    <path class="queue" d="M302,82 h116 a12,26 0 0 1 0,52 h-116 a12,26 0 0 1 0,-52 z"/>
+    <ellipse class="queue-end" cx="418" cy="108" rx="12" ry="26"/>
+  </g>
+
+  <!-- job execution -->
+  <g id="job-execution">
+    <rect class="component" x="512" y="72" width="176" height="72" rx="8"/>
+    <text class="label" x="600" y="104">Job Execution</text>
+    <text class="sub" x="600" y="123">(Thread Pool)</text>
+  </g>
+
+  <!-- flows -->
+  <g id="edges">
+    <line class="edge" x1="208" y1="108" x2="282" y2="108" marker-end="url(#arrow)"/>
+    <line class="edge" x1="512" y1="108" x2="438" y2="108" marker-end="url(#arrow)"/>
+    <line class="edge" x1="120" y1="144" x2="120" y2="206" marker-end="url(#arrow)"/>
+    <text class="edge-label" x="130" y="180">poll, lock</text>
+  </g>
+
+  <!-- job table -->
+  <g id="job-table">
+    <path class="db" d="M40,226 v64 a80,14 0 0 0 160,0 v-64"/>
+    <ellipse class="db" cx="120" cy="226" rx="80" ry="14"/>
+    <text class="db-label" x="120" y="266">Job Table</text>
+    <text class="db-sub" x="120" y="284">(Database)</text>
+  </g>
+</svg>

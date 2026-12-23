@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" width="640" height="280" role="img" aria-labelledby="title desc">
+  <title id="title">Embedded Process Engine</title>
+  <desc id="desc">The process engine is a .jar library inside a Java application and is started and stopped with it. It persists its state to a database via JDBC.</desc>
+  <!-- Operaton diagram style: see process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .heading { font-size: 17px; font-weight: 700; fill: #1f5f3b; }
+      .heading-sub { font-size: 12px; fill: #3f7a57; }
+      .label { font-size: 15px; font-weight: 600; text-anchor: middle; }
+      .label-inv { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .sub { font-size: 12px; text-anchor: middle; fill: #475569; }
+      .sub-inv { font-size: 12px; text-anchor: middle; fill: #d4ecf3; }
+      .edge-label { font-size: 12px; font-weight: 600; fill: #475569; text-anchor: middle; }
+      .app { fill: #eaf6ef; stroke: #359962; stroke-width: 2; }
+      .code { fill: #ffffff; stroke: #359962; stroke-width: 1.5; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .db-label { font-size: 14px; font-weight: 600; fill: #6b4b00; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="639" height="279" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- Java application -->
+  <g id="java-application">
+    <rect class="app" x="40" y="40" width="400" height="200" rx="12"/>
+    <text class="heading" x="64" y="72">Java Application</text>
+    <text class="heading-sub" x="64" y="92">.war · .jar · .ear</text>
+  </g>
+
+  <!-- application code -->
+  <g id="application-code">
+    <rect class="code" x="64" y="112" width="152" height="100" rx="8"/>
+    <text class="label" x="140" y="158">Application Code</text>
+    <text class="sub" x="140" y="177">services · delegates</text>
+  </g>
+
+  <!-- embedded process engine -->
+  <g id="process-engine">
+    <rect class="engine" x="256" y="112" width="160" height="100" rx="8"/>
+    <text class="label-inv" x="336" y="158">Process Engine</text>
+    <text class="sub-inv" x="336" y="177">.jar library</text>
+  </g>
+  <line class="edge" x1="218" y1="162" x2="254" y2="162" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- database -->
+  <g id="database">
+    <line class="edge" x1="416" y1="162" x2="478" y2="162" marker-end="url(#arrow)"/>
+    <text class="edge-label" x="458" y="152">JDBC</text>
+    <path class="db" d="M480,124 v72 a60,12 0 0 0 120,0 v-72"/>
+    <ellipse class="db" cx="540" cy="124" rx="60" ry="12"/>
+    <text class="db-label" x="540" y="232">Database</text>
+  </g>
+</svg>

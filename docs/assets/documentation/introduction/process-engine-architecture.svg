@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" width="720" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">Process Engine Architecture</title>
+  <desc id="desc">The process engine consists of the Public API, the Job Executor, the BPMN 2.0 Core Engine and the Persistence Layer, which talks to a relational database via JDBC.</desc>
+  <!--
+    Operaton diagram style (shared by all architecture diagrams):
+      engine      #0f7b9d / #0a607c   (Operaton primary / primary-dark)
+      engine-soft #e7f2f5             (Operaton primary-light)
+      application #eaf6ef / #359962   (Operaton green)
+      database    #fff4d6 / #d99a00
+      neutral     #f8fafc / #94a3b8 / #475569
+    Edit text directly in the <text> elements; shapes are grouped by component.
+  -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .title { font-size: 18px; font-weight: 700; fill: #ffffff; }
+      .label { font-size: 16px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .sub { font-size: 12px; text-anchor: middle; fill: #4b6b78; }
+      .note { font-size: 13px; fill: #475569; }
+      .note-end { font-size: 13px; fill: #475569; text-anchor: end; }
+      .edge-label { font-size: 12px; font-weight: 600; fill: #475569; }
+      .card { fill: #ffffff; stroke: #0a607c; stroke-width: 1.5; }
+      .callout { stroke: #94a3b8; stroke-width: 1.5; fill: none; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .db-label { font-size: 15px; font-weight: 600; fill: #6b4b00; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="719" height="519" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- process engine frame -->
+  <g id="process-engine">
+    <rect x="160" y="40" width="400" height="300" rx="14" fill="#0f7b9d"/>
+    <text class="title" x="180" y="72">Process Engine</text>
+  </g>
+
+  <!-- public API with thread / command interceptor -->
+  <g id="public-api">
+    <rect class="card" x="180" y="90" width="360" height="64" rx="8"/>
+    <text class="label" x="340" y="120">Public API</text>
+    <text class="sub" x="340" y="138">Services · Commands</text>
+  </g>
+  <g id="thread">
+    <line x1="500" y1="20" x2="500" y2="146" stroke="#0a607c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <rect x="491" y="102" width="18" height="26" rx="3" fill="#0a607c"/>
+    <text class="note-end" x="490" y="28">Thread</text>
+    <line class="callout" x1="510" y1="115" x2="588" y2="115"/>
+    <text class="note" x="594" y="111">Command</text>
+    <text class="note" x="594" y="127">Interceptor</text>
+  </g>
+
+  <!-- job executor -->
+  <g id="job-executor">
+    <rect class="card" x="180" y="170" width="174" height="72" rx="8"/>
+    <text class="label" x="267" y="202">Job Executor</text>
+    <text class="sub" x="267" y="221">timers · async work</text>
+    <line class="callout" x1="146" y1="206" x2="180" y2="206"/>
+    <text class="note-end" x="140" y="200">Asynchronous</text>
+    <text class="note-end" x="140" y="217">Background Work</text>
+  </g>
+
+  <!-- BPMN core engine -->
+  <g id="core-engine">
+    <rect class="card" x="366" y="170" width="174" height="72" rx="8"/>
+    <text class="label" x="453" y="202">BPMN 2.0 Core</text>
+    <text class="sub" x="453" y="221">PVM · parser · behaviors</text>
+  </g>
+
+  <!-- persistence layer -->
+  <g id="persistence">
+    <rect class="card" x="180" y="258" width="360" height="64" rx="8"/>
+    <text class="label" x="360" y="288">Persistence Layer</text>
+    <text class="sub" x="360" y="306">MyBatis ORM</text>
+  </g>
+
+  <!-- JDBC connection -->
+  <g id="jdbc">
+    <line class="edge" x1="360" y1="340" x2="360" y2="406" marker-end="url(#arrow)"/>
+    <text class="edge-label" x="370" y="378">JDBC</text>
+  </g>
+
+  <!-- relational database -->
+  <g id="database">
+    <path class="db" d="M280,424 v56 a80,14 0 0 0 160,0 v-56"/>
+    <ellipse class="db" cx="360" cy="424" rx="80" ry="14"/>
+    <text class="db-label" x="460" y="452">Relational</text>
+    <text class="db-label" x="460" y="471">Database</text>
+  </g>
+</svg>

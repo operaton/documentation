@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Standalone (Remote) Process Engine Server</title>
+  <desc id="desc">Remote applications communicate with a standalone process engine server through its REST API. The server persists its state to a database.</desc>
+  <!-- Operaton diagram style: see process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .heading { font-size: 17px; font-weight: 700; fill: #334155; }
+      .heading-sub { font-size: 12px; fill: #64748b; }
+      .heading-c { font-size: 17px; font-weight: 700; fill: #0a4a5e; text-anchor: middle; }
+      .heading-sub-c { font-size: 12px; fill: #4b6b78; text-anchor: middle; }
+      .label { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #1f5f3b; }
+      .label-api { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .label-inv { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .sub { font-size: 12px; text-anchor: middle; fill: #3f7a57; }
+      .sub-inv { font-size: 12px; text-anchor: middle; fill: #d4ecf3; }
+      .edge-label { font-size: 12px; font-weight: 600; fill: #475569; text-anchor: middle; }
+      .app { fill: #eaf6ef; stroke: #359962; stroke-width: 2; }
+      .server { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 2; }
+      .api { fill: #ffffff; stroke: #0f7b9d; stroke-width: 1.5; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .db-label { font-size: 14px; font-weight: 600; fill: #6b4b00; text-anchor: end; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="759" height="439" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- remote applications -->
+  <g id="remote-applications">
+    <text class="heading" x="60" y="56">Remote Applications</text>
+    <text class="heading-sub" x="60" y="76">any language or platform</text>
+
+    <rect class="app" x="60" y="100" width="180" height="56" rx="8"/>
+    <text class="label" x="150" y="124">Application A</text>
+    <text class="sub" x="150" y="142">web frontend</text>
+
+    <rect class="app" x="60" y="176" width="180" height="56" rx="8"/>
+    <text class="label" x="150" y="200">Application B</text>
+    <text class="sub" x="150" y="218">microservice</text>
+
+    <rect class="app" x="60" y="252" width="180" height="56" rx="8"/>
+    <text class="label" x="150" y="276">Application C</text>
+    <text class="sub" x="150" y="294">external worker</text>
+  </g>
+
+  <!-- REST connections -->
+  <g id="rest-edges">
+    <path class="edge" d="M240,128 C340,128 360,162 456,162" marker-end="url(#arrow)"/>
+    <path class="edge" d="M240,204 C340,204 360,162 456,162" marker-end="url(#arrow)"/>
+    <path class="edge" d="M240,280 C340,280 360,162 456,162" marker-end="url(#arrow)"/>
+    <text class="edge-label" x="340" y="112">HTTP / JSON</text>
+  </g>
+
+  <!-- standalone server -->
+  <g id="process-engine-server">
+    <rect class="server" x="440" y="70" width="260" height="240" rx="12"/>
+    <text class="heading-c" x="570" y="100">Process Engine Server</text>
+    <text class="heading-sub-c" x="570" y="118">standalone</text>
+
+    <rect class="api" x="460" y="140" width="220" height="44" rx="8"/>
+    <text class="label-api" x="570" y="167">REST API</text>
+
+    <rect class="engine" x="460" y="196" width="220" height="90" rx="8"/>
+    <text class="label-inv" x="570" y="237">Process Engine</text>
+    <text class="sub-inv" x="570" y="256">BPMN · CMMN · DMN</text>
+  </g>
+
+  <!-- database -->
+  <g id="database">
+    <line class="edge" x1="570" y1="286" x2="570" y2="336" marker-end="url(#arrow)"/>
+    <path class="db" d="M510,352 v48 a60,12 0 0 0 120,0 v-48"/>
+    <ellipse class="db" cx="570" cy="352" rx="60" ry="12"/>
+    <text class="db-label" x="498" y="386">Database</text>
+  </g>
+</svg>

@@ -353,7 +353,7 @@ As a result, the Application Service will add the process engine module to the c
 
 The Operaton WildFly subsystem manages process engines as JBoss Services in the JBoss Module Service Container. For the Module Service Container to provide the process engine service(s) to the deployed applications, it is important that the dependencies are known. Consider the following example:
 
-![Example img](../../../assets/documentation/user-guide/runtime-container-integration/jboss-service-dependencies.png)JBoss Service Dependencies
+![Example img](../../../assets/documentation/user-guide/runtime-container-integration/jboss-service-dependencies.svg)JBoss Service Dependencies
 
 There are three applications deployed and two process engine services exist. Application 1 and Application 2 are using Process Engine 1 and Application 3 is using Process Engine 2.
 

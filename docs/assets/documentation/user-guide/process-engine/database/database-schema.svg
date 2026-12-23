@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 568" width="880" height="568" role="img" aria-labelledby="title desc">
+  <title id="title">Main Process Engine Tables</title>
+  <desc id="desc">UML model of the main runtime tables: a process definition has many executions and tasks; an execution has many event subscriptions, variables, tasks and child executions; a task has many variables and sub-tasks.</desc>
+  <!-- Operaton diagram style: see ../../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .entity { fill: #ffffff; stroke: #0f7b9d; stroke-width: 1.75; }
+      .entity-header { fill: #e7f2f5; }
+      .entity-name { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #0a4a5e; }
+      .table-name { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; text-anchor: middle; fill: #475569; }
+      .relation { fill: none; stroke: #64748b; stroke-width: 1.75; }
+      .mult { font-size: 13px; font-weight: 600; fill: #475569; }
+      .mult-end { font-size: 13px; font-weight: 600; fill: #475569; text-anchor: end; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <!-- entity card (220 x 72): header band for the entity name, table name below -->
+    <g id="entity-card">
+      <rect class="entity" x="0" y="0" width="220" height="72" rx="10"/>
+      <path class="entity-header" d="M1,36 V10 A9,9 0 0 1 10,1 H210 A9,9 0 0 1 219,10 V36 Z"/>
+      <line x1="1" y1="36" x2="219" y2="36" stroke="#0f7b9d" stroke-width="1"/>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="879" height="567" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- ===== relations (drawn first, below the entities) ===== -->
+  <g id="relations">
+    <!-- process definition 1 : * executions -->
+    <line class="relation" x1="252" y1="216" x2="328" y2="216" marker-end="url(#arrow)"/>
+    <text class="mult" x="260" y="208">1</text>
+    <text class="mult-end" x="322" y="208">*</text>
+    <!-- execution 1 : * event subscriptions -->
+    <line class="relation" x1="440" y1="180" x2="440" y2="106" marker-end="url(#arrow)"/>
+    <text class="mult" x="448" y="172">1</text>
+    <text class="mult" x="448" y="122">*</text>
+    <!-- execution 0..1 : * variables -->
+    <line class="relation" x1="550" y1="216" x2="626" y2="216" marker-end="url(#arrow)"/>
+    <text class="mult" x="558" y="208">0..1</text>
+    <text class="mult-end" x="620" y="208">*</text>
+    <!-- execution 0..1 : * child executions -->
+    <path class="relation" d="M476,252 V312 H520 V254" marker-end="url(#arrow)"/>
+    <text class="mult-end" x="470" y="270">0..1</text>
+    <text class="mult" x="528" y="270">*</text>
+    <!-- execution 0..1 : * tasks -->
+    <line class="relation" x1="392" y1="252" x2="392" y2="402" marker-end="url(#arrow)"/>
+    <text class="mult-end" x="386" y="270">0..1</text>
+    <text class="mult-end" x="386" y="394">*</text>
+    <!-- process definition 0..1 : * tasks -->
+    <path class="relation" d="M110,252 V440 H328" marker-end="url(#arrow)"/>
+    <text class="mult" x="118" y="270">0..1</text>
+    <text class="mult-end" x="322" y="432">*</text>
+    <!-- task 0..1 : * variables -->
+    <path class="relation" d="M550,440 H738 V254" marker-end="url(#arrow)"/>
+    <text class="mult" x="558" y="432">0..1</text>
+    <text class="mult" x="746" y="270">*</text>
+    <!-- task 0..1 : * sub-tasks -->
+    <path class="relation" d="M412,476 V536 H468 V478" marker-end="url(#arrow)"/>
+    <text class="mult-end" x="406" y="494">0..1</text>
+    <text class="mult" x="476" y="494">*</text>
+  </g>
+
+  <!-- ===== entities ===== -->
+  <g id="event-subscriptions" transform="translate(330,32)">
+    <use href="#entity-card"/>
+    <text class="entity-name" x="110" y="24">Event Subscriptions</text>
+    <text class="table-name" x="110" y="58">ACT_RU_EVENT_SUBSCR</text>
+  </g>
+  <g id="process-definitions" transform="translate(32,180)">
+    <use href="#entity-card"/>
+    <text class="entity-name" x="110" y="24">Process Definitions</text>
+    <text class="table-name" x="110" y="58">ACT_RE_PROCDEF</text>
+  </g>
+  <g id="executions" transform="translate(330,180)">
+    <use href="#entity-card"/>
+    <text class="entity-name" x="110" y="24">Executions</text>
+    <text class="table-name" x="110" y="58">ACT_RU_EXECUTION</text>
+  </g>
+  <g id="variables" transform="translate(628,180)">
+    <use href="#entity-card"/>
+    <text class="entity-name" x="110" y="24">Variables</text>
+    <text class="table-name" x="110" y="58">ACT_RU_VARIABLE</text>
+  </g>
+  <g id="tasks" transform="translate(330,404)">
+    <use href="#entity-card"/>
+    <text class="entity-name" x="110" y="24">Tasks</text>
+    <text class="table-name" x="110" y="58">ACT_RU_TASK</text>
+  </g>
+</svg>

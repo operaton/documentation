@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 480" width="768" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Removal Time in a Process Hierarchy</title>
+  <desc id="desc">A root invoice process calls a child process via the call activity "Check Invoice", which in turn calls another child process via "Approve Invoice"; the removal time of all child process instances is taken from the root process instance.</desc>
+  <!-- Operaton diagram style: see ../../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .process { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .call-activity { fill: #ffffff; stroke: #1e293b; stroke-width: 3.5; }
+      .task-label { font-size: 13px; font-weight: 600; text-anchor: middle; fill: #1e293b; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .end-event { fill: #ffffff; stroke: #1e293b; stroke-width: 4; }
+      .event-label { font-size: 12px; text-anchor: middle; fill: #475569; }
+      .flow { fill: none; stroke: #1e293b; stroke-width: 1.5; }
+      .marker-glyph { fill: none; stroke: #1e293b; stroke-width: 1.2; }
+      .calls { fill: none; stroke: #0f7b9d; stroke-width: 2.5; }
+      .calls-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; fill: #0a607c; }
+      .removal { fill: none; stroke: #dc2626; stroke-width: 2; stroke-dasharray: 3 4; stroke-linecap: round; }
+      .removal-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; fill: #dc2626; text-anchor: end; }
+    </style>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <marker id="calls-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f7b9d"/>
+    </marker>
+    <marker id="removal-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+    <!-- service task marker (gear), placed at a task's top-left corner -->
+    <g id="service-marker">
+      <circle class="marker-glyph" cx="14" cy="14" r="5.5" stroke-dasharray="2.4 1.9" stroke-width="3"/>
+      <circle class="marker-glyph" cx="14" cy="14" r="2.2"/>
+    </g>
+    <!-- collapsed sub-process marker [+], centred on 0,0 -->
+    <g id="collapsed-marker">
+      <rect class="marker-glyph" x="-7" y="-7" width="14" height="14" rx="2"/>
+      <path class="marker-glyph" d="M0,-4 V4 M-4,0 H4"/>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="767" height="479" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- ===== root process ===== -->
+  <g id="root-process">
+    <rect class="process" x="24" y="24" width="720" height="144" rx="10"/>
+    <line class="flow" x1="88" y1="80" x2="134" y2="80" marker-end="url(#flow-arrow)"/>
+    <line class="flow" x1="256" y1="80" x2="302" y2="80" marker-end="url(#flow-arrow)"/>
+    <line class="flow" x1="424" y1="80" x2="470" y2="80" marker-end="url(#flow-arrow)"/>
+    <line class="flow" x1="592" y1="80" x2="638" y2="80" marker-end="url(#flow-arrow)"/>
+
+    <circle class="event" cx="72" cy="80" r="16"/>
+    <text class="event-label" x="72" y="122">Invoice</text>
+    <text class="event-label" x="72" y="137">received</text>
+
+    <rect class="task" x="136" y="44" width="120" height="72" rx="10"/>
+    <use href="#service-marker" x="136" y="44"/>
+    <text class="task-label" x="196" y="85">Scan Invoice</text>
+
+    <rect class="call-activity" x="304" y="44" width="120" height="72" rx="10"/>
+    <text class="task-label" x="364" y="83">Check Invoice</text>
+    <use href="#collapsed-marker" x="364" y="104"/>
+
+    <rect class="task" x="472" y="44" width="120" height="72" rx="10"/>
+    <use href="#service-marker" x="472" y="44"/>
+    <text class="task-label" x="532" y="85">Pay Money</text>
+
+    <circle class="end-event" cx="656" cy="80" r="16"/>
+    <text class="event-label" x="656" y="122">Invoice</text>
+    <text class="event-label" x="656" y="137">processed</text>
+  </g>
+
+  <!-- ===== child process (called by "Check Invoice") ===== -->
+  <g id="child-process">
+    <rect class="process" x="184" y="232" width="400" height="104" rx="10"/>
+    <line class="flow" x1="240" y1="284" x2="270" y2="284" marker-end="url(#flow-arrow)"/>
+    <line class="flow" x1="372" y1="284" x2="402" y2="284" marker-end="url(#flow-arrow)"/>
+    <line class="flow" x1="504" y1="284" x2="530" y2="284" marker-end="url(#flow-arrow)"/>
+
+    <circle class="event" cx="224" cy="284" r="16"/>
+
+    <rect class="task" x="272" y="252" width="100" height="64" rx="10"/>
+    <use href="#service-marker" x="272" y="252"/>
+    <text class="task-label" x="322" y="283">Assign</text>
+    <text class="task-label" x="322" y="299">Approver</text>
+
+    <rect class="call-activity" x="404" y="252" width="100" height="64" rx="10"/>
+    <text class="task-label" x="454" y="276">Approve</text>
+    <text class="task-label" x="454" y="292">Invoice</text>
+    <use href="#collapsed-marker" x="454" y="306"/>
+
+    <circle class="end-event" cx="548" cy="284" r="16"/>
+  </g>
+
+  <!-- ===== grandchild process (called by "Approve Invoice") ===== -->
+  <g id="grandchild-process">
+    <rect class="process" x="280" y="376" width="248" height="80" rx="10"/>
+    <line class="flow" x1="332" y1="416" x2="358" y2="416" marker-end="url(#flow-arrow)"/>
+    <line class="flow" x1="440" y1="416" x2="474" y2="416" marker-end="url(#flow-arrow)"/>
+
+    <circle class="event" cx="316" cy="416" r="16"/>
+
+    <rect class="task" x="360" y="392" width="80" height="48" rx="10"/>
+    <use href="#service-marker" x="360" y="392"/>
+    <text class="task-label" x="400" y="425">…</text>
+
+    <circle class="end-event" cx="492" cy="416" r="16"/>
+  </g>
+
+  <!-- ===== call relations ===== -->
+  <g id="calls-child-process">
+    <path class="calls" d="M364,118 C364,200 132,168 132,236 C132,268 150,284 178,284" marker-end="url(#calls-arrow)"/>
+    <text class="calls-label" x="384" y="204">CALLS CHILD PROCESS</text>
+    <path class="calls" d="M454,318 C454,372 236,348 236,388 C236,406 252,416 274,416" marker-end="url(#calls-arrow)"/>
+    <text class="calls-label" x="472" y="356">CALLS CHILD PROCESS</text>
+  </g>
+
+  <!-- ===== removal time is inherited from the root process instance ===== -->
+  <g id="removal-time">
+    <path class="removal" d="M564,284 H688 V178" marker-end="url(#removal-arrow)"/>
+    <path class="removal" d="M508,416 H688 V292"/>
+    <text class="removal-label" x="676" y="196">REMOVAL TIME</text>
+  </g>
+</svg>

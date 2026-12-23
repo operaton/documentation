@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Optimistic Locking at a Parallel Gateway</title>
+  <desc id="desc">A process forks at a parallel gateway into the user tasks "Do something" and "Do something else", which join again at a closing parallel gateway before the end event; completing both tasks concurrently can cause an OptimisticLockingException at the join.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .task-label { font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .event-end { fill: #ffffff; stroke: #1e293b; stroke-width: 4; }
+      .event-label { font-size: 12px; fill: #475569; text-anchor: middle; }
+      .gateway { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .gateway-mark { stroke: #1e293b; stroke-width: 4; stroke-linecap: round; }
+      .flow { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .glyph { fill: none; stroke: #475569; stroke-width: 1.4; stroke-linejoin: round; }
+      .annotation { fill: none; stroke: #dc2626; stroke-width: 1.5; }
+      .association { stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round; }
+      .annotation-text { font-size: 12px; fill: #dc2626; }
+      .annotation-code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 600; fill: #dc2626; }
+    </style>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <!-- user task glyph (16x16) -->
+    <g id="icon-user" class="glyph">
+      <circle cx="8" cy="5" r="3.5"/>
+      <path d="M1.5,16 v-2.5 a6.5,5 0 0 1 13,0 v2.5 z"/>
+    </g>
+    <!-- parallel gateway (centered on 0,0) -->
+    <g id="parallel-gateway">
+      <path class="gateway" d="M0,-25 L25,0 L0,25 L-25,0 z"/>
+      <path class="gateway-mark" d="M0,-12 V12 M-12,0 H12"/>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="759" height="299" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- start -->
+  <g id="start">
+    <circle class="event" cx="56" cy="150" r="16"/>
+    <text class="event-label" x="56" y="186">Start</text>
+    <line class="flow" x1="72" y1="150" x2="167" y2="150" marker-end="url(#flow-arrow)"/>
+  </g>
+
+  <!-- fork -->
+  <g id="fork">
+    <use href="#parallel-gateway" x="192" y="150"/>
+    <path class="flow" d="M 192,125 V 68 H 320" marker-end="url(#flow-arrow)"/>
+    <path class="flow" d="M 192,175 V 232 H 320" marker-end="url(#flow-arrow)"/>
+  </g>
+
+  <!-- user tasks -->
+  <g id="task-do-something">
+    <rect class="task" x="320" y="28" width="120" height="80" rx="10"/>
+    <use href="#icon-user" x="330" y="36"/>
+    <text class="task-label" x="380" y="73">Do something</text>
+  </g>
+  <g id="task-do-something-else">
+    <rect class="task" x="320" y="192" width="120" height="80" rx="10"/>
+    <use href="#icon-user" x="330" y="200"/>
+    <text class="task-label" x="380" y="229">Do something</text>
+    <text class="task-label" x="380" y="246">else</text>
+  </g>
+
+  <!-- join -->
+  <g id="join">
+    <path class="flow" d="M 440,68 H 560 V 125" marker-end="url(#flow-arrow)"/>
+    <path class="flow" d="M 440,232 H 560 V 175" marker-end="url(#flow-arrow)"/>
+    <use href="#parallel-gateway" x="560" y="150"/>
+    <line class="flow" x1="585" y1="150" x2="664" y2="150" marker-end="url(#flow-arrow)"/>
+  </g>
+
+  <!-- end -->
+  <g id="end">
+    <circle class="event-end" cx="680" cy="150" r="16"/>
+    <text class="event-label" x="680" y="188">End</text>
+  </g>
+</svg>
