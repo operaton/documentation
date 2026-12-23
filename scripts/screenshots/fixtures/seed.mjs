@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+// Seed the capture engine with the fixture dataset.
+//
+// Deterministic by construction: a fixed deployment order, fixed business keys,
+// a fixed instance count per definition, and no value derived from the clock or
+// from a random source. Re-running is a no-op — deployments are duplicate
+// filtered and an instance whose business key already exists is not started
+// again — so `npm run seed` can be repeated without drifting the dataset.
+
+import { readFile, readdir } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { BASE_URL, get } from "../lib/env.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+// Deployment order fixes the version numbers of `orderFulfillment`.
+const DEPLOYMENTS = [
+  ["Loan Approval", ["processes/loan-approval.bpmn", "forms/loan-reviewer.form", "forms/loan-final-decision.form"]],
+  ["Order Fulfillment", ["processes/order-fulfillment.bpmn", "forms/order-manual-review.form"]],
+  ["Order Fulfillment v2", ["processes/order-fulfillment-v2.bpmn"]],
+  ["Order Fulfillment v3", ["processes/order-fulfillment-v3.bpmn"]],
+  ["Insurance Claim", ["processes/insurance-claim.bpmn", "forms/claim-start.form", "forms/insurance-submit.form"]],
+  ["Document Review", ["processes/document-review.bpmn", "forms/approve.form"]],
+  ["Risk Assessment", ["processes/risk-assessment.bpmn"]],
+  ["KYC Agent", ["processes/kyc-agent.bpmn"]],
+  ["Decision Tables", ["rules/claim-routing.dmn", "rules/tool-policy.dmn"]],
+];
+
+// Business keys are spelled out rather than generated, so the same strings
+// appear in every capture.
+const INSTANCES = [
+  ["orderFulfillment", ["ORD-1001", "ORD-1002", "ORD-1003", "ORD-1004", "ORD-1005"], { amount: 249, customer: "Acme Ltd" }],
+  ["loanApproval", ["LOAN-2001", "LOAN-2002", "LOAN-2003"], { amount: 50000, credit: "good" }],
+  ["insuranceClaim", ["CLM-3001", "CLM-3002", "CLM-3003"], { claimAmount: 1200, region: "north" }],
+  ["documentReview", ["DOC-4001", "DOC-4002"], { title: "Service agreement" }],
+  ["riskAssessment", ["RISK-5001", "RISK-5002"], { score: 82 }],
+];
+
+// The instance whose external task is driven into an incident. Fixed, so the
+// incident always sits on the same process instance.
+const INCIDENT_BUSINESS_KEY = "ORD-1005";
+
+const api = (path) => new URL(path, BASE_URL);
+
+async function post(path, body) {
+  const res = await fetch(api(path), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`POST ${path} -> ${res.status} ${await res.text()}`);
+  return res.status === 204 ? null : res.json();
+}
+
+async function put(path, body) {
+  const res = await fetch(api(path), {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`PUT ${path} -> ${res.status} ${await res.text()}`);
+}
+
+async function deploy(name, files) {
+  const form = new FormData();
+  form.set("deployment-name", name);
+  form.set("deployment-source", "operaton-docs-screenshots");
+  form.set("enable-duplicate-filtering", "true");
+  form.set("deploy-changed-only", "true");
+  for (const rel of files) {
+    const bytes = await readFile(join(here, rel));
+    form.set(rel.split("/").pop(), new Blob([bytes]), rel.split("/").pop());
+  }
+  const res = await fetch(api("/engine-rest/deployment/create"), { method: "POST", body: form });
+  if (!res.ok) throw new Error(`deploy ${name} -> ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+function variables(raw) {
+  return Object.fromEntries(
+    Object.entries(raw).map(([k, v]) => [
+      k,
+      { value: v, type: typeof v === "number" ? (Number.isInteger(v) ? "Integer" : "Double") : typeof v === "boolean" ? "Boolean" : "String" },
+    ]),
+  );
+}
+
+async function startInstance(key, businessKey, raw) {
+  const existing = await get(`/engine-rest/process-instance/count?businessKey=${businessKey}`);
+  if (existing.count > 0) return false;
+  await post(`/engine-rest/process-definition/key/${key}/start`, {
+    businessKey,
+    variables: variables(raw),
+  });
+  return true;
+}
+
+async function ensureIncident() {
+  const incidents = await get("/engine-rest/incident/count");
+  if (incidents.count > 0) return false;
+  const [instance] = await get(
+    `/engine-rest/process-instance?businessKey=${INCIDENT_BUSINESS_KEY}`,
+  );
+  if (!instance) throw new Error(`no process instance with business key ${INCIDENT_BUSINESS_KEY}`);
+  const tasks = await get(`/engine-rest/external-task?processInstanceId=${instance.id}&maxResults=50`);
+  if (tasks.length === 0) {
+    throw new Error(`no external task on ${INCIDENT_BUSINESS_KEY}; cannot create the documented incident`);
+  }
+  // Sorted so the incident always lands on the same activity.
+  const task = tasks.sort((a, b) => a.activityId.localeCompare(b.activityId))[0];
+  await put(`/engine-rest/external-task/${task.id}/retries`, { retries: 0 });
+  return true;
+}
+
+async function main() {
+  const known = await readdir(join(here, "processes"));
+  if (known.length === 0) throw new Error("no fixtures found");
+
+  for (const [name, files] of DEPLOYMENTS) {
+    const d = await deploy(name, files);
+    console.log(`deployed ${name} (${d.id})`);
+  }
+
+  for (const [key, businessKeys, raw] of INSTANCES) {
+    let started = 0;
+    for (const bk of businessKeys) if (await startInstance(key, bk, raw)) started++;
+    console.log(`${key}: ${started} started, ${businessKeys.length - started} already present`);
+  }
+
+  console.log(await ensureIncident() ? "incident created" : "incident already present");
+
+  const defs = await get("/engine-rest/process-definition/count");
+  const running = await get("/engine-rest/process-instance/count");
+  const incidents = await get("/engine-rest/incident/count");
+  const tasks = await get("/engine-rest/task/count");
+  console.log(
+    `engine now reports ${defs.count} process definitions, ${running.count} running instances, ` +
+      `${incidents.count} incidents, ${tasks.count} open user tasks`,
+  );
+}
+
+await main();

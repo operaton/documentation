@@ -1,0 +1,20 @@
+# Operaton stack used to capture the documentation screenshots.
+# Serves the legacy web applications at /operaton/app/ and Webapps Neo at /.
+services:
+  operaton:
+    image: operaton/operaton:2.3.0-M1
+    container_name: operaton-screenshots
+    ports:
+      - "${OPERATON_PORT:-8090}:8080"
+    environment:
+      # Serve Webapps Neo at / in addition to the legacy apps, so a legacy
+      # screenshot and its Neo counterpart show the same engine data.
+      OPERATON_BPM_RUN_ENABLE_NEW_WEB_APPS: "true"
+      # Pinned so rendered timestamps do not depend on the machine running this.
+      TZ: Europe/Berlin
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/engine-rest/engine || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 20s
