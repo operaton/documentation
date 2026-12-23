@@ -3,6 +3,7 @@
 //
 //   node capture.mjs                       every shot
 //   node capture.mjs --only cockpit/bpmn/  shots whose asset path contains this
+//   node capture.mjs --preflight-only      prove every screen is there, write nothing
 //
 // Runs inside the pinned Playwright image; see README.md.
 
@@ -10,15 +11,16 @@ import { readdir } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateShots } from "./lib/shots.mjs";
-import { withBrowser, login, captureShot } from "./lib/browser.mjs";
+import { withBrowser, login, captureShot, preflight, ShotUnreachableError } from "./lib/browser.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, "..", "..");
 
 function parseArgs(argv) {
-  const args = { only: null };
+  const args = { only: null, preflightOnly: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--only") args.only = argv[++i];
+    else if (argv[i] === "--preflight-only") args.preflightOnly = true;
     else throw new Error(`unknown argument: ${argv[i]}`);
   }
   return args;
@@ -31,7 +33,7 @@ export function appOf(shot) {
 }
 
 async function loadShots() {
-  const dir = join(here, "shots");
+  const dir = process.env.SHOTS_DIR ?? join(here, "shots");
   const files = (await readdir(dir)).filter((f) => f.endsWith(".mjs")).sort();
   const shots = [];
   for (const file of files) {
@@ -57,15 +59,40 @@ async function main() {
     byApp.get(app).push(shot);
   }
 
+  const unreachable = [];
   await withBrowser(async (page) => {
     for (const [app, appShots] of byApp) {
       await login(page, app);
       for (const shot of appShots) {
-        const out = await captureShot(page, shot, repoRoot);
-        console.log(`wrote      ${relative(repoRoot, out)}`);
+        try {
+          if (args.preflightOnly) {
+            await preflight(page, shot);
+            console.log(`reachable   ${shot.asset}`);
+          } else {
+            const out = await captureShot(page, shot, repoRoot);
+            console.log(`wrote       ${relative(repoRoot, out)}`);
+          }
+        } catch (error) {
+          if (!(error instanceof ShotUnreachableError)) throw error;
+          console.error(`UNREACHABLE ${shot.asset}: waited for "${error.selector}" at ${shot.url}`);
+          unreachable.push(shot.asset);
+          // A preflight run reports every shot, so one pass lists everything
+          // that has to go to issue #285. A capture run stops here, having
+          // written nothing for this shot.
+          if (!args.preflightOnly) break;
+        }
       }
+      if (unreachable.length > 0 && !args.preflightOnly) break;
     }
   });
+
+  if (unreachable.length > 0) {
+    throw new Error(
+      `${unreachable.length} shot(s) unreachable: ${unreachable.join(", ")}. ` +
+        `These screens are not in this Operaton — take them to ` +
+        `https://github.com/operaton/documentation/issues/285 rather than faking them.`,
+    );
+  }
 }
 
 await main();

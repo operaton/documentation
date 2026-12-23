@@ -106,8 +106,14 @@ export class ShotUnreachableError extends Error {
   }
 }
 
-/** Navigate to the shot's screen and drive it into the documented state. */
-export async function reachShot(page, shot) {
+/**
+ * Navigate to the shot's screen and prove it is there.
+ *
+ * This is what stops a screen Operaton does not have — the Camunda 7 EE
+ * features catalogued in issue #285 — from quietly capturing whatever the
+ * router fell back to.
+ */
+export async function preflight(page, shot) {
   const height = Math.max(shot.height, (shot.clipY ?? 0) + shot.height);
   await page.setViewportSize({ width: shot.width, height });
   await page.goto(url(shot.url), { waitUntil: "domcontentloaded" });
@@ -118,6 +124,10 @@ export async function reachShot(page, shot) {
     throw new ShotUnreachableError(shot, shot.waitFor, cause);
   }
 
+}
+
+/** Drive the screen into the documented state. */
+export async function applySteps(page, shot) {
   for (const step of shot.steps ?? []) {
     if (step.click) await page.locator(step.click).first().click();
     if (step.waitFor) {
@@ -135,7 +145,8 @@ export async function reachShot(page, shot) {
 
 /** Capture the shot and write it to the asset path it replaces. */
 export async function captureShot(page, shot, repoRoot) {
-  await reachShot(page, shot);
+  await preflight(page, shot);
+  await applySteps(page, shot);
   const buffer = await page.screenshot({
     clip: { x: 0, y: shot.clipY ?? 0, width: shot.width, height: shot.height },
     animations: "disabled",
