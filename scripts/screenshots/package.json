@@ -7,8 +7,9 @@
     "up": "docker compose up -d --wait",
     "down": "docker compose down -v",
     "seed": "node fixtures/seed.mjs",
-    "capture": "node capture.mjs",
-    "test": "node --test test/*.test.mjs"
+    "capture": "docker compose run --rm capture capture.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "docker compose run --rm capture --test test/browser/determinism.test.mjs test/browser/preflight.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.49.1"
