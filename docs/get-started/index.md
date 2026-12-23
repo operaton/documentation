@@ -19,7 +19,7 @@ This page helps you pick a starting point, lists what you need, and shows how to
 | You want to… | Start here |
 |---|---|
 | Create a new Spring Boot project with Operaton in seconds | [start.operaton.org](https://start.operaton.org) |
-| Try Operaton without writing code, with a standalone engine and web apps | [Run Operaton in 5 minutes](#run-operaton-in-5-minutes) |
+| Try Operaton without writing code, with a standalone engine and web apps | [Run Operaton in 5 minutes](#option-2-run-operaton-in-5-minutes) |
 | Learn the basics step by step: model, deploy and run a process | [Quick Start tutorial](./quick-start/index.md) |
 | Embed the engine in a Spring Boot application | [Spring Boot tutorial](./spring-boot/index.md) |
 | Automate decisions with DMN decision tables | [DMN tutorial](./dmn/index.md) |
