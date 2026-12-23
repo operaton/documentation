@@ -18,3 +18,20 @@ services:
       timeout: 3s
       retries: 40
       start_period: 20s
+
+  # Capture runs in a pinned Playwright image, not against a host browser, so
+  # text rendering does not differ between machines. Run it with
+  # `docker compose run --rm capture <command>`.
+  capture:
+    image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    profiles: ["tools"]
+    working_dir: /repo/scripts/screenshots
+    volumes:
+      - ../..:/repo
+    environment:
+      OPERATON_BASE_URL: http://operaton:8080
+      TZ: Europe/Berlin
+    depends_on:
+      operaton:
+        condition: service_healthy
+    entrypoint: ["node"]
