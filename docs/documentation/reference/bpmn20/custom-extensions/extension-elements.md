@@ -5,1453 +5,291 @@ sidebar_position: 10
 
 ---
 
-The following attributes are extension attributes for the `camunda` namespace `http://operaton.org/schema/1.0/bpmn`.
+The following elements are extension elements in the `operaton` namespace `http://operaton.org/schema/1.0/bpmn`.
 
 
 ## connector
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      The configuration of an Operaton connector.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">&ndash;</td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#connectorid">
-      operaton:connectorId</a> child element is required and must identify a connector implementation
-      known to the process engine
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/tasks/service-task">Service Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/business-rule-task">Business Rule Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/send-task">Send Task</a>,
-      Message Event Definition of
-      <a href="/docs/documentation/reference/bpmn20/events/message-events#message-intermediate-throwing-event">Message Intermediate Throwing Event</a> or
-      <a href="/docs/documentation/reference/bpmn20/events/message-events#message-end-event">Message End Event</a>,
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#connectorid">operaton:connectorId</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | The configuration of an Operaton connector. |
+| **Attributes** | – |
+| **Constraints** | The [operaton:connectorId](./extension-elements.md#connectorid) child element is required and must identify a connector implementation known to the process engine |
+| **Parent elements** | [Service Task](../tasks/service-task.md), [Business Rule Task](../tasks/business-rule-task.md), [Send Task](../tasks/send-task.md), Message Event Definition of [Message Intermediate Throwing Event](../events/message-events.md#message-intermediate-throwing-event) or [Message End Event](../events/message-events.md#message-end-event), |
+| **Child elements** | [operaton:inputOutput](./extension-elements.md#inputoutput), [operaton:connectorId](./extension-elements.md#connectorid) |
 
 
 ## connectorId
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      The unique identifier of the connector type to instantiate.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">&ndash;</td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The connector type has to be known to the process engine
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#connector">operaton:connector</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">&ndash;</td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | The unique identifier of the connector type to instantiate. |
+| **Attributes** | – |
+| **Constraints** | The connector type has to be known to the process engine |
+| **Parent elements** | [operaton:connector](./extension-elements.md#connector) |
+| **Child elements** | – |
 
 
 ## constraint
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Metadata of an individual validation constraint for a form field (see <a href="/docs/documentation/user-guide/task-forms/#form-field-validation">Form Field Validation</a>).
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>name</code></td>
-    <td>
-      The name of the form field constraint type
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>config</code></td>
-    <td>
-      The configuration of the form field constraint type
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <code>name</code> attribute must be one of the known validators (<code>required</code>, <code>minlength</code>,
-      <code>maxlength</code>, <code>min</code>, <code>max</code>, <code>readonly</code> or <code>validator</code>)
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#validation">operaton:validation</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Metadata of an individual validation constraint for a form field (see [Form Field Validation](../../../user-guide/task-forms/index.md#form-field-validation)). |
+| **Attributes** | `name`: The name of the form field constraint type<br/>`config`: The configuration of the form field constraint type |
+| **Constraints** | The `name` attribute must be one of the known validators (`required`, `minlength`, `maxlength`, `min`, `max`, `readonly` or `validator`) |
+| **Parent elements** | [operaton:validation](./extension-elements.md#validation) |
+| **Child elements** | – |
 
 
 ## entry
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      A single entry of a map structure. The value can be a constant, expression, script, list or
-      another map.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>key</code></td>
-    <td>
-      The key of the entry in the map. Can be a string or an expression.
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <code>key</code> attribute is required
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#map">operaton:map</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#list">operaton:list</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#map">operaton:map</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#script">operaton:script</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | A single entry of a map structure. The value can be a constant, expression, script, list or another map. |
+| **Attributes** | `key`: The key of the entry in the map. Can be a string or an expression. |
+| **Constraints** | The `key` attribute is required |
+| **Parent elements** | [operaton:map](./extension-elements.md#map) |
+| **Child elements** | [operaton:list](./extension-elements.md#list), [operaton:map](./extension-elements.md#map), [operaton:script](./extension-elements.md#script) |
 
 ## errorEventDefinition
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Definition of an error event that can be triggered by an expression.
-      This element extends the
-      <a href="/docs/documentation/reference/bpmn20/events/error-events#defining-an-error">errorEventDefinition</a>
-      element from the bpmn namespace inheriting all of its attributes: <code>id</code>, <code>errorRef</code>
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>expression</code></td>
-    <td>
-      An expression that will trigger the error if it evaluates to <code>true</code>.
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <code>errorRef</code> attribute is required
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/tasks/service-task">Service Task</a> of type <code>external</code>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Definition of an error event that can be triggered by an expression. This element extends the [errorEventDefinition](../events/error-events.md#defining-an-error) element from the bpmn namespace inheriting all of its attributes: `id`, `errorRef` |
+| **Attributes** | `expression`: An expression that will trigger the error if it evaluates to `true`. |
+| **Constraints** | The `errorRef` attribute is required |
+| **Parent elements** | [Service Task](../tasks/service-task.md) of type `external` |
+| **Child elements** | – |
 
 ## executionListener
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Add an execution listener to an event.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>event</code></td>
-    <td>
-      The type of the event for which the listener is called
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>class</code></td>
-    <td>
-      see <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#class">operaton:class</a>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>expression</code></td>
-    <td>
-      see <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#expression">operaton:expression</a>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>delegateExpression</code></td>
-    <td>
-      see <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#delegateexpression">operaton:delegateExpression</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <code>event</code> attribute is required (except for transitions) and must be one of the task events: <code>start</code> or <code>end</code>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      One of the attributes <code>class</code>, <code>expression</code> or <code>delegateExpression</code> is mandatory
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      Process,
-      Task,
-      <a href="/docs/documentation/reference/bpmn20/tasks/service-task">Service Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/send-task">Send Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/user-task">User Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/business-rule-task">Business Rule Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/script-task">Script Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/receive-task">Receive Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/manual-task">Manual Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/gateways/exclusive-gateway">Exclusive Gateway</a>,
-      <a href="/docs/documentation/reference/bpmn20/gateways/sequence-flow">Sequence Flow</a>,
-      <a href="/docs/documentation/reference/bpmn20/gateways/parallel-gateway">Parallel Gateway</a>,
-      <a href="/docs/documentation/reference/bpmn20/gateways/inclusive-gateway">Inclusive Gateway</a>,
-      <a href="/docs/documentation/reference/bpmn20/gateways/event-based-gateway">Event Based Gateway</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/start-events">Start Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/">Intermediate Catch Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/">Intermediate Throw Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/">End Events</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/">Boundary Events</a>,
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/embedded-subprocess">Embedded Subprocess</a>,
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/call-activity">Call Activity</a>,
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/event-subprocess">Event Subprocess</a>,
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/transaction-subprocess">Transaction Subprocess</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#field">operaton:field</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#script">operaton:script</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Add an execution listener to an event. |
+| **Attributes** | `event`: The type of the event for which the listener is called<br/>`class`: see [operaton:class](./extension-attributes.md#class)<br/>`expression`: see [operaton:expression](./extension-attributes.md#expression)<br/>`delegateExpression`: see [operaton:delegateExpression](./extension-attributes.md#delegateexpression) |
+| **Constraints** | The `event` attribute is required (except for transitions) and must be one of the task events: `start` or `end`<br/>One of the attributes `class`, `expression` or `delegateExpression` is mandatory |
+| **Parent elements** | Process, Task, [Service Task](../tasks/service-task.md), [Send Task](../tasks/send-task.md), [User Task](../tasks/user-task.md), [Business Rule Task](../tasks/business-rule-task.md), [Script Task](../tasks/script-task.md), [Receive Task](../tasks/receive-task.md), [Manual Task](../tasks/manual-task.md), [Exclusive Gateway](../gateways/exclusive-gateway.md), [Sequence Flow](../gateways/sequence-flow.md), [Parallel Gateway](../gateways/parallel-gateway.md), [Inclusive Gateway](../gateways/inclusive-gateway.md), [Event Based Gateway](../gateways/event-based-gateway.md), [Start Event](../events/start-events.md), [Intermediate Catch Event](../events/index.md), [Intermediate Throw Event](../events/index.md), [End Events](../events/index.md), [Boundary Events](../events/index.md), [Embedded Subprocess](../subprocesses/embedded-subprocess.md), [Call Activity](../subprocesses/call-activity.md), [Event Subprocess](../subprocesses/event-subprocess.md), [Transaction Subprocess](../subprocesses/transaction-subprocess.md) |
+| **Child elements** | [operaton:field](./extension-elements.md#field), [operaton:script](./extension-elements.md#script) |
 
 ## expression
 
-<table class="table table-striped">
-<tr>
-  <th>Description</th>
-  <td colspan="2">
-    Defines an expression to inject in delegated classes (see <a href="/docs/documentation/user-guide/process-engine/delegation-code#field-injection">Field Injection</a>).
-  </td>
-</tr>
-<tr>
-  <th>Attributes</th>
-  <td colspan="2">
-    &ndash;
-  </td>
-</tr>
-<tr>
-  <th>Text Content</th>
-  <td colspan="2">
-    The expression to inject
-  </td>
-</tr>
-<tr>
-  <th>Constraints</th>
-  <td colspan="2">
-    &ndash;
-  </td>
-</tr>
-<tr>
-  <th>Parent elements</th>
-  <td colspan="2">
-    <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#field">operaton:field</a>
-  </td>
-</tr>
-<tr>
-  <th>Child elements</th>
-  <td colspan="2">
-    &ndash;
-  </td>
-</tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Defines an expression to inject in delegated classes (see [Field Injection](../../../user-guide/process-engine/delegation-code.md#field-injection)). |
+| **Attributes** | – |
+| **Text Content** | The expression to inject |
+| **Constraints** | – |
+| **Parent elements** | [operaton:field](./extension-elements.md#field) |
+| **Child elements** | – |
 
 ## failedJobRetryTimeCycle
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Defines the custom retry schedule for a failed job (see <a href="/docs/documentation/user-guide/process-engine/the-job-executor#failed-jobs">Failed Jobs</a>).
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Text Content</th>
-    <td colspan="2">
-      The retry time cycle value or expression
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The configuration follows the <a href="http://en.wikipedia.org/wiki/ISO_8601#mwAzg">ISO 8601 standard for repeating time intervals</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      Task,
-      <a href="/docs/documentation/reference/bpmn20/tasks/service-task">Service Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/send-task">Send Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/user-task">User Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/business-rule-task">Business Rule Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/script-task">Script Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/receive-task">Receive Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/timer-events#timer-start-event">Timer Start Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/timer-events#timer-intermediate-catching-event">Timer Intermediate Catching Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/timer-events#timer-boundary-event">Timer Boundary Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/signal-events">Intermediate Signal Throw Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/embedded-subprocess">Embedded Subprocess</a>,
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/call-activity">Call Activity</a>,
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/transaction-subprocess">Transaction Subprocess</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/task-markers#multiple-instance">Multi Instance Loop Characteristics</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Defines the custom retry schedule for a failed job (see [Failed Jobs](../../../user-guide/process-engine/the-job-executor.md#failed-jobs)). |
+| **Attributes** | – |
+| **Text Content** | The retry time cycle value or expression |
+| **Constraints** | The configuration follows the [ISO 8601 standard for repeating time intervals](http://en.wikipedia.org/wiki/ISO_8601#mwAzg) |
+| **Parent elements** | Task, [Service Task](../tasks/service-task.md), [Send Task](../tasks/send-task.md), [User Task](../tasks/user-task.md), [Business Rule Task](../tasks/business-rule-task.md), [Script Task](../tasks/script-task.md), [Receive Task](../tasks/receive-task.md), [Timer Start Event](../events/timer-events.md#timer-start-event), [Timer Intermediate Catching Event](../events/timer-events.md#timer-intermediate-catching-event), [Timer Boundary Event](../events/timer-events.md#timer-boundary-event), [Intermediate Signal Throw Event](../events/signal-events.md), [Embedded Subprocess](../subprocesses/embedded-subprocess.md), [Call Activity](../subprocesses/call-activity.md), [Transaction Subprocess](../subprocesses/transaction-subprocess.md), [Multi Instance Loop Characteristics](../tasks/task-markers.md#multiple-instance) |
+| **Child elements** | – |
 
 ## field
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Defines the value to inject in delegated classes (see <a href="/docs/documentation/user-guide/process-engine/delegation-code#field-injection">Field Injection</a>).
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>name</code></td>
-    <td>
-      The name of the field
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>expression</code></td>
-    <td>The value of the field as expression</td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>stringValue</code></td>
-    <td>The value of the field as String</td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      Only one attribute of <code>stringValue</code> and <code>expression</code> or one of the child elements <code>string</code> and <code>expression</code> can be used
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/tasks/service-task">Service Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/business-rule-task">Business Rule Task</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/send-task">Send Task</a>,
-      Message Event Definition of <a href="/docs/documentation/reference/bpmn20/events/message-events#message-intermediate-throwing-event">Message Intermediate Throwing Event</a> or <a href="/docs/documentation/reference/bpmn20/events/message-events#message-end-event">Message End Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#tasklistener">operaton:taskListener</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#executionlistener">operaton:executionListner</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#expression">operaton:expression</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#string">operaton:string</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Defines the value to inject in delegated classes (see [Field Injection](../../../user-guide/process-engine/delegation-code.md#field-injection)). |
+| **Attributes** | `name`: The name of the field<br/>`expression`: The value of the field as expression<br/>`stringValue`: The value of the field as String |
+| **Constraints** | Only one attribute of `stringValue` and `expression` or one of the child elements `string` and `expression` can be used |
+| **Parent elements** | [Service Task](../tasks/service-task.md), [Business Rule Task](../tasks/business-rule-task.md), [Send Task](../tasks/send-task.md), Message Event Definition of [Message Intermediate Throwing Event](../events/message-events.md#message-intermediate-throwing-event) or [Message End Event](../events/message-events.md#message-end-event), [operaton:taskListener](./extension-elements.md#tasklistener), [operaton:executionListner](./extension-elements.md#executionlistener) |
+| **Child elements** | [operaton:expression](./extension-elements.md#expression), [operaton:string](./extension-elements.md#string) |
 
 ## formData
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Metadata to define fields of a form, which are used to generate task forms (see <a href="/docs/documentation/user-guide/task-forms/#generated-task-forms">Generated Task Forms</a>).
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/events/start-events">Start Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/user-task">User Task</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#formfield">operaton:formField</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Metadata to define fields of a form, which are used to generate task forms (see [Generated Task Forms](../../../user-guide/task-forms/index.md#generated-task-forms)). |
+| **Attributes** | – |
+| **Constraints** | – |
+| **Parent elements** | [Start Event](../events/start-events.md), [User Task](../tasks/user-task.md) |
+| **Child elements** | [operaton:formField](./extension-elements.md#formfield) |
 
 ## formField
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Metadata to define a single form field (see <a href="/docs/documentation/user-guide/task-forms/#generated-task-forms">Generated Task Forms</a>).
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>id</code></td>
-    <td>
-      The id of the form field, corresponding to the name of a process variable
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>label</code></td>
-    <td>
-      The label to be displayed next to the form field
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>type</code></td>
-    <td>
-      The type of the form field
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>datePattern</code></td>
-    <td>
-      The pattern of a date type form field
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>defaultValue</code></td>
-    <td>
-      The value to be used as a default (pre-selection) for the field
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The attribute <code>id</code> may not be empty
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The attribute <code>type</code> can be one of the known form field types (<code>string</code>, <code>long</code>, <code>boolean</code>, <code>date</code> or <code>enum</code>) or a custom one
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The attribute <code>datePattern</code> can only be used if the <code>type</code> attribute is set to <code>date</code>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The child element <code>operaton:properties</code> is only allowed once
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The child element <code>operaton:validation</code> is only allowed once
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The child elements <code>operaton:values</code> can only be used if the <code>type</code> attribute is set to <code>enum</code>
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#formdata">operaton:formData</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#properties">operaton:properties</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#validation">operaton:validation</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#value">operaton:value</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Metadata to define a single form field (see [Generated Task Forms](../../../user-guide/task-forms/index.md#generated-task-forms)). |
+| **Attributes** | `id`: The id of the form field, corresponding to the name of a process variable<br/>`label`: The label to be displayed next to the form field<br/>`type`: The type of the form field<br/>`datePattern`: The pattern of a date type form field<br/>`defaultValue`: The value to be used as a default (pre-selection) for the field |
+| **Constraints** | The attribute `id` may not be empty<br/>The attribute `type` can be one of the known form field types (`string`, `long`, `boolean`, `date` or `enum`) or a custom one<br/>The attribute `datePattern` can only be used if the `type` attribute is set to `date`<br/>The child element `operaton:properties` is only allowed once<br/>The child element `operaton:validation` is only allowed once<br/>The child elements `operaton:values` can only be used if the `type` attribute is set to `enum` |
+| **Parent elements** | [operaton:formData](./extension-elements.md#formdata) |
+| **Child elements** | [operaton:properties](./extension-elements.md#properties), [operaton:validation](./extension-elements.md#validation), [operaton:value](./extension-elements.md#value) |
 
 ## formProperty
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Metadata to define a form field (<strong>Deprecated</strong>, use <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#formdata">operaton:formData</a>).
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>id</code></td>
-    <td>
-      The key used to submit the property through the API
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>name</code></td>
-    <td>
-      The display label of the property
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>type</code></td>
-    <td>
-      The type of the property
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>required</code></td>
-    <td>
-      True if the form field is required (default: <code>false</code>)
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>readable</code></td>
-    <td>
-      True if the form field is readable and will be displayed (default: <code>true</code>)
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>writeable</code></td>
-    <td>
-      True if the form field is writeable (default: <code>true</code>)
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>variable</code></td>
-    <td>
-      Specifies the process variable on which the variable is mapped
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>expression</code></td>
-    <td>
-      Specifies an expression that maps the property, e.g., ```${street.address}```
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>datePattern</code></td>
-    <td>
-      The pattern of a date type form field
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>default</code></td>
-    <td>
-      The default value or expression of the property
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <code>id</code> attribute is required
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The attribute <code>type</code> can be one of the known types (<code>string</code>, <code>long</code>, <code>boolean</code>, <code>date</code> or <code>enum</code>) or a custom one
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The attribute <code>datePattern</code> can only be used if the <code>type</code> attribute is set to <code>date</code>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The child elements <code>operaton:values</code> can only be used if the <code>type</code> attribute is set to <code>enum</code>
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/events/start-events">Start Event</a>,
-      <a href="/docs/documentation/reference/bpmn20/tasks/user-task">User Task</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#value">operaton:value</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Metadata to define a form field (**Deprecated**, use [operaton:formData](./extension-elements.md#formdata)). |
+| **Attributes** | `id`: The key used to submit the property through the API<br/>`name`: The display label of the property<br/>`type`: The type of the property<br/>`required`: True if the form field is required (default: `false`)<br/>`readable`: True if the form field is readable and will be displayed (default: `true`)<br/>`writeable`: True if the form field is writeable (default: `true`)<br/>`variable`: Specifies the process variable on which the variable is mapped<br/>`expression`: Specifies an expression that maps the property, e.g., `${street.address}`<br/>`datePattern`: The pattern of a date type form field<br/>`default`: The default value or expression of the property |
+| **Constraints** | The `id` attribute is required<br/>The attribute `type` can be one of the known types (`string`, `long`, `boolean`, `date` or `enum`) or a custom one<br/>The attribute `datePattern` can only be used if the `type` attribute is set to `date`<br/>The child elements `operaton:values` can only be used if the `type` attribute is set to `enum` |
+| **Parent elements** | [Start Event](../events/start-events.md), [User Task](../tasks/user-task.md) |
+| **Child elements** | [operaton:value](./extension-elements.md#value) |
 
 ## in
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      The element specifies variables which should be passed to the subprocess, see <a href="/docs/documentation/reference/bpmn20/subprocesses/call-activity#passing-variables">passing variables</a> for more information.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>source</code></td>
-    <td>
-      A name of a process variable to be passed in
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>sourceExpression</code></td>
-    <td>
-      An expression to be evaluated and passed in
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>variables</code></td>
-    <td>
-      Can be set to <code>all</code> to pass all process variables in
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>target</code></td>
-    <td>
-      Name of the process variable inside the subprocess instance
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>local</code></td>
-    <td>
-      Can be set to <code>true</code> to only pass local variables of the execution that executes the call activity.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>businessKey</code></td>
-    <td>
-      Set the business key of the subprocess process instance
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      Only one of the attributes <code>source</code>, <code>sourceExpression</code>, <code>variables</code> or <code>businessKey</code> can be used
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The attribute <code>target</code> is required if the <code>source</code> or <code>sourceExpression</code> attribute is used
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/call-activity">Call Activity</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/signal-events">Signal Events (in Intermediate and End Throwing Events)</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | The element specifies variables which should be passed to the subprocess, see [passing variables](../subprocesses/call-activity.md#passing-variables) for more information. |
+| **Attributes** | `source`: A name of a process variable to be passed in<br/>`sourceExpression`: An expression to be evaluated and passed in<br/>`variables`: Can be set to `all` to pass all process variables in<br/>`target`: Name of the process variable inside the subprocess instance<br/>`local`: Can be set to `true` to only pass local variables of the execution that executes the call activity.<br/>`businessKey`: Set the business key of the subprocess process instance |
+| **Constraints** | Only one of the attributes `source`, `sourceExpression`, `variables` or `businessKey` can be used<br/>The attribute `target` is required if the `source` or `sourceExpression` attribute is used |
+| **Parent elements** | [Call Activity](../subprocesses/call-activity.md), [Signal Events (in Intermediate and End Throwing Events)](../events/signal-events.md) |
+| **Child elements** | – |
 
 
 ## inputParameter
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      An single input mapping for the activity. If the element has no child element, the text
-      content of this element is mapped into the activity. The text content can be a constant
-      string value or an expression. If no child element or text content exists, the variable
-      inside the activity is set to the special value <code>null</code>.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>name</code></td>
-    <td>
-      The name of the variable inside the activity.
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <code>name</code> attribute is required.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The element can have one child element, a constant string or an expression as text content.
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#list">operaton:list</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#map">operaton:map</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#script">operaton:script</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | An single input mapping for the activity. If the element has no child element, the text content of this element is mapped into the activity. The text content can be a constant string value or an expression. If no child element or text content exists, the variable inside the activity is set to the special value `null`. |
+| **Attributes** | `name`: The name of the variable inside the activity. |
+| **Constraints** | The `name` attribute is required.<br/>The element can have one child element, a constant string or an expression as text content. |
+| **Parent elements** | [operaton:inputOutput](./extension-elements.md#inputoutput) |
+| **Child elements** | [operaton:list](./extension-elements.md#list), [operaton:map](./extension-elements.md#map), [operaton:script](./extension-elements.md#script) |
 
 
 ## inputOutput
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      The element describes an input/output mapping for the activity.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/tasks/">All Tasks</a>,
-      <a href="/docs/documentation/reference/bpmn20/events/">All Events</a> (except Start and Boundary Events),
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/call-activity">Call Activity</a>,
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/embedded-subprocess">Embedded Subprocess</a>,
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/transaction-subprocess">Transaction Subprocess</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#connector">operaton:connector</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputparameter">operaton:inputParameter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#outputparameter">operaton:outputParameter</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | The element describes an input/output mapping for the activity. |
+| **Attributes** | – |
+| **Constraints** | – |
+| **Parent elements** | [All Tasks](../tasks/index.md), [All Events](../events/index.md) (except Start and Boundary Events), [Call Activity](../subprocesses/call-activity.md), [Embedded Subprocess](../subprocesses/embedded-subprocess.md), [Transaction Subprocess](../subprocesses/transaction-subprocess.md), [operaton:connector](./extension-elements.md#connector) |
+| **Child elements** | [operaton:inputParameter](./extension-elements.md#inputparameter), [operaton:outputParameter](./extension-elements.md#outputparameter) |
 
 
 ## list
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      A list structure. If the list contains multiple values, they should be added as
-      text content of child elements. Which child elements are used is arbitrary, e.g.,:
-      <code><br/>
-        &lt;operaton:list&gt;<br/>
-        &nbsp;&nbsp;&lt;operaton:value&gt;one&lt;/operaton:value&gt;<br/>
-        &nbsp;&nbsp;&lt;operaton:value&gt;two&lt;/operaton:value&gt;<br/>
-        &nbsp;&nbsp;&lt;operaton:value&gt;three&lt;/operaton:value&gt;<br/>
-        &lt;/operaton:list&gt;
-      </code><br/>
-      A <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#script">
-      operaton:script</a> element can also be used as a list element. The return value of the
-      script is added to the list. Furthermore, lists can contain nested lists and maps.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      Multiple values have to be encapsulated in child elements.
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputparameter">operaton:inputParameter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#outputparameter">operaton:outputParameter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#list">operaton:list</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#entry">operaton:entry</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      Any child element,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#list">operaton:list</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#map">operaton:map</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | A list structure. If the list contains multiple values, they should be added as text content of child elements. Which child elements are used is arbitrary, e.g.,: `<br/> <operaton:list><br/> <operaton:value>one</operaton:value><br/> <operaton:value>two</operaton:value><br/> <operaton:value>three</operaton:value><br/> </operaton:list>`<br/> A [operaton:script](./extension-elements.md#script) element can also be used as a list element. The return value of the script is added to the list. Furthermore, lists can contain nested lists and maps. |
+| **Attributes** | – |
+| **Constraints** | Multiple values have to be encapsulated in child elements. |
+| **Parent elements** | [operaton:inputParameter](./extension-elements.md#inputparameter), [operaton:outputParameter](./extension-elements.md#outputparameter), [operaton:list](./extension-elements.md#list), [operaton:entry](./extension-elements.md#entry) |
+| **Child elements** | Any child element, [operaton:list](./extension-elements.md#list), [operaton:map](./extension-elements.md#map) |
 
 
 ## map
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      A map structure. The entries can be constants, expressions, scripts, nested maps and lists.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputparameter">operaton:inputParameter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#outputparameter">operaton:outputParameter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#list">operaton:list</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#entry">operaton:entry</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#entry">operaton:entry</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | A map structure. The entries can be constants, expressions, scripts, nested maps and lists. |
+| **Attributes** | – |
+| **Constraints** | – |
+| **Parent elements** | [operaton:inputParameter](./extension-elements.md#inputparameter), [operaton:outputParameter](./extension-elements.md#outputparameter), [operaton:list](./extension-elements.md#list), [operaton:entry](./extension-elements.md#entry) |
+| **Child elements** | [operaton:entry](./extension-elements.md#entry) |
 
 
 
 ## out
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      The element specifies variables which should be passed back from the subprocess, see <a href="/docs/documentation/reference/bpmn20/subprocesses/call-activity#passing-variables">passing variables</a> for more information.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>source</code></td>
-    <td>
-      A name of a process variable to be passed back
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>sourceExpression</code></td>
-    <td>
-      An expression to be evaluated and passed back
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>variables</code></td>
-    <td>
-      Can be set to <code>all</code> to pass all subprocess variables back
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>target</code></td>
-    <td>
-      Name of the process variable inside the subprocess instance
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>local</code></td>
-    <td>
-      Can be set to <code>true</code> to pass variables from the called case/process instance to local variables of the execution executing the call activity.
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      Only one of the attributes <code>source</code>, <code>sourceExpression</code> or <code>variables</code> can be used
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The attribute <code>target</code> is required if the <code>source</code> or <code>sourceExpression</code> attribute is used
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/subprocesses/call-activity">Call Activity</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | The element specifies variables which should be passed back from the subprocess, see [passing variables](../subprocesses/call-activity.md#passing-variables) for more information. |
+| **Attributes** | `source`: A name of a process variable to be passed back<br/>`sourceExpression`: An expression to be evaluated and passed back<br/>`variables`: Can be set to `all` to pass all subprocess variables back<br/>`target`: Name of the process variable inside the subprocess instance<br/>`local`: Can be set to `true` to pass variables from the called case/process instance to local variables of the execution executing the call activity. |
+| **Constraints** | Only one of the attributes `source`, `sourceExpression` or `variables` can be used<br/>The attribute `target` is required if the `source` or `sourceExpression` attribute is used |
+| **Parent elements** | [Call Activity](../subprocesses/call-activity.md) |
+| **Child elements** | – |
 
 
 ## outputParameter
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      An single output mapping for the activity. If the element has no child element, the text
-      content of this element is mapped out of the activity. The text content can be a constant
-      string value or an expression. If no child element or text content exists, the variable
-      outside of the activity is set to the special value <code>null</code>.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>name</code></td>
-    <td>
-      The name of the variable outside of the activity.
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <code>name</code> attribute is required.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      The element can have one child element, a constant string or an expression as text content.
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#list">operaton:list</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#map">operaton:map</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#script">operaton:script</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | An single output mapping for the activity. If the element has no child element, the text content of this element is mapped out of the activity. The text content can be a constant string value or an expression. If no child element or text content exists, the variable outside of the activity is set to the special value `null`. |
+| **Attributes** | `name`: The name of the variable outside of the activity. |
+| **Constraints** | The `name` attribute is required.<br/>The element can have one child element, a constant string or an expression as text content. |
+| **Parent elements** | [operaton:inputOutput](./extension-elements.md#inputoutput) |
+| **Child elements** | [operaton:list](./extension-elements.md#list), [operaton:map](./extension-elements.md#map), [operaton:script](./extension-elements.md#script) |
 
 
 ## potentialStarter
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Defines which users or groups can start the process.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      Process
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      resourceAssignmentExpression
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Defines which users or groups can start the process. |
+| **Attributes** | – |
+| **Constraints** | – |
+| **Parent elements** | Process |
+| **Child elements** | resourceAssignmentExpression |
 
 ## properties
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      A key value list of properties which be can be interpreted freely.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      Base Element,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#formfield">operaton:formField</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#property">operaton:property</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | A key value list of properties which be can be interpreted freely. |
+| **Attributes** | – |
+| **Constraints** | – |
+| **Parent elements** | Base Element, [operaton:formField](./extension-elements.md#formfield) |
+| **Child elements** | [operaton:property](./extension-elements.md#property) |
 
 ## property
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      A key value pair which can be interpreted freely.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>id</code></td>
-    <td>
-      The id of the form field property
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>name</code></td>
-    <td>
-      The name of the property
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>value</code></td>
-    <td>
-      The value of the property
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      If the property belongs to a <code>operaton:formField</code> extension element, only
-      the attributes <code>id</code> and <code>value</code> are used.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      If the parent <code>operaton:properties</code> element is directly added as an extension element,
-      for example by the Operaton Modeler, only the attributes <code>name</code> and <code>value</code>
-      are used.
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#properties">operaton:properties</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | A key value pair which can be interpreted freely. |
+| **Attributes** | `id`: The id of the form field property<br/>`name`: The name of the property<br/>`value`: The value of the property |
+| **Constraints** | If the property belongs to a `operaton:formField` extension element, only the attributes `id` and `value` are used.<br/>If the parent `operaton:properties` element is directly added as an extension element, for example by the Operaton Modeler, only the attributes `name` and `value` are used. |
+| **Parent elements** | [operaton:properties](./extension-elements.md#properties) |
+| **Child elements** | – |
 
 
 ## script
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      A script element. The script is executed and the return value is used as mapping value.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>scriptFormat</code></td>
-    <td>
-      The format identifier, normally the language of the script source code
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>resource</code></td>
-    <td>
-      equivalent to <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#resource">
-      operaton:resource</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <code>scriptFormat</code> attribute is required
-    </td>
-  </tr>
-    <td></td>
-    <td colspan="2">
-      If the <code>resource</code> attribute is used, no source code text content is allowed
-    </td>
-  <tr>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputparameter">operaton:inputParameter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#outputparameter">operaton:outputParameter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#entry">operaton:entry</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#list">operaton:list</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#executionlistener">operaton:executionListener</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#tasklistener">operaton:taskListener</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | A script element. The script is executed and the return value is used as mapping value. |
+| **Attributes** | `scriptFormat`: The format identifier, normally the language of the script source code<br/>`resource`: equivalent to [operaton:resource](./extension-attributes.md#resource) |
+| **Constraints** | The `scriptFormat` attribute is required |
+| **Parent elements** | [operaton:inputParameter](./extension-elements.md#inputparameter), [operaton:outputParameter](./extension-elements.md#outputparameter), [operaton:entry](./extension-elements.md#entry), [operaton:list](./extension-elements.md#list), [operaton:executionListener](./extension-elements.md#executionlistener), [operaton:taskListener](./extension-elements.md#tasklistener) |
+| **Child elements** | – |
 
 
 ## string
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Defines a String value to inject in delegated classes (see <a href="/docs/documentation/user-guide/process-engine/delegation-code#field-injection">Field Injection</a>).
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Text Content</th>
-    <td colspan="2">
-      The String value to inject
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#field">operaton:field</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Defines a String value to inject in delegated classes (see [Field Injection](../../../user-guide/process-engine/delegation-code.md#field-injection)). |
+| **Attributes** | – |
+| **Text Content** | The String value to inject |
+| **Constraints** | – |
+| **Parent elements** | [operaton:field](./extension-elements.md#field) |
+| **Child elements** | – |
 
 ## taskListener
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Adds a task listener to a task event.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>event</code></td>
-    <td>
-      The type of the event for which the listener is called
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>class</code></td>
-    <td>
-      see <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#class">operaton:class</a>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>expression</code></td>
-    <td>
-      see <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#expression">operaton:expression</a>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>delegateExpression</code></td>
-    <td>
-      see <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#delegateexpression">operaton:delegateExpression</a>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>id</code></td>
-    <td>
-      The id of the task listener in the parent scope, only required when <code>event</code> is set to <code>timeout</code>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      The <code>event</code> attribute is required and must be one of the task events:
-      <code>create</code>, <code>assignment</code>, <code>update</code>,
-      <code>complete</code>, <code>delete</code> or <code>timeout</code>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      One of the attributes <code>class</code>, <code>expression</code> or <code>delegateExpression</code> is mandatory
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td colspan="2">
-      If the attribute <code>event</code> is set to <code>timeout</code>, the attribute <code>id</code> and exactly one child element of type <a href="/docs/documentation/reference/bpmn20/events/timer-events#defining-a-timer">timerEventDefinition</a> are mandatory
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/tasks/user-task">User Task</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#field">operaton:field</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#script">operaton:script</a>,
-	  <a href="/docs/documentation/reference/bpmn20/events/timer-events#defining-a-timer">timerEventDefinition</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Adds a task listener to a task event. |
+| **Attributes** | `event`: The type of the event for which the listener is called<br/>`class`: see [operaton:class](./extension-attributes.md#class)<br/>`expression`: see [operaton:expression](./extension-attributes.md#expression)<br/>`delegateExpression`: see [operaton:delegateExpression](./extension-attributes.md#delegateexpression)<br/>`id`: The id of the task listener in the parent scope, only required when `event` is set to `timeout` |
+| **Constraints** | The `event` attribute is required and must be one of the task events: `create`, `assignment`, `update`, `complete`, `delete` or `timeout`<br/>One of the attributes `class`, `expression` or `delegateExpression` is mandatory<br/>If the attribute `event` is set to `timeout`, the attribute `id` and exactly one child element of type [timerEventDefinition](../events/timer-events.md#defining-a-timer) are mandatory |
+| **Parent elements** | [User Task](../tasks/user-task.md) |
+| **Child elements** | [operaton:field](./extension-elements.md#field), [operaton:script](./extension-elements.md#script), [timerEventDefinition](../events/timer-events.md#defining-a-timer) |
 
 ## validation
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Metadata to define a list of validation constraints for form fields (see <a href="/docs/documentation/user-guide/task-forms/#form-field-validation">Form Field Validation</a>).
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#formfield">operaton:formField</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#constraint">operaton:constraint</a>
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Metadata to define a list of validation constraints for form fields (see [Form Field Validation](../../../user-guide/task-forms/index.md#form-field-validation)). |
+| **Attributes** | – |
+| **Constraints** | – |
+| **Parent elements** | [operaton:formField](./extension-elements.md#formfield) |
+| **Child elements** | [operaton:constraint](./extension-elements.md#constraint) |
 
 ## value
 
-<table class="table table-striped">
-  <tr>
-    <th>Description</th>
-    <td colspan="2">
-      Possible values of a form field with the type <code>enum</code>.
-    </td>
-  </tr>
-  <tr>
-    <th>Attributes</th>
-    <td><code>id</code></td>
-    <td>
-      The id of the value
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td><code>name</code></td>
-    <td>
-      The name of the value
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-  <tr>
-    <th>Parent elements</th>
-    <td colspan="2">
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#formfield">operaton:formField</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#formproperty">operaton:formProperty</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Child elements</th>
-    <td colspan="2">
-      &ndash;
-    </td>
-  </tr>
-</table>
+| Property | Value |
+|---|---|
+| **Description** | Possible values of a form field with the type `enum`. |
+| **Attributes** | `id`: The id of the value<br/>`name`: The name of the value |
+| **Constraints** | – |
+| **Parent elements** | [operaton:formField](./extension-elements.md#formfield), [operaton:formProperty](./extension-elements.md#formproperty) |
+| **Child elements** | – |

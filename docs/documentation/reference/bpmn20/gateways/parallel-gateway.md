@@ -2,120 +2,105 @@
 
 title: 'Parallel Gateway'
 sidebar_position: 30
-
-menu:
-  main:
-    identifier: "bpmn-ref-gateways-parallel"
-    parent: "bpmn-ref-gateways"
-    description: "Model fork / join concurrency."
+description: "Split the process into paths that all run at the same time, and wait for all of them to finish."
 
 ---
 
+![Parallel gateway symbol](../../../../assets/documentation/reference/bpmn20/and_gateway.svg)
 
-Gateways can also be used to model concurrency in a process. The most straightforward gateway to introduce concurrency in a process model is the Parallel Gateway, which allows forking into multiple paths of execution or joining multiple incoming paths of execution.
+A **parallel gateway** (AND gateway) splits the process into paths that **all** run at the same time, or waits until all incoming paths have arrived.
 
-<div data-bpmn-diagram="./bpmn/parallel-gateway"></div>
+## When to use it
 
-The functionality of the parallel gateway is based on the incoming and outgoing sequence flow(s):
+- Several things must happen and their order does not matter: pack the parcel while accounting creates the invoice.
+- The process may only continue when all of these parallel paths are finished.
 
-*   fork: all outgoing sequence flows are followed in parallel, creating one concurrent execution for each sequence flow.
-*   join: all concurrent executions arriving at the parallel gateway wait at the gateway until an execution has arrived for each of the incoming sequence flows. Then the process continues past the joining gateway.
+If only some of the paths apply, use an [inclusive gateway](./inclusive-gateway.md). If exactly one path applies, use an [exclusive gateway](./exclusive-gateway.md). To repeat the same activity for every item of a list, use a [multi-instance activity](../tasks/task-markers.md#multiple-instance).
+
+## Example
+
+<div data-bpmn-diagram="./bpmn/order-parallel-gateway"></div>
+
+Once the order is paid, the warehouse packs the parcel and accounting creates the invoice. Neither waits for the other. The second gateway waits for both, then the parcel is shipped with the invoice.
+
+## How the engine executes it
+
+A **token** marks the position at which a process instance currently is. The engine represents every parallel token as a concurrent execution.
+
+**Splitting** (fork): one token leaves on **every** outgoing sequence flow. The gateway does not evaluate conditions. Conditions on its outgoing sequence flows are ignored.
+
+**Merging** (join): a token that arrives waits at the gateway. When the number of waiting tokens equals the number of incoming sequence flows, the gateway triggers and the process continues.
 
 :::note[Limitation]
-  Note that in Operaton's implementation of the parallel gateway, the gateway triggers as soon as the following holds: The number of arrived tokens is equal to the number of incoming sequence flows. It is not required that a token arrives on *every* incoming flow.
+The join counts tokens, not flows. It triggers as soon as the number of arrived tokens equals the number of incoming sequence flows. It is not required that a token arrives on *every* incoming flow.
 :::
 
-Note that a parallel gateway can have both fork and join behaviors, if there are multiple incoming and outgoing sequence flows for the same parallel gateway. In that case, the gateway will first join all incoming sequence flows, before splitting into multiple concurrent paths of executions.
+A gateway with several incoming **and** several outgoing flows first joins, then forks.
 
-An important difference with other gateway types is that the parallel gateway does not evaluate conditions. If conditions are defined on the sequence flow connected with the parallel gateway, they are simply ignored.
+"In parallel" describes the process logic: no path waits for another. It does not mean that the engine runs the paths in several threads. See [Transactions in Processes](../../../user-guide/process-engine/transactions-in-processes.md) for how to control that with asynchronous continuations.
 
-Defining a parallel gateway needs one line of XML:
+## XML
 
-```xml
-<parallelGateway id="myParallelGateway" />
-```
-
-The actual behavior (fork, join or both), is defined by the sequence flow connected to the parallel gateway.
-
-For example, the model above comes down to the following XML:
+The gateway is one element. The connected sequence flows determine whether it forks, joins or both.
 
 ```xml
-<startEvent id="theStart" />
-<sequenceFlow id="flow1" sourceRef="theStart" targetRef="fork" />
-
 <parallelGateway id="fork" />
-<sequenceFlow sourceRef="fork" targetRef="receivePayment" />
-<sequenceFlow sourceRef="fork" targetRef="shipOrder" />
+<sequenceFlow id="flowToPack" sourceRef="fork" targetRef="packParcel" />
+<sequenceFlow id="flowToInvoice" sourceRef="fork" targetRef="createInvoice" />
 
-<userTask id="receivePayment" name="Receive Payment" />
-<sequenceFlow sourceRef="receivePayment" targetRef="join" />
+<userTask id="packParcel" name="Pack parcel" />
+<sequenceFlow id="flowPacked" sourceRef="packParcel" targetRef="join" />
 
-<userTask id="shipOrder" name="Ship Order" />
-<sequenceFlow sourceRef="shipOrder" targetRef="join" />
+<userTask id="createInvoice" name="Create invoice" />
+<sequenceFlow id="flowInvoiced" sourceRef="createInvoice" targetRef="join" />
 
 <parallelGateway id="join" />
-<sequenceFlow sourceRef="join" targetRef="archiveOrder" />
+<sequenceFlow id="flowToShip" sourceRef="join" targetRef="shipParcel" />
 
-<userTask id="archiveOrder" name="Archive Order" />
-<sequenceFlow sourceRef="archiveOrder" targetRef="theEnd" />
-
-<endEvent id="theEnd" />
+<userTask id="shipParcel" name="Ship parcel" />
 ```
 
-In the above example, after the process is started, two tasks are created:
+After the instance passes the fork, two tasks exist:
 
 ```java
-ProcessInstance pi = runtimeService.startProcessInstanceByKey("forkJoin");
-TaskQuery query = taskService.createTaskQuery()
-                         .processInstanceId(pi.getId())
-                         .orderByTaskName()
-                         .asc();
+ProcessInstance pi = runtimeService.startProcessInstanceByKey("order");
 
-List<Task> tasks = query.list();
+List<Task> tasks = taskService.createTaskQuery()
+    .processInstanceId(pi.getId())
+    .orderByTaskName()
+    .asc()
+    .list();
+
 assertEquals(2, tasks.size());
-
-Task task1 = tasks.get(0);
-assertEquals("Receive Payment", task1.getName());
-Task task2 = tasks.get(1);
-assertEquals("Ship Order", task2.getName());
+assertEquals("Create invoice", tasks.get(0).getName());
+assertEquals("Pack parcel", tasks.get(1).getName());
 ```
 
-When these two tasks are completed, the second parallel gateway joins the two executions and, as there is only one outgoing sequence flow, no concurrent paths of execution are created and only the Archive Order task is active.
+When both tasks are completed, the join triggers. It has one outgoing sequence flow, so one token continues and only `Ship parcel` is active.
 
-Note that a parallel gateway does not need to be 'balanced' (i.e., a matching number of incoming/outgoing sequence flows for corresponding parallel gateways). A parallel gateway will simply wait for all incoming sequence flows and create a concurrent path of execution for each outgoing sequence flow, not influenced by other constructs in the process model. So, the following process is legal in BPMN 2.0:
+## Unbalanced gateways
+
+Parallel gateways do not have to be balanced: a fork does not need a join with the same number of flows. Each gateway waits for a token per incoming sequence flow and creates a token per outgoing sequence flow, independent of other elements in the model. The following process is valid BPMN 2.0:
 
 <div data-bpmn-diagram="./bpmn/parallel-gateway-unbalanced"></div>
 
+## Operaton extensions
 
-## Operaton Extensions
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority) |
+| Extension elements | [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:executionListener`](../custom-extensions/extension-elements.md#executionlistener) |
+| Constraints | `operaton:exclusive` is only evaluated if `operaton:asyncBefore` or `operaton:asyncAfter` is `true`. |
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>
-   </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#executionlistener">operaton:executionListener</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      The <code>operaton:exclusive</code> attribute is only evaluated if the attribute
-      <code>operaton:asyncBefore</code> or <code>operaton:asyncAfter</code> is set to <code>true</code>
-    </td>
-  </tr>
-</table>
+## Tips and pitfalls
 
+- **Do not join paths that were split by an exclusive gateway.** Only one token arrives, the join waits for the others, and the process instance is stuck.
+- **Do not put conditions on the outgoing flows.** The engine ignores them, and readers of the diagram are misled.
+- **Do not send a second token down one path while another path is still open.** Because the join counts tokens, two tokens from the same flow trigger a join with two incoming flows.
+- **Use one gateway for one purpose.** A separate join and fork are easier to read than one gateway that does both.
 
-## Additional Resources
+## Related
 
-*   [Parallel Gateways](https://camunda.com/bpmn/reference/#gateways-parallel-gateways) in the [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/)
+- [Inclusive Gateway](./inclusive-gateway.md): parallel paths that depend on conditions
+- [Sequence Flow](./sequence-flow.md): an activity with several outgoing flows also forks
+- [Transactions in Processes](../../../user-guide/process-engine/transactions-in-processes.md): asynchronous continuations and parallel paths

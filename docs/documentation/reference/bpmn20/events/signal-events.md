@@ -2,315 +2,264 @@
 
 title: 'Signal Events'
 sidebar_position: 60
+description: "Signal events broadcast a named signal to every process that listens for it, or react to such a broadcast."
 
-menu:
-  main:
-    identifier: "bpmn-ref-events-signal-events"
-    parent: "bpmn-ref-events"
-    description: "Events catching / throwing signals."
 ---
 
+![Signal start event symbol](../../../../assets/documentation/reference/bpmn20/signal_start_event.svg)
+![Signal intermediate catching event symbol](../../../../assets/documentation/reference/bpmn20/signal_intermediate_catch_event.svg)
+![Non-interrupting signal boundary event symbol](../../../../assets/documentation/reference/bpmn20/signal_intermediate_non_interrupting_catch_event.svg)
+![Signal intermediate throwing event symbol](../../../../assets/documentation/reference/bpmn20/signal_intermediate_throw_event.svg)
+![Signal end event symbol](../../../../assets/documentation/reference/bpmn20/signal_throw_end_event.svg)
 
-Signal events are events which reference a named signal. A signal is an event of global scope (broadcast semantics) and is delivered to all active handlers.
+A **signal event** references a named signal, which is a broadcast: it is delivered to **all** active handlers, in every process instance and every process definition that listens for it.
 
-The following is an example of two separate processes communicating using signals. The first process is started if an insurance policy is updated or changed. After the changes have been reviewed by a human participant, a signal event is thrown, signaling that a policy has changed:
+## When to use it
 
-<div data-bpmn-diagram="./bpmn/event-signal-throwing"></div>
+- One occurrence concerns many process instances: *Product recalled* affects every open order.
+- The sender does not know, and should not need to know, who reacts.
+- A signal should start new process instances and reach running ones at the same time.
 
-This event can now be caught by all process instances which are interested. The following is an example of a process subscribing to the event.
+A signal is like a radio announcement: everyone who listens at that moment hears it. If exactly one process instance should react, use a [message event](./message-events.md), which is like a letter to one recipient. For problems inside one process instance, use an [error](./error-events.md) or [escalation](./escalation-events.md) event.
 
-<div data-bpmn-diagram="./bpmn/event-signal-catching"></div>
+## Example
 
-Note: It is important to understand that a signal event is broadcast to all active handlers. In the example given above this means that all instances of the process catching the signal would receive the event.
+<div data-bpmn-diagram="./bpmn/order-signal-events"></div>
 
+When product management recalls a product, its process ends with the signal end event *Product recalled*. Every order that is being packed at that moment catches the signal with an interrupting boundary event, stops packing and refunds the payment. One thrown signal can cancel many orders, and the recall process does not know any of them.
 
-## Signal Event Definition
+## How the engine executes it
 
-A signal event definition is declared using the signalEventDefinition element. The attribute `signalRef` references a signal element declared as a child element of the definitions root element. The following is an excerpt of a process in which a signal event is thrown and caught by intermediate events. The signalEventDefinitions reference the 'global' signal element.
+1. A catching signal event creates a **signal event subscription** for the signal name: at deployment for a start event, and when the token (the marker for the current position of a process instance) arrives for an intermediate or boundary event.
+2. When a signal is thrown, by a throwing event or through the API, the engine looks up all subscriptions for that name.
+3. It triggers every one of them: process definitions with a matching signal start event get a new process instance, and waiting executions continue.
 
+A signal is not consumed when it is caught. If two boundary events are waiting for the same signal, both are triggered, also when they belong to different process instances. A signal is not stored either: a handler that subscribes after the signal was thrown does not receive it.
+
+## Signal event definition
+
+A `signal` element, a child of `definitions`, declares the signal name. A `signalEventDefinition` inside an event references it with `signalRef`.
 
 ```xml
 <definitions>
-  <!-- declaration of the signal -->
-  <signal id="alertSignal" name="alert" />
+  <signal id="productRecalledSignal" name="productRecalled" />
 
-  <process id="catchSignal">
-    <intermediateThrowEvent id="throwSignalEvent" name="Alert">
-      <!-- signal event definition -->
-      <signalEventDefinition signalRef="alertSignal" />
-    </intermediateThrowEvent>
+  <process id="productRecall">
     <!-- ... -->
-    <intermediateCatchEvent id="catchSignalEvent" name="On Alert">
-      <!-- signal event definition -->
-      <signalEventDefinition signalRef="alertSignal" />
-    </intermediateCatchEvent>
+    <endEvent id="productRecalled" name="Product recalled">
+      <signalEventDefinition signalRef="productRecalledSignal" />
+    </endEvent>
+  </process>
+
+  <process id="order">
+    <!-- ... -->
+    <boundaryEvent id="recallSignal" attachedToRef="packParcel" cancelActivity="true">
+      <signalEventDefinition signalRef="productRecalledSignal" />
+    </boundaryEvent>
     <!-- ... -->
   </process>
 </definitions>
 ```
 
-__Note__: Contrary to other events, such error events, a signal is not consumed if it is caught. If you have two active signal boundary events catching the same signal event, both boundary events are triggered, even if they are part of different process instances.
-
+Throwing and catching events find each other by the signal **name**, so they can be in different process definitions and deployments.
 
 ### Expressions
 
-You can use expressions for the name in the signal event definition. The name is then resolved as soon as a process reaches the scope of the signal. For example when the process instances reaches a Signal Intermediate Catching Event, then the expression within the name is resolved.
-
-By using expressions within the signal name you can influence the signal name dynamically based on process variables. This could come in handy when for example there is the need to interrupt parallel branches. An example could look like follows:
+The signal name can contain an expression. The engine resolves it when the process instance reaches the scope of the signal event, for example when the token arrives at an intermediate catching event. This narrows a broadcast to the instances that share a value, for example to interrupt parallel branches of one process instance:
 
 ```xml
-<signal id="alertSignal" name="alert-${execution.processBusinessKey}" />
+<signal id="productRecalledSignal" name="productRecalled-${productId}" />
 ```
 
+## Catching signal events
 
-## Signal Api
+### Signal start event
 
-### Triggering (Throwing) Signals
+Starts a process instance when a signal with the given name is thrown, by a process instance or through the API.
 
-A signal can either be thrown by a process instance using a BPMN construct or programmatically using Java API. The `RuntimeService` provides a fluent API to throw a signal programmatically:
+- Within one process definition, each signal start event needs a different signal name. Otherwise the engine throws an exception at deployment.
+- Unlike message start events, several process definitions can have a signal start event with the same signal name. One thrown signal then starts a process instance of each of them.
+- When you deploy a new version of a process definition, the engine cancels the signal subscriptions of the previous version. This also applies to signal events that no longer exist in the new version.
+
+```xml
+<startEvent id="recallReceived">
+  <signalEventDefinition signalRef="productRecalledSignal" />
+</startEvent>
+```
+
+### Signal intermediate catching event
+
+The token waits at the event until a signal with the given name is thrown.
+
+```xml
+<intermediateCatchEvent id="warehouseReopened" name="Warehouse reopened">
+  <signalEventDefinition signalRef="warehouseReopenedSignal" />
+</intermediateCatchEvent>
+```
+
+### Signal boundary event
+
+Catches a signal with the given name while the activity it is attached to is running. It is interrupting by default and non-interrupting with `cancelActivity="false"`.
+
+Unlike an error boundary event, a signal boundary event does not only catch signals thrown inside the activity it is attached to. A signal has global scope, so it can come from anywhere, including another process instance.
+
+```xml
+<boundaryEvent id="recallSignal" attachedToRef="packParcel" cancelActivity="true">
+  <signalEventDefinition signalRef="productRecalledSignal" />
+</boundaryEvent>
+```
+
+## Throwing signal events
+
+### Signal intermediate throwing event
+
+Broadcasts the signal to all active handlers, then continues.
+
+- **Synchronous (default)**: the throwing process instance waits until the signal is delivered to all catching process instances. Everything happens in one transaction. If one of the catching instances throws an exception, the transaction rolls back and all involved instances fail.
+- **Asynchronous** (`operaton:async="true"` on the `signalEventDefinition`): the engine determines which handlers are active when the token reaches the throwing event. For each of them it stores a job, which the [job executor](../../../user-guide/process-engine/the-job-executor.md) delivers later in its own transaction.
+
+```xml
+<intermediateThrowEvent id="productRecalled" name="Product recalled">
+  <signalEventDefinition signalRef="productRecalledSignal" />
+</intermediateThrowEvent>
+
+<!-- asynchronous delivery -->
+<intermediateThrowEvent id="productRecalled" name="Product recalled">
+  <signalEventDefinition signalRef="productRecalledSignal" operaton:async="true" />
+</intermediateThrowEvent>
+```
+
+### Signal end event
+
+Throws the signal and ends the current path of execution. Apart from that it behaves like the signal intermediate throwing event.
+
+```xml
+<endEvent id="productRecalled" name="Product recalled">
+  <signalEventDefinition signalRef="productRecalledSignal" />
+</endEvent>
+```
+
+### Passing variables
+
+A throwing signal event can pass variables to all catching process instances with `operaton:in` elements. The engine copies the data into a catching process instance when the signal starts it at a signal start event, or before the instance leaves the wait state at a signal intermediate catching event. The variables are set in the highest possible variable scope of the catching process instance.
+
+```xml
+<signalEventDefinition signalRef="productRecalledSignal">
+  <extensionElements>
+    <!-- copy a variable under a new name -->
+    <operaton:in source="productId" target="recalledProductId" />
+    <!-- pass the result of an expression -->
+    <operaton:in sourceExpression="${quantity + 5}" target="blockedQuantity" />
+  </extensionElements>
+</signalEventDefinition>
+```
+
+To pass all process variables of the throwing process instance, use `variables="all"`. With `local="true"`, only the local variables of the execution that executes the throwing event are passed. These are the variables you can declare as input parameters of the event.
+
+```xml
+<operaton:in variables="all" />
+<operaton:in variables="all" local="true" />
+```
+
+You can combine these options, for example all local variables plus one variable and one expression from a higher scope:
+
+```xml
+<signalEventDefinition signalRef="productRecalledSignal">
+  <extensionElements>
+    <operaton:in variables="all" local="true" />
+    <operaton:in source="productId" target="recalledProductId" />
+    <operaton:in sourceExpression="${quantity + 5}" target="blockedQuantity" />
+  </extensionElements>
+</signalEventDefinition>
+```
+
+### Passing a business key
+
+A throwing signal event can also pass a business key. It is only applied to process instances that the signal starts at a signal start event. You can combine it with the `operaton:in` elements for variables.
+
+```xml
+<signalEventDefinition signalRef="productRecalledSignal">
+  <extensionElements>
+    <operaton:in businessKey="${execution.processBusinessKey}" />
+  </extensionElements>
+</signalEventDefinition>
+```
+
+## Signal API {#signal-api}
+
+### Triggering (throwing) signals
+
+Besides a throwing event in a process, you can throw a signal through the REST API (<RestRef operation="throwSignal" text="Throw a signal" tag="Signal" />) or the Java API. The `RuntimeService` has a fluent builder:
 
 ```java
-// broadcast signal
+// broadcast the signal to all handlers
 runtimeService
-  .createSignalEvent("signalName")
+  .createSignalEvent("productRecalled")
   .setVariables(variables)
   .send();
 
-// deliver a signal to a single execution
+// deliver the signal to a single execution
 runtimeService
-  .createSignalEvent("signalName")
+  .createSignalEvent("productRecalled")
   .executionId(executionId)
   .setVariables(variables)
   .send();
 ```
 
-Additionally, you can use one of the following methods offered by the `RuntimeService`:
-
-```java
-RuntimeService.signalEventReceived(String signalName);
-RuntimeService.signalEventReceived(String signalName, String executionId);
-```
-
-If an execution id is specified then the signal is only delivered to the specific execution. Otherwise, the signal is thrown globally to all subscribed handlers (broadcast semantics).
-
-Note: The signal event does not perform any kind of correlation to a specific process instance. On the contrary, it is broadcast to all process instances. If you need to exclusively deliver a signal to a specific process instance, do not use the throwing signal event. Instead, perform the correlation manually using the appropriate query mechanisms and deliver the signal to a specific execution programmatically.
-
-### Querying for Signal Event Subscriptions
-
-It is possible to query for all executions which have subscribed to a specific signal event:
-
-```xml
-List<Execution> executions = runtimeService.createExecutionQuery()
-    .signalEventSubscriptionName("alert")
-    .list();
-```
-
-You could then use the signal API to deliver the signal to these executions.
-
-## Catching Signal Events
-
-### Signal Start Event
-
-A signal start event can be used to start a process instance using a named signal.
-
-When deploying a process definition with one or more signal start events, the following considerations apply:
-
-* The name of the signal start event must be unique across a given process definition, i.e., a process definition must not have multiple signal start events with the same name. The engine throws an exception upon deployment of a process definition in case two or more signal start events reference the same signal or if two or more signal start events reference signals with the same signal name.
-* Contrary to message start events, the name of the signal start event does not have to be unique across all deployed process definitions.
-* Process versioning: Upon deployment of a new version of a process definition, the signal subscriptions of the previous version are canceled. This is also the case for signal events that are not present in the new version.
-
-A process instance of a process definition with one or more signal start events will be started, when a signal with the proper name is thrown. The signal can either be thrown by a process instance (i.e., on intermediate throwing signal event or signal end event) or using the following methods on the RuntimeService:
+and these methods:
 
 ```java
 void signalEventReceived(String signalName);
 void signalEventReceived(String signalName, Map<String, Object> processVariables);
+void signalEventReceived(String signalName, String executionId);
 ```
 
-Note: A thrown signal can start multiple process instances when multiple process definitions have a signal start event with the same signal name.
+With an execution ID, the engine delivers the signal to that execution only. Without one, it broadcasts the signal to all subscribed handlers.
 
-The XML representation of a signal start event is the normal start event declaration with a signalEventDefinition child-element:
+:::note[No correlation]
+A signal is never correlated to one process instance. A throwing signal event always broadcasts. To deliver a signal to one process instance only, query for the execution and pass its ID to the API.
+:::
 
-```xml
-<startEvent id="signalStart" >
-  <signalEventDefinition signalRef="alertSignal" />
-</startEvent>
+### Querying for signal event subscriptions
+
+To find all executions that are subscribed to a signal:
+
+```java
+List<Execution> executions = runtimeService.createExecutionQuery()
+  .signalEventSubscriptionName("productRecalled")
+  .list();
 ```
 
-### Signal Intermediate Catching Event
+You can then deliver the signal to these executions with the API above.
 
-When a token arrives at the signal intermediate catching event, it will wait there until a signal with the proper name arrives.
+## Operaton extensions
 
-```xml
-<intermediateCatchEvent id="signal">
-  <signalEventDefinition signalRef="newCustomerSignal" />
-</intermediateCatchEvent>
-```
+### Signal intermediate catching event
 
-### Operaton Extensions
+| Type | Extensions |
+|---|---|
+| Attributes | – |
+| Extension elements | [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | – |
 
-The following extensions are supported for the Signal Intermediate Catching Event:
+### Signal intermediate throwing event and signal end event
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>&ndash;</td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
+| Type | Extensions |
+|---|---|
+| Attributes | – |
+| Extension elements | [`operaton:in`](../custom-extensions/extension-elements.md#in), [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | – |
 
-### Signal Boundary Event
+## Tips and pitfalls
 
-When an execution arrives in the activity to which the signal boundary event is attached, the signal boundary event catches signals with the proper name.
+- **A signal reaches everyone.** Every subscribed instance of every process definition reacts. If you mean one instance, use a message, or put a distinguishing value into the signal name with an expression.
+- **Synchronous delivery couples all receivers.** One failing receiver rolls back the thrower and all other receivers. Use `operaton:async="true"` when the receivers are independent.
+- **Signals are not stored.** Only handlers that are subscribed at the moment of the throw receive the signal.
+- **Signal start events multiply.** One signal starts an instance of every process definition with a matching signal start event.
+- **Name the signal after the fact.** *Product recalled* tells receivers what happened and leaves the reaction to them.
 
-Note: Contrary to other events, such as the error boundary event, a signal boundary event does not only catch signal events thrown from the scope it is attached to. A signal event has a global scope (broadcast semantics), meaning that the signal can be thrown from any place, even from a different process instance.
+## Related
 
-```xml
-<boundaryEvent id="boundary" attachedToRef="task" cancelActivity="true">
-  <signalEventDefinition signalRef="alertSignal"/>
-</boundaryEvent>
-```
-
-## Throwing Signal Events
-
-### Signal Intermediate Throwing Event
-
-A signal intermediate throwing event throws a signal event for a defined signal.
-
-The signal is broadcast to all active handlers (i.e., all catching signal events). Signals can be published synchronously or asynchronously.
-
-*   In the default configuration, the signal is delivered synchronously. This means that the throwing process instance waits until the signal is delivered to all catching process instances. The catching process instances are also notified in the same transaction as the throwing process instance, which means that if one of the notified instances produces a technical error (throws an exception), all involved instances fail.
-*   A signal can also be delivered asynchronously. In that case it is determined which handlers are active at the time the throwing signal event is reached. For each active handler, an asynchronous notification message (`Job`) is stored and delivered by the `JobExecutor`.
-
-A signal intermediate event is defined as an intermediate throwing event. In this case, the specific type sub-element is a signalEventDefinition element.
-
-```xml
-<intermediateThrowEvent id="signal">
-  <signalEventDefinition signalRef="newCustomerSignal" />
-</intermediateThrowEvent>
-```
-
-An asynchronous signal event would look like this:
-
-```xml
-<intermediateThrowEvent id="signal">
-  <signalEventDefinition signalRef="newCustomerSignal" operaton:asyncBefore="true" />
-</intermediateThrowEvent>
-```
-
-### Signal End Event
-
-A signal end event throws a signal event for a defined signal and the current path of execution is ended. It has the same behavior as a signal intermediate throwing event.
-
-```xml
-<endEvent id="signal">
-        <signalEventDefinition signalRef="newCustomerSignal" />
-</endEvent>
-```
-
-### Passing Variables
-
-It is possible to pass process variables from the signal-throwing process instance, to all of the signal-catching process instances. The data is copied into a signal-catching process instance when it is started with a Signal Start Event, or before it leaves the wait-state in a Signal Intermediate Catching Event.
-
-```xml
-<signalEventDefinition signalRef="newCustomerSignal">
-    <extensionElements>
-        <operaton:in source="throwingVariableName" target="catchingVariableName" />
-    </extensionElements>
-</signalEventDefinition>
-```
-
-The variables declared in the "operaton:in" elements are set in the highest possible variable scope at the signal-catching process instance.
-
-It is also possible to use expressions and modify the data before it is passed on to the signal-catching process instances.
-
-```xml
-<signalEventDefinition signalRef="newCustomerSignal">
-    <extensionElements>
-        <operaton:in sourceExpression="${X + 5}" target="Y" />
-    </extensionElements>
-</signalEventDefinition>
-```
-
-The `Y` process variable at the signal-catching process instances will have the value of `(X + 5)`, where `X` is a process variable of the signal-throwing process instance.
-
-Moreover, it can be declared that all of the process variable of the signal-throwing process instance be passed to the signal-catching processes.
-
-```xml
-<signalEventDefinition signalRef="newCustomerSignal">
-    <extensionElements>
-        <operaton:in variables="all" />
-    </extensionElements>
-</signalEventDefinition>
-```
-
-By setting local="true", only the local variables of the execution executing the Throwing Signal Event will be passed to the signal-catching process instances. These are the variables that can be declared as input parameters.
-
-```xml
-<signalEventDefinition signalRef="newCustomerSignal">
-    <extensionElements>
-        <operaton:in variables="all" local="true" />
-    </extensionElements>
-</signalEventDefinition>
-```
-
-It is possible to use multiple of the above-mentioned options at once. For example (below), it can be declared that only the local variables are passed, a higher-scope variable, and an expression including the same, higher-scope variable.
-
-```xml
-<signalEventDefinition signalRef="newCustomerSignal">
-    <extensionElements>
-        <operaton:in variables="all" local="true" />
-        <operaton:in source="X" target="Y" />
-        <operaton:in sourceExpression="${X + 5}" target="Z" />
-    </extensionElements>
-</signalEventDefinition>
-```
-
-### Passing a Business Key
-
-In addition to passing process variables to the signal-catching process instances, it is also possible to pass a Business Key. However, this Business Key passing can only be applied to process instances that use a Signal Start Event.
-
-```xml
-<signalEventDefinition signalRef="newCustomerSignal">
-    <extensionElements>
-          <operaton:in businessKey="${execution.processBusinessKey}" />
-    </extensionElements>
-</signalEventDefinition>
-```
-
-The business key "operaton:in" element can be used in combination with the process variable passing "operaton:in" elements.
-
-### Operaton Extensions
-
-The following extensions are supported for the Signal Intermediate and End Throwing Events:
-
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>&ndash;</td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#in">operaton:in</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
-
-## Additional Resources
-
-*   [Signal Events](https://camunda.com/bpmn/reference/#events-signal) in the [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/)
+- [Message Events](./message-events.md): addressed to exactly one recipient
+- [Escalation Events](./escalation-events.md) and [Error Events](./error-events.md): communication within one process instance
+- [Send a signal for a tenant](../../../user-guide/process-engine/multi-tenancy.md#send-a-signal)

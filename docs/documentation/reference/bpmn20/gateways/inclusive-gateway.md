@@ -2,165 +2,131 @@
 
 title: 'Inclusive Gateway'
 sidebar_position: 40
-
-menu:
-  main:
-    identifier: "bpmn-ref-gateways-inclusive"
-    parent: "bpmn-ref-gateways"
-    description: "Model conditional fork / join concurrency."
+description: "Route the process down one or more of several paths, based on data, and merge exactly the paths that were taken."
 
 ---
 
+![Inclusive gateway symbol](../../../../assets/documentation/reference/bpmn20/or_gateway.svg)
 
-The Inclusive Gateway can be seen as a combination of an exclusive and a parallel gateway. Like an exclusive gateway, you can define conditions on outgoing sequence flows and the inclusive gateway will evaluate them. However, the main difference is that the inclusive gateway can receive more than one sequence flow, like a parallel gateway.
+An **inclusive gateway** (OR gateway) is a decision point where the process continues on **every** outgoing path whose condition is true, and a merge point that waits only for the paths that are active.
 
-The functionality of the inclusive gateway is based on the incoming and outgoing sequence flows:
+## When to use it
 
-*   __fork__: all outgoing sequence flow conditions are evaluated and for the sequence flow conditions that evaluate to 'true', the flows are followed in parallel, creating one concurrent execution for each sequence flow.
-*   __join__: all concurrent executions arriving at the inclusive gateway wait at the gateway until an execution has arrived for each of the incoming sequence flows that have a process token. This is an important difference to the parallel gateway. So in other words, the inclusive gateway will only wait for the incoming sequence flows that are executed. After the join, the process continues past the joining inclusive gateway.
+- Several optional paths can apply at the same time: *"Which extras did the customer order?"*
+- Paths that were opened by an inclusive gateway come back together. The merging gateway waits only for the paths that were taken.
 
-Note that an inclusive gateway can have both _fork_ and _join_ behavior, if there are multiple incoming and outgoing sequence flows for the same inclusive gateway. In that case, the gateway will first join all incoming sequence flows that have a process token, before splitting into multiple concurrent paths of executions for the outgoing sequence flows that have a condition that evaluates to 'true'.
+If exactly one path is taken, use an [exclusive gateway](./exclusive-gateway.md). If all paths are always taken, use a [parallel gateway](./parallel-gateway.md).
 
-<div data-bpmn-diagram="./bpmn/inclusive-gateway"></div>
+## Example
 
-Defining an inclusive gateway needs one line of XML:
+<div data-bpmn-diagram="./bpmn/order-inclusive-gateway"></div>
+
+A paid order can include gift wrapping, a greeting card, both, or neither. The first gateway starts one path per extra that was ordered. If no extra was ordered, the order takes the **default flow**, marked with a slash. The second gateway waits until every started path has arrived, then the parcel is packed once.
+
+## How the engine executes it
+
+A **token** marks the position at which a process instance currently is. Parallel paths have one token each. The engine represents every token as a concurrent execution.
+
+**Splitting** (several outgoing sequence flows):
+
+1. The engine evaluates the conditions of all outgoing sequence flows except the default flow. A flow without a condition counts as `true`.
+2. One token leaves on **each** flow whose condition is `true`. These paths run in parallel.
+3. If no condition is `true`, one token takes the default flow.
+4. If no condition is `true` and there is no default flow, the engine throws an exception.
+
+**Merging** (several incoming sequence flows): a token that arrives waits at the gateway. The gateway triggers and one token continues as soon as one of these holds:
+
+- The number of waiting tokens is greater than or equal to the number of incoming sequence flows. The tokens do not have to arrive on different flows.
+- Fewer tokens are waiting, and no other token of the same scope can still reach the gateway by following the sequence flows of the model.
+
+A gateway with several incoming **and** several outgoing flows first merges, then splits.
+
+Inclusive gateways do not have to be balanced: the number of outgoing flows of a splitting gateway does not have to match the number of incoming flows of a merging gateway.
+
+## XML
+
+The behavior (split, merge or both) results from the connected sequence flows. The optional default flow is an attribute of the gateway.
 
 ```xml
-<inclusiveGateway id="myInclusiveGateway" />
-```
+<inclusiveGateway id="extrasOrdered" name="Extras ordered?" default="flowNoExtras" />
 
-The actual behavior (fork, join or both) is defined by the sequence flows connected to the inclusive gateway. For example, the model above comes down to the following XML:
-
-```xml
-<startEvent id="theStart" />
-<sequenceFlow id="flow1" sourceRef="theStart" targetRef="fork" />
-
-<inclusiveGateway id="fork" />
-<sequenceFlow sourceRef="fork" targetRef="receivePayment" >
-<conditionExpression xsi:type="tFormalExpression">${paymentReceived == false}</conditionExpression>
-</sequenceFlow>
-<sequenceFlow sourceRef="fork" targetRef="shipOrder" >
-<conditionExpression xsi:type="tFormalExpression">${shipOrder == true}</conditionExpression>
+<sequenceFlow id="flowGiftWrap" name="gift wrapping" sourceRef="extrasOrdered" targetRef="wrapAsGift">
+  <conditionExpression xsi:type="tFormalExpression">${giftWrap}</conditionExpression>
 </sequenceFlow>
 
-<userTask id="receivePayment" name="Receive Payment" />
-<sequenceFlow sourceRef="receivePayment" targetRef="join" />
+<sequenceFlow id="flowGreetingCard" name="greeting card" sourceRef="extrasOrdered" targetRef="addGreetingCard">
+  <conditionExpression xsi:type="tFormalExpression">${greetingCard}</conditionExpression>
+</sequenceFlow>
 
-<userTask id="shipOrder" name="Ship Order" />
-<sequenceFlow sourceRef="shipOrder" targetRef="join" />
+<sequenceFlow id="flowNoExtras" name="no extras" sourceRef="extrasOrdered" targetRef="extrasDone" />
 
-<inclusiveGateway id="join" />
-<sequenceFlow sourceRef="join" targetRef="archiveOrder" />
+<userTask id="wrapAsGift" name="Wrap as gift" />
+<sequenceFlow id="flowWrapped" sourceRef="wrapAsGift" targetRef="extrasDone" />
 
-<userTask id="archiveOrder" name="Archive Order" />
-<sequenceFlow sourceRef="archiveOrder" targetRef="theEnd" />
+<userTask id="addGreetingCard" name="Add greeting card" />
+<sequenceFlow id="flowCardAdded" sourceRef="addGreetingCard" targetRef="extrasDone" />
 
-<endEvent id="theEnd" />
+<inclusiveGateway id="extrasDone" />
 ```
 
-In the above example, after the process is started, two tasks are created if the process variables paymentReceived == false and shipOrder == true. In case only one of these conditions evaluates to true, only one task will be created. If no condition evaluates to true, an exception is thrown. This can be prevented by specifying a default outgoing sequence flow. In the following example one task will be created, the ship order task:
+If the instance starts with `giftWrap = true` and `greetingCard = false`, only one task is created:
 
 ```java
-HashMap<String, Object> variableMap = new HashMap<String, Object>();
-variableMap.put("receivedPayment", true);
-variableMap.put("shipOrder", true);
+Map<String, Object> variables = new HashMap<>();
+variables.put("giftWrap", true);
+variables.put("greetingCard", false);
 
-ProcessInstance pi = runtimeService.startProcessInstanceByKey("forkJoin");
+ProcessInstance pi = runtimeService.startProcessInstanceByKey("order", variables);
 
-TaskQuery query = taskService.createTaskQuery()
-                         .processInstanceId(pi.getId())
-                         .orderByTaskName()
-                         .asc();
+List<Task> tasks = taskService.createTaskQuery()
+    .processInstanceId(pi.getId())
+    .list();
 
-List<Task> tasks = query.list();
 assertEquals(1, tasks.size());
-
-Task task = tasks.get(0);
-assertEquals("Ship Order", task.getName());
+assertEquals("Wrap as gift", tasks.get(0).getName());
 ```
 
-When this task is completed, the second inclusive gateway joins the two executions and, since there is only one outgoing sequence flow, no concurrent paths of execution are created and only the Archive Order task is active.
+When this task is completed, the second gateway triggers, because no other token can arrive.
 
-Note that an inclusive gateway does not need to be 'balanced' (i.e., a matching number of incoming/outgoing sequence flows for corresponding inclusive gateways). An inclusive gateway will simply wait for all incoming sequence flows and create a concurrent path of execution for each outgoing sequence flow, not influenced by other constructs in the process model.
+## Merge behavior in detail {#operaton-specific-behavior}
 
+The merge rules of the engine have consequences that the following four models show.
 
-## Operaton-specific behavior
+**A token that leaves its path.** If the gateway waits for a token and that token can no longer reach it because it takes a different turn (for example, an interrupting boundary event fires), the gateway does not trigger.
 
-Note that in Operaton's implementation of the inclusive gateway, the following holds:
+**Scenario 1: fewer tokens than incoming flows.** `Parallel Gateway 1` creates three tokens, but only two sequence flows lead into the inclusive gateway, because `Parallel Gateway 2` merges the tokens from `Task 1` and `Task 2` into one. The inclusive gateway **triggers** with two tokens.
 
-* If the join waits for a token, but that token takes a different turn in the process
-  so that it can no longer reach the join (e.g. because of a boundary event interrupting
-  the flow), then the join will not trigger.
-* The join will trigger when:
-  * it received a number of tokens greater or equal to the number of incoming sequence
-    flows. The tokens do not necessarily need to reach the gateway through different
-    sequence flows.
-  * it received a number of tokens smaller than the number of incoming sequence flows
-    and there are no more tokens that can arrive at the gateway.
+<div data-bpmn-diagram="./bpmn/inclusive_gateway_scenario_1"></div>
 
-The following examples show under which conditions an inclusive gateway will trigger a join:
+**Scenario 2: more tokens than were created at the first split.** `Parallel Gateway 1` creates two tokens, and three sequence flows lead into the inclusive gateway, because `Parallel Gateway 2` splits the token from `Task 1` into two tokens for `Task 3` and `Task 4`. The inclusive gateway **triggers** with three tokens.
 
-1. In the following scenario, `Parallel Gateway 1` creates three execution tokens, but
-   only two sequence flows join in the inclusive gateway. In this scenario, the inclusive
-   gateway **will trigger** even with only two tokens since the tokens from `Task 1` and `Task 2`
-   were joined in a single token by `Parallel Gateway 2`.
-   <div data-bpmn-diagram="./bpmn/inclusive_gateway_scenario_1"></div>
+<div data-bpmn-diagram="./bpmn/inclusive_gateway_scenario_2"></div>
 
-1. In this scenario, `Parallel Gateway 1` creates two execution tokens, and
-   three sequence flows join in the inclusive gateway. In this scenario, the inclusive
-   gateway **will trigger** with three tokens since `Parallel Gateway 2` splits the single
-   token from `Task 1` into two separate tokens for `Task 3` and `Task 4`.
-   <div data-bpmn-diagram="./bpmn/inclusive_gateway_scenario_2"></div>
+**Scenario 3: two tokens on the same flow.** The parallel gateway creates two tokens. The first waits at `User Task 1`, the second reaches the `Inclusive Gateway`. The inclusive gateway triggers immediately for that token, and a second time when the other token arrives, because both tokens arrive on the same sequence flow. `User Task 2` is created **twice**.
 
-1. In the diagram below, the parallel gateway creates two execution tokens. The first
-   execution token will wait at `User Task 1`, and the second will reach the
-   `Inclusive Gateway`. The `Inclusive Gateway` will trigger immediately for the first token,
-   and a second time, for the second token, as both tokens arrive on the same sequence flow.
-   As a result, there will be two instances of `User Task 2` that will need to be completed.
-   <div data-bpmn-diagram="./bpmn/inclusive_gateway_scenario_3"></div>
+<div data-bpmn-diagram="./bpmn/inclusive_gateway_scenario_3"></div>
 
-1. In the last scenario, the parallel gateway creates two execution tokens. The first
-   execution token will wait at `User Task 1`, and the second will reach the
-   `Inclusive Gateway 2` and wait for the gateway to trigger. However, the
-   `Inclusive Gateway 2` **will not trigger** a join until `User Task 1` is completed and
-   the second token arrives at the gateway. As a result, the `Inclusive Gateway 2` will trigger
-   only once instead of two times. According to the BPMN 2.0 specification, since both tokens pass
-   the same sequence flow (true), the inclusive gateway should trigger twice. Finally, due to this
-   behavior, only one instance of `User Task 2` will need to be completed instead of the expected two.
-   In cases like this one, it is recommended to use an [`Exclusive Gateway`](../gateways/exclusive-gateway.md)
-   instead of the `Inclusive Gateway 1`.
-   <div data-bpmn-diagram="./bpmn/inclusive_gateway_scenario_4"></div>
+**Scenario 4: a waiting token is merged.** The parallel gateway creates two tokens. The first waits at `User Task 1`, the second reaches `Inclusive Gateway 2`. That gateway **does not trigger** until `User Task 1` is completed and the first token also arrives, because that token can still reach it. It then triggers once, and `User Task 2` is created **once**. According to the BPMN 2.0 specification the gateway should trigger twice, because both tokens pass the same sequence flow (`true`). In models like this, use an [exclusive gateway](./exclusive-gateway.md) in place of `Inclusive Gateway 1`.
 
-## Operaton Extensions
+<div data-bpmn-diagram="./bpmn/inclusive_gateway_scenario_4"></div>
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#executionlistener">operaton:executionListener</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      The <code>operaton:exclusive</code> attribute is only evaluated if the attribute
-      <code>operaton:asyncBefore</code> or <code>operaton:asyncAfter</code> is set to <code>true</code>
-    </td>
-  </tr>
-</table>
+## Operaton extensions
 
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority) |
+| Extension elements | [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:executionListener`](../custom-extensions/extension-elements.md#executionlistener) |
+| Constraints | `operaton:exclusive` is only evaluated if `operaton:asyncBefore` or `operaton:asyncAfter` is `true`. |
 
-## Additional Resources
+## Tips and pitfalls
 
-*   [Inclusive Gateways](https://camunda.com/bpmn/reference/#gateways-data-based-inclusive-gateways) in the [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/)
-*   [Conditional and Default Sequence Flows](../gateways/sequence-flow.md)
+- **Always model a default flow.** Without one, the process instance stops with an exception at the gateway when no condition is `true`.
+- **Merge with an inclusive gateway what you split with one.** A parallel gateway would wait for paths that were never started. An exclusive gateway would let every token pass and run the following steps several times.
+- **Keep the paths between split and merge simple.** The merge decision depends on which tokens can still reach the gateway, as the scenarios above show.
+- **Conditions are independent of each other.** Unlike at an exclusive gateway, every condition is evaluated and the order of the flows does not matter.
+
+## Related
+
+- [Sequence Flow](./sequence-flow.md): conditional and default flows
+- [Exclusive Gateway](./exclusive-gateway.md): exactly one path
+- [Parallel Gateway](./parallel-gateway.md): all paths, without conditions

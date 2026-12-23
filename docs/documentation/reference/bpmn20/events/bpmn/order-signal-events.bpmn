@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_productRecall" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:collaboration id="collaboration">
+    <bpmn:participant id="productManagement" name="Product management" processRef="productRecall" />
+    <bpmn:participant id="orderFulfilment" name="Order fulfilment" processRef="orderSignalEvents" />
+  </bpmn:collaboration>
+  <bpmn:process id="productRecall" isExecutable="false">
+    <bpmn:startEvent id="recallDecided" name="Recall decided">
+      <bpmn:outgoing>flowToBlock</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="blockProduct" name="Block product">
+      <bpmn:incoming>flowToBlock</bpmn:incoming>
+      <bpmn:outgoing>flowToRecalled</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="productRecalled" name="Product recalled">
+      <bpmn:incoming>flowToRecalled</bpmn:incoming>
+      <bpmn:signalEventDefinition id="productRecalled_def" />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flowToBlock" sourceRef="recallDecided" targetRef="blockProduct" />
+    <bpmn:sequenceFlow id="flowToRecalled" sourceRef="blockProduct" targetRef="productRecalled" />
+  </bpmn:process>
+  <bpmn:process id="orderSignalEvents" isExecutable="false">
+    <bpmn:startEvent id="orderReceived" name="Order received">
+      <bpmn:outgoing>flowToPack</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="packParcel" name="Pack parcel">
+      <bpmn:incoming>flowToPack</bpmn:incoming>
+      <bpmn:outgoing>flowToCompleted</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:boundaryEvent id="recallSignal" name="Product recalled" attachedToRef="packParcel">
+      <bpmn:outgoing>flowToRefund</bpmn:outgoing>
+      <bpmn:signalEventDefinition id="recallSignal_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="orderCompleted" name="Order completed">
+      <bpmn:incoming>flowToCompleted</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="refundPayment" name="Refund payment">
+      <bpmn:incoming>flowToRefund</bpmn:incoming>
+      <bpmn:outgoing>flowToCancelled</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="orderCancelled" name="Order cancelled">
+      <bpmn:incoming>flowToCancelled</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flowToPack" sourceRef="orderReceived" targetRef="packParcel" />
+    <bpmn:sequenceFlow id="flowToCompleted" sourceRef="packParcel" targetRef="orderCompleted" />
+    <bpmn:sequenceFlow id="flowToRefund" sourceRef="recallSignal" targetRef="refundPayment" />
+    <bpmn:sequenceFlow id="flowToCancelled" sourceRef="refundPayment" targetRef="orderCancelled" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="collaboration">
+      <bpmndi:BPMNShape id="productManagement_di" bpmnElement="productManagement" isHorizontal="true">
+        <dc:Bounds x="120" y="60" width="560" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderFulfilment_di" bpmnElement="orderFulfilment" isHorizontal="true">
+        <dc:Bounds x="120" y="220" width="560" height="270" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="recallDecided_di" bpmnElement="recallDecided">
+        <dc:Bounds x="192" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="169" y="155" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="blockProduct_di" bpmnElement="blockProduct">
+        <dc:Bounds x="280" y="90" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="productRecalled_di" bpmnElement="productRecalled">
+        <dc:Bounds x="432" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="404" y="155" width="93" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderReceived_di" bpmnElement="orderReceived">
+        <dc:Bounds x="192" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="169" y="325" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="packParcel_di" bpmnElement="packParcel">
+        <dc:Bounds x="280" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="recallSignal_di" bpmnElement="recallSignal">
+        <dc:Bounds x="332" y="322" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="246" y="365" width="86" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCompleted_di" bpmnElement="orderCompleted">
+        <dc:Bounds x="442" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="416" y="325" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="refundPayment_di" bpmnElement="refundPayment">
+        <dc:Bounds x="440" y="380" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCancelled_di" bpmnElement="orderCancelled">
+        <dc:Bounds x="592" y="402" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="566" y="445" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToBlock_di" bpmnElement="flowToBlock">
+        <di:waypoint x="228" y="130" /><di:waypoint x="280" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToRecalled_di" bpmnElement="flowToRecalled">
+        <di:waypoint x="380" y="130" /><di:waypoint x="432" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToPack_di" bpmnElement="flowToPack">
+        <di:waypoint x="228" y="300" /><di:waypoint x="280" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCompleted_di" bpmnElement="flowToCompleted">
+        <di:waypoint x="380" y="300" /><di:waypoint x="442" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToRefund_di" bpmnElement="flowToRefund">
+        <di:waypoint x="350" y="358" /><di:waypoint x="350" y="420" /><di:waypoint x="440" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCancelled_di" bpmnElement="flowToCancelled">
+        <di:waypoint x="540" y="420" /><di:waypoint x="592" y="420" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -2,404 +2,271 @@
 
 title: 'Call Activity'
 sidebar_position: 20
-
-menu:
-  main:
-    identifier: "bpmn-subprocess-call-activity"
-    parent: "bpmn-subprocess"
-    description: "Call a process from another process."
+description: "Call another process definition (or a CMMN case) from a process and wait until it has finished."
 
 ---
 
-BPMN 2.0 makes a distinction between an embedded subprocess and a call activity. From a conceptual point of view, both will call a subprocess when process execution arrives at the activity.
+![Call activity symbol](../../../../assets/documentation/reference/bpmn20/call_activity.svg)
 
-The difference is that the call activity references a process that is external to the process definition, whereas the subprocess is embedded within the original process definition. The main use case for the call activity is to have a reusable process definition that can be called from multiple other process definitions. Although not yet part of the BPMN specification, it is also possible to call a CMMN case definition.
+A **call activity** is an activity with a thick border that starts another, separately defined process and waits until that process has finished.
 
-When process execution arrives at the call activity, a new process instance is created, which is used to execute the subprocess, potentially creating parallel child executions as within a regular process. The main process instance waits until the subprocess is completely ended, and continues the original process afterwards.
+## When to use it
 
-<div data-bpmn-diagram="./bpmn/call-activity"></div>
+- The same process is needed in several other processes: *payment is used by orders, subscriptions and invoices*.
+- A part of the process has its own life cycle, is owned by another team, or is deployed independently.
+- You want the called process to appear as its own process instance in monitoring and history.
 
-A call activity is visualized the same way as a collapsed embedded subprocess, however with a thick border. Depending on the modeling tool, a call activity can also be expanded, but the default visualization is the collapsed representation.
+If the steps are only used in this one process, use an [embedded subprocess](./embedded-subprocess.md): it shares the variables of its parent and needs no mapping.
 
-A call activity is a regular activity that requires a calledElement which references a process definition by its key. In practice, this means that the id of the process is used in the calledElement:
+## Example
+
+<div data-bpmn-diagram="./bpmn/order-call-activity"></div>
+
+Collecting a payment is needed by more than one process, so it is modeled once as the process `paymentProcess`. The order process calls it with the call activity *Collect payment* and waits. When the payment process ends, the order continues with *Ship parcel*. Nothing is special about the called process definition: it can also be started on its own.
+
+## How the engine executes it
+
+1. A token (the marker for the current position of a process instance) arrives at the call activity.
+2. The engine resolves the process definition to call from `calledElement`, the [version binding](#calledelement-binding) and the [tenant id](#calledelement-tenant-id). This happens at runtime, so the called process can be deployed independently of the calling process.
+3. The engine creates a **new process instance** of that definition and copies the mapped [variables](#passing-variables) and the [business key](#passing-business-key) into it.
+4. The calling process instance waits at the call activity until the called process instance has ended completely.
+5. The engine copies the mapped output variables back, and the token leaves the call activity.
+
+## XML
+
+`calledElement` contains the key of the process definition to call, that is, the `id` of its `process` element:
 
 ```xml
-<callActivity id="callCheckCreditProcess" name="Check credit" calledElement="checkCreditProcess" />
+<callActivity id="collectPayment" name="Collect payment" calledElement="paymentProcess" />
 ```
 
-Note that the process definition of the subprocess is resolved at runtime. This means that the subprocess can be deployed independently from the calling process, if needed.
+`calledElement` also accepts an expression, for example `calledElement="${paymentProcessKey}"`.
 
+## Version binding {#calledelement-binding}
 
-## CalledElement Binding
+By default, the call activity calls the latest deployed version of the process definition. The optional attribute `operaton:calledElementBinding` changes that:
 
-In a call activity the `calledElement` attribute contains the process definition key as reference to the subprocess. This means that the latest process definition version of the subprocess is always called.
-To call another version of the subprocess it is possible to define the attributes `calledElementBinding`, `calledElementVersion`, and `calledElementVersionTag` in the call activity. These attributes are optional.
-
-CalledElementBinding has four different values:
-
-* latest: always call the latest process definition version (which is also the default behaviour if the attribute isn't defined)
-* deployment: if called process definition is part of the same deployment as the calling process definition, use the version from deployment
-* version: call a fixed version of the process definition, in this case `calledElementVersion` is required. The version number can either be specified in the BPMN XML or returned by an expression (see [custom extensions](../custom-extensions/extension-attributes.md#calledelementversion))
-* versionTag: call a fixed version tag of the process definition, in this case `calledElementVersionTag` is required. The version tag can either be specified in the BPMN XML or returned by an expression (see [custom extensions](../custom-extensions/extension-attributes.md#calledelementversiontag))
+| Value | Version that is called |
+|---|---|
+| `latest` | The latest version of the process definition. This is the default. |
+| `deployment` | The version that is part of the same deployment as the calling process definition, if the called process definition is part of that deployment. |
+| `version` | A fixed version. Requires [`operaton:calledElementVersion`](../custom-extensions/extension-attributes.md#calledelementversion), as a number or an expression. |
+| `versionTag` | The version with a fixed version tag. Requires [`operaton:calledElementVersionTag`](../custom-extensions/extension-attributes.md#calledelementversiontag), as a value or an expression. |
 
 ```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess"
-  operaton:calledElementBinding="latest|deployment|version"
-  operaton:calledElementVersion="17">
-</callActivity>
-```
-or
-```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess"
+<callActivity id="collectPayment" calledElement="paymentProcess"
+  operaton:calledElementBinding="version"
+  operaton:calledElementVersion="17" />
+
+<callActivity id="collectPayment" calledElement="paymentProcess"
   operaton:calledElementBinding="versionTag"
-  operaton:calledElementVersionTag="ver-tag-1.0.1">
-</callActivity>
+  operaton:calledElementVersionTag="ver-tag-1.0.1" />
 ```
 
-## CalledElement Tenant Id
+## Tenant id {#calledelement-tenant-id}
 
-When the call activity resolves the process definition to be called it must take multi tenancy into account.
+With multi-tenancy, the call activity must also decide in which tenant it looks for the process definition.
 
-### Default Tenant Resolution
-By default, the tenant id of the calling process definition is used to resolve the called process definition.
-That is, if the calling process definition has no tenant id, then the call activity resolves a process definition using the provided key, binding and without a tenant id (tenant id = null).
-If the calling process definition has a tenant id, a process definition with the provided key and the same tenant id is resolved.
+### Default tenant resolution
 
-Note that the tenant id of the calling process instance is not taken into account in the default behavior.
+By default, the engine uses the tenant id of the calling **process definition**:
 
-### Explicit Tenant Resolution
+- If the calling process definition has no tenant id, the engine resolves a process definition with the given key and binding and without a tenant id.
+- If the calling process definition has a tenant id, the engine resolves a process definition with the given key and the same tenant id.
 
-In some situations it may be useful to override this default behavior and specify the tenant id explicitly.
+The tenant id of the calling process instance is not taken into account.
 
-The `operaton:calledElementTenantId` attribute allows to explicitly specify a tenant id:
+### Explicit tenant resolution
+
+`operaton:calledElementTenantId` sets the tenant id explicitly, as a fixed value or as an expression:
 
 ```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess"
-  operaton:calledElementTenantId="TENANT_1">
-</callActivity>
+<callActivity id="collectPayment" calledElement="paymentProcess"
+  operaton:calledElementTenantId="TENANT_1" />
+
+<callActivity id="collectPayment" calledElement="paymentProcess"
+  operaton:calledElementTenantId="${ myBean.calculateTenantId(variable) }" />
 ```
 
-If the tenant id is not known at design time, an expression can be used as well:
+An expression can also select the tenant id of the calling process instance instead of the calling process definition:
 
 ```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess"
-  operaton:calledElementTenantId="${ myBean.calculateTenantId(variable) }">
-</callActivity>
+<callActivity id="collectPayment" calledElement="paymentProcess"
+  operaton:calledElementTenantId="${ execution.tenantId }" />
 ```
 
-An expression also allows using the tenant id of the calling process instance instead of the calling process definition:
+## Passing variables
+
+The called process instance has its own variables. Declare which variables are copied into it when it starts (`operaton:in`) and which are copied back when it ends (`operaton:out`):
 
 ```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess"
-  operaton:calledElementTenantId="${ execution.tenantId }">
-</callActivity>
-```
-
-
-## Passing Variables
-
-You can pass process variables to the subprocess and vice versa. The data is copied into the subprocess when it is started and copied back into the main process when it ends.
-
-```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess" >
+<callActivity id="collectPayment" calledElement="paymentProcess">
   <extensionElements>
-    <operaton:in source="someVariableInMainProcess" target="nameOfVariableInSubProcess" />
-    <operaton:out source="someVariableInSubProcss" target="nameOfVariableInMainProcess" />
+    <operaton:in source="amount" target="amountToCharge" />
+    <operaton:out source="transactionId" target="paymentTransactionId" />
   </extensionElements>
 </callActivity>
 ```
 
-By default, variables declared in `out` elements are set in the highest possible variable scope.
+By default, variables declared in `out` elements are set in the highest possible variable scope of the calling process instance.
 
-Furthermore, you can configure the call activity so that all process variables are passed to the subprocess and vice versa. The process variables have the same name in the main process as in the subprocess.
+To copy all process variables under their existing names:
 
 ```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess" >
-  <extensionElements>
-    <operaton:in variables="all" />
-    <operaton:out variables="all" />
-  </extensionElements>
-</callActivity>
+<operaton:in variables="all" />
+<operaton:out variables="all" />
 ```
 
-It is possible to use expressions here as well:
+To copy the result of an expression:
 
 ```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess" >
-  <extensionElements>
-    <operaton:in sourceExpression="${x+5}" target="y" />
-    <operaton:out sourceExpression="${y+5}" target="z" />
-  </extensionElements>
-</callActivity>
+<operaton:in sourceExpression="${x+5}" target="y" />
+<operaton:out sourceExpression="${y+5}" target="z" />
 ```
 
-So in the end `z = y+5 = x+5+5` holds.
+In the end, `z = y+5 = x+5+5`.
 
-Source expressions are evaluated in the context of the called process instance. That means, in cases where calling and called process definitions belong to different process applications, context like Java classes, Spring or CDI beans is resolved from the process application the called process definition belongs to.
+Source expressions are evaluated in the context of the called process instance. If the calling and the called process definition belong to different process applications, context such as Java classes and Spring or CDI beans is resolved from the process application of the called process definition.
 
-### Variable Output on BPMN Error Event
+### Variable output on BPMN error event
 
-When a BPMN error event from a called process instance is caught in the calling process instance, the output variable mappings are executed as well. Depending on the BPMN models, this requires output parameters to tolerate `null` values for variables that do not exist in the called instance when the error is propagated.
+When a BPMN error thrown in the called process instance is caught in the calling process instance, the output mappings are executed as well. Variables that do not exist in the called instance at that moment are `null`, so the output mappings must tolerate `null` values.
 
-### Combination with Input/Output parameters
+### Combination with input/output parameters
 
-Call activities can be combined with [Input/Output parameters](../../../user-guide/process-engine/variables.md#inputoutput-variable-mapping) as well. This allows for an even more flexible mapping of variables into the called process. In order to only map variables that are declared in the `inputOutput` mapping, the attribute `local` can be used. Consider the following XML:
+A call activity can also have [input/output parameters](../../../user-guide/process-engine/variables.md#inputoutput-variable-mapping). With the attribute `local="true"`, only the variables declared there are mapped:
 
 ```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess" >
+<callActivity id="collectPayment" calledElement="paymentProcess">
   <extensionElements>
-    <!-- Input/Output parameters -->
     <operaton:inputOutput>
-      <operaton:inputParameter name="var1">
+      <operaton:inputParameter name="amountToCharge">
         <operaton:script scriptFormat="groovy">
           <![CDATA[
-            sum = a + b + c
+            sum = amount + shippingCost
           ]]>
         </operaton:script>
       </operaton:inputParameter>
-      <operaton:inputParameter name="var2"></operaton:inputParameter>
+      <operaton:inputParameter name="currency">EUR</operaton:inputParameter>
     </operaton:inputOutput>
 
-    <!-- Mapping to called instance -->
+    <!-- Mapping to the called instance -->
     <operaton:in variables="all" local="true" />
   </extensionElements>
 </callActivity>
 ```
 
-Setting `local="true"` means that all local variables of the execution executing the call activity are mapped into the called process instance. These are exactly the variables that are declared as input parameters.
+`local="true"` on `operaton:in` maps all local variables of the execution that executes the call activity into the called process instance. These are exactly the variables declared as input parameters.
 
-The same can be done with output parameters:
+The same works for the way back:
 
 ```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess" >
+<callActivity id="collectPayment" calledElement="paymentProcess">
   <extensionElements>
-    <!-- Input/Output parameters -->
     <operaton:inputOutput>
-      <operaton:outputParameter name="var1">
-        <operaton:script scriptFormat="groovy">
-          <![CDATA[
-            sum = a + b + c
-          ]]>
-        </operaton:script>
-      </operaton:outputParameter>
-      <operaton:outputParameter name="var2"></operaton:outputParameter>
+      <operaton:outputParameter name="paymentTransactionId">${transactionId}</operaton:outputParameter>
     </operaton:inputOutput>
 
-    <!-- Mapping from called instance -->
+    <!-- Mapping from the called instance -->
     <operaton:out variables="all" local="true" />
   </extensionElements>
 </callActivity>
 ```
 
-When the called process instance ends, due to `local="true"` in the `operaton:out` parameter all variables are mapped to local variables of the execution executing the call activity. These variables can be mapped to process instance variables by using an output mapping. Any variable that is not declared by a `operaton:outputParameter` element will not be available anymore after the call activity ends.
+`local="true"` on `operaton:out` maps all variables of the called process instance to local variables of the execution that executes the call activity. The output parameters then map them to process instance variables. A variable that is not declared by an `operaton:outputParameter` is no longer available after the call activity ends.
 
+### Delegation of variable mapping
 
-### Delegation of Variable Mapping
+The mapping of input and output variables can also be done in Java code. Implement the [`DelegateVariableMapping`](../../../user-guide/process-engine/delegation-code.md#delegate-variable-mapping) interface and reference the implementation in one of two ways.
 
-The mapping of input and output variables can also be delegated. This means the passing of input or/and output variables can be done in Java code.
-For this the [Delegate Variable Mapping](../../../user-guide/process-engine/delegation-code.md#delegate-variable-mapping) interface must be implemented.
+#### Delegate variable mapping via reference {#delegate-variable-mapping-via-reference}
 
-There are two possible ways to use delegation for variable mapping.
-
-### Delegate Variable Mapping via Reference
-
-The first one is to set the Operaton extension property `variableMappingClass` and reference the implementation of the `DelegateVariableMapping` interface via the whole class name.
-
+`operaton:variableMappingClass` contains the fully qualified class name of the implementation:
 
 ```xml
- <process id="callSimpleSubProcess">
-
-    <startEvent id="theStart" />
-
-    <sequenceFlow id="flow1" sourceRef="theStart" targetRef="callSubProcess" />
-
-    <callActivity id="callSubProcess" calledElement="simpleSubProcess" operaton:variableMappingClass="org.operaton.bpm.example.bpm.callactivity.DelegatedVarMapping"/>
-
-    <sequenceFlow id="flow3" sourceRef="callSubProcess" targetRef="taskAfterSubProcess" />
-
-    <userTask id="taskAfterSubProcess" name="Task after subprocess" />
-
-    <sequenceFlow id="flow4" sourceRef="taskAfterSubProcess" targetRef="theEnd" />
-
-    <endEvent id="theEnd" />
-
-  </process>
+<callActivity id="collectPayment" calledElement="paymentProcess"
+  operaton:variableMappingClass="org.example.PaymentVariableMapping" />
 ```
 
-### Delegate Variable Mapping via Expression
+#### Delegate variable mapping via expression {#delegate-variable-mapping-via-expression}
 
-The second one is to set the Operaton extension property `variableMappingDelegateExpression` with an expression.
-This allows to specify an expression that resolves to an object implementing the `DelegateVariableMapping` interface.
+`operaton:variableMappingDelegateExpression` contains an expression that resolves to an object implementing the interface:
 
 ```xml
-  <process id="callSimpleSubProcess">
-
-    <startEvent id="theStart" />
-
-    <sequenceFlow id="flow1" sourceRef="theStart" targetRef="callSubProcess" />
-
-    <callActivity id="callSubProcess" calledElement="simpleSubProcess" operaton:variableMappingDelegateExpression="${expr}"/>
-
-    <sequenceFlow id="flow3" sourceRef="callSubProcess" targetRef="taskAfterSubProcess" />
-
-    <userTask id="taskAfterSubProcess" name="Task after subprocess" />
-
-    <sequenceFlow id="flow4" sourceRef="taskAfterSubProcess" targetRef="theEnd" />
-
-    <endEvent id="theEnd" />
-
-  </process>
+<callActivity id="collectPayment" calledElement="paymentProcess"
+  operaton:variableMappingDelegateExpression="${paymentVariableMapping}" />
 ```
-See [Delegate Variable Mapping](../../../user-guide/process-engine/delegation-code.md#delegate-variable-mapping) for further information of implementing the interface.
 
-## Passing Business Key
+## Passing business key
 
-You can pass the business key to the subprocess. The data is copied into the subprocess when it is started. You can not give back the business key to the parent process because the business key is not changeable.
+You can pass the business key to the called process instance. It is copied when the called instance starts. It cannot be passed back, because a business key cannot be changed.
 
 ```xml
-<callActivity id="callSubProcess" calledElement="checkCreditProcess" >
+<callActivity id="collectPayment" calledElement="paymentProcess">
   <extensionElements>
     <operaton:in businessKey="#{execution.processBusinessKey}" />
   </extensionElements>
 </callActivity>
 ```
 
+## Create a case instance
 
-## Example
+A call activity can also create a CMMN case instance as a subordinate of the process instance. This is an Operaton feature and not part of the BPMN specification. Use the attribute `operaton:caseRef` instead of `calledElement` to reference the case definition by its key. The call activity completes as soon as the case instance reaches the state `COMPLETED` for the first time.
 
-The following process diagram shows a simple handling of an order. Since, for example, the billing could be common to many other processes, it is modeled as a call activity.
+### Case binding
 
-<div data-bpmn-diagram="./bpmn/call-activity"></div>
+By default, the latest version of the case definition is called. The optional attribute `operaton:caseBinding` changes that:
 
-The XML looks as follows:
-
-```xml
-<startEvent id="theStart" />
-<sequenceFlow id="flow1" sourceRef="theStart" targetRef="shipping" />
-
-<callActivity id="shipping" name="Shipping" calledElement="shippingProcess" />
-<sequenceFlow id="flow2" sourceRef="shipping" targetRef="billing" />
-
-<callActivity id="billing" name="Billing" calledElement="billingProcess" />
-<sequenceFlow id="flow3" sourceRef="billing" targetRef="end" />
-
-<endEvent id="end" />
-```
-
-There is nothing special about the process definition of the subprocess. It could also be used without being called from another process.
-
-## Create a Case Instance
-
-A call activity can also be used to create a new CMMN case instance as a subordinate of the corresponding process instance. The call activity completes as soon as the created case instance reaches the state `COMPLETED` for the first time. In contrast to calling a BPMN process, the attribute `caseRef` instead of the attribute `calledElement` must be used to reference a case definition by its key. This means that the latest case definition version is always called.
-
-### Case Binding
-
-To call another version of a case definition it is possible to define the attributes `caseBinding` and `caseVersion` in the call activity. Both attributes are optional.
-
-CaseBinding has three different values:
-
-*   latest: always call the latest case definition version (which is also the default behaviour if the attribute isn't defined)
-*   deployment: if called case  definition is part of the same deployment as the calling process definition, use the version from deployment
-*   version: call a fixed version of the case definition, in this case `caseVersion` is required
+| Value | Version that is called |
+|---|---|
+| `latest` | The latest version of the case definition. This is the default. |
+| `deployment` | The version that is part of the same deployment as the calling process definition, if the case definition is part of that deployment. |
+| `version` | A fixed version. Requires `operaton:caseVersion`. |
 
 ```xml
-<callActivity id="callSubProcess" operaton:caseRef="checkCreditCase"
-  operaton:caseBinding="latest|deployment|version"
-  operaton:caseVersion="17">
-</callActivity>
+<callActivity id="reviewComplaint" operaton:caseRef="complaintCase"
+  operaton:caseBinding="version"
+  operaton:caseVersion="17" />
 ```
 
-### Case Tenant Id
+### Case tenant id
 
-The call activity must take multi tenancy into account when resolving the case definition to be called.
-
-The [default behavior](#default-tenant-resolution) is the same as when resolving BPMN Process Definitions (i.e., the tenant id of the calling process definition is used to resolve the called case definition.)
-
-In order to override the default behavior, the tenant id for resolving the called case definition can be specified explicitly using the `operaton:caseTenantId` attribute:
+The [default tenant resolution](#default-tenant-resolution) is the same as for process definitions: the tenant id of the calling process definition is used to resolve the case definition. `operaton:caseTenantId` overrides it, with a fixed value or an expression:
 
 ```xml
-<callActivity id="callSubProcess" operaton:caseRef="checkCreditCase"
-  operaton:caseTenantId="TENANT_1">
-</callActivity>
+<callActivity id="reviewComplaint" operaton:caseRef="complaintCase"
+  operaton:caseTenantId="TENANT_1" />
+
+<callActivity id="reviewComplaint" operaton:caseRef="complaintCase"
+  operaton:caseTenantId="${ myBean.calculateTenantId(variable) }" />
 ```
 
-If the tenant id is not known at design time, an expression can be used as well:
+An expression can also select the tenant id of the calling process instance instead of the calling process definition:
 
 ```xml
-<callActivity id="callSubProcess" operaton:caseRef="checkCreditCase"
-  operaton:caseTenantId="${ myBean.calculateTenantId(variable) }">
-</callActivity>
+<callActivity id="reviewComplaint" operaton:caseRef="complaintCase"
+  operaton:caseTenantId="${ execution.tenantId }" />
 ```
 
-An expression also allows using the tenant id of the calling process instance instead of the calling process definition:
+## Operaton extensions
 
-```xml
-<callActivity id="callSubProcess" operaton:caseRef="checkCreditCase"
-  operaton:caseTenantId="${ execution.tenantId }">
-</callActivity>
-```
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:calledElementBinding`](../custom-extensions/extension-attributes.md#calledelementbinding), [`operaton:calledElementVersion`](../custom-extensions/extension-attributes.md#calledelementversion), [`operaton:calledElementVersionTag`](../custom-extensions/extension-attributes.md#calledelementversiontag), [`operaton:calledElementTenantId`](../custom-extensions/extension-attributes.md#calledelementtenantid), [`operaton:caseBinding`](../custom-extensions/extension-attributes.md#casebinding), [`operaton:caseRef`](../custom-extensions/extension-attributes.md#caseref), [`operaton:caseVersion`](../custom-extensions/extension-attributes.md#caseversion), [`operaton:caseTenantId`](../custom-extensions/extension-attributes.md#casetenantid), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority), [`operaton:variableMappingClass`](../custom-extensions/extension-attributes.md#variablemappingclass), [`operaton:variableMappingDelegateExpression`](../custom-extensions/extension-attributes.md#variablemappingdelegateexpression) |
+| Extension elements | [`operaton:in`](../custom-extensions/extension-elements.md#in), [`operaton:out`](../custom-extensions/extension-elements.md#out), [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput), [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle) |
+| Constraints | `operaton:exclusive` is only evaluated if `operaton:asyncBefore` or `operaton:asyncAfter` is `true`.<br/>`operaton:calledElementVersion` should only be set if `operaton:calledElementBinding` equals `version`.<br/>`calledElement` cannot be used in combination with `operaton:caseRef` and vice versa.<br/>`operaton:caseVersion` should only be set if `operaton:caseBinding` equals `version`. |
 
-## Operaton Extensions
+## Tips and pitfalls
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#calledelementbinding">operaton:calledElementBinding</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#calledelementversion">operaton:calledElementVersion</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#calledelementversiontag">operaton:calledElementVersionTag</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#calledelementtenantid">operaton:calledElementTenantId</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#casebinding">operaton:caseBinding</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#caseref">operaton:caseRef</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#caseversion">operaton:caseVersion</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#casetenantid">operaton:caseTenantId</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#variablemappingclass">operaton:variableMappingClass</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#variablemappingdelegateexpression">operaton:variableMappingDelegateExpression</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#in">operaton:in</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#out">operaton:out</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      The <code>operaton:exclusive</code> attribute is only evaluated if the attribute
-      <code>operaton:asyncBefore</code> or <code>operaton:asyncAfter</code> is set to <code>true</code>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:calledElementVersion</code> should only be set if
-      the attribute <code>operaton:calledElementBinding</code> equals <code>version</code>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>calledElement</code> cannot be used in combination
-      with the attribute <code>operaton:caseRef</code> and vice versa.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:caseVersion</code> should only be set if
-      the attribute <code>operaton:caseBinding</code> equals <code>version</code>
-    </td>
-  </tr>
-</table>
+- **Variables are not shared.** The called process instance only sees what `operaton:in` passes, and the calling instance only gets back what `operaton:out` declares.
+- **Map only what is needed.** `variables="all"` is convenient, but it couples both processes and copies every variable, including large ones.
+- **Choose the binding deliberately.** With `latest`, a new deployment of the called process affects every calling process the next time the call activity is reached. Use `deployment` to keep both definitions in step.
+- **Pass the business key.** It makes it easy to find the calling and the called process instance of the same order.
+- **Make output mappings tolerate `null`.** They also run when a BPMN error from the called process is caught in the calling process.
 
-## Additional Resources
+## Related
 
-*   [Call Activity](https://camunda.com/bpmn/reference/#activities-call-activity) in the [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/)
+- [Embedded Subprocess](./embedded-subprocess.md): group steps without a separate process definition
+- [Error Events](../events/error-events.md): catch errors of the called process with a boundary event
+- [Delegate Variable Mapping](../../../user-guide/process-engine/delegation-code.md#delegate-variable-mapping): implement the mapping in Java
+- [`operaton:in`](../custom-extensions/extension-elements.md#in) and [`operaton:out`](../custom-extensions/extension-elements.md#out): all mapping attributes

@@ -21,10 +21,8 @@ Business Process Model and Notation (BPMN) is a standard for Workflow and Proces
 Operaton supports the 2.0 version of BPMN.
 
 * Getting started implementing BPMN Processes: [Quick Start (Java / JS)]
-* Getting to Know BPMN as a Modeling Language: [BPMN Modeling Tutorial]
-* Modeling BPMN: [BPMN Modeling Reference]
+* Getting to know BPMN and looking up its elements: [BPMN 2.0 Reference]
 * Tool for modeling BPMN: [BPMN Modeler][modelers]
-* Implementing BPMN Processes: [BPMN Implementation Reference]
 * Executing BPMN: [Process Engine]
 
 ## CMMN
@@ -49,10 +47,8 @@ Operaton supports the 1.1 version of DMN.
 
 [OMG]: http://www.omg.org/
 [modelers]: ../modeling-bpmn/index.md
-[BPMN Modeling Tutorial]: https://camunda.com/bpmn/
-[BPMN Modeling Reference]: https://camunda.com/bpmn/reference/
 [Quick Start (Java / JS)]: /docs/get-started/quick-start/
-[BPMN Implementation Reference]: ../reference/bpmn20/index.md
+[BPMN 2.0 Reference]: ../reference/bpmn20/index.md
 [CMMN Implementation Reference]: ../reference/cmmn11/index.md
 [DMN Getting Started]: /docs/get-started/dmn/
 [DMN Implementation Reference]: ../reference/dmn/index.md

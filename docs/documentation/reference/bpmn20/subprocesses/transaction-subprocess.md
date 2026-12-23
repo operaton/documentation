@@ -2,98 +2,96 @@
 
 title: 'Transaction Subprocess'
 sidebar_position: 40
-
-menu:
-  main:
-    identifier: "bpmn-subprocess-transaction-subprocess"
-    parent: "bpmn-subprocess"
-    description: "Model Business Transactions."
+description: "Group activities into a business transaction that either succeeds as a whole or is undone by compensation."
 
 ---
 
+![Transaction symbol](../../../../assets/documentation/reference/bpmn20/transaction.svg)
 
-A transaction subprocess is an embedded subprocess which can be used to group multiple activities to a transaction. A transaction is a logical unit of work which allows grouping of a set of individual activities, so that they either succeed or fail collectively.
+A **transaction** is an embedded subprocess with a double border whose activities form one unit of work: either all of them succeed, or the ones that already succeeded are undone by **compensation** (an activity that reverses the effect of another activity).
 
-A transaction can have three possible outcomes:
+## When to use it
 
-*   A transaction is successful if it is neither canceled nor terminated by a hazard. If a transaction subprocess is successful, it is left using the outgoing sequenceflow(s). A successful transaction might be compensated if a compensation event is thrown later in the process.<br/>
+- Several steps in different systems must succeed together: *reserve the items and charge the credit card*.
+- A step that already completed must be undone when a later step fails.
+- The work runs too long for a database transaction, for example because it contains a user task or waits for a message.
 
-    Note: just as "ordinary" embedded subprocesses, a transaction subprocess may be compensated after successful completion using an intermediate throwing compensation event.
+A transaction is not a database transaction; see [Not an ACID transaction](#not-an-acid-transaction). If no step needs to be undone, use an [embedded subprocess](./embedded-subprocess.md) with an [error boundary event](../events/error-events.md).
 
-*   A transaction is canceled if an execution reaches the cancel end event. In that case, all executions are terminated and removed. A single remaining execution is then set to the cancel boundary event, which triggers compensation. After compensation is completed, the transaction subprocess is left, using the outgoing sequence flow(s) of the cancel boundary event.
+## Example
 
-*   A transaction is ended by a hazard if an error event is thrown which is not caught within the scope of the transaction subprocess. (This also applies if the error is caught on the boundary of the transaction subprocess.) In this case, compensation is not performed.
+<div data-bpmn-diagram="./bpmn/order-transaction"></div>
 
-The following diagram illustrates the three different outcomes:
+*Place order* reserves the items and charges the credit card. If the card is declined, the token reaches the cancel end event *Payment failed*. The engine then compensates *Reserve items* by running *Release items*, and the process continues through the cancel boundary event to *Order cancelled*. If both steps succeed, the process continues to *Order placed*.
 
-<div data-bpmn-diagram="./bpmn/business-transaction"></div>
+## How the engine executes it
 
-A transaction subprocess is represented in xml using the transaction element:
+A transaction runs like an [embedded subprocess](./embedded-subprocess.md). It has three possible outcomes:
+
+- **Success.** The transaction is neither cancelled nor ended by a hazard. The token leaves on the outgoing sequence flow. Like any embedded subprocess, a successful transaction can still be compensated later by a [compensation throw event](../events/cancel-and-compensation-events.md).
+- **Cancel.** A token reaches a [cancel end event](../events/cancel-and-compensation-events.md). The engine removes all tokens inside the transaction and moves one remaining token to the cancel boundary event, which triggers compensation: for every activity that completed successfully and has a compensation handler, the handler runs. After compensation has finished, the token leaves on the outgoing sequence flow of the cancel boundary event.
+- **Hazard.** An error is thrown that is not caught inside the transaction. This includes an error caught by an error boundary event on the transaction itself. The transaction ends and compensation is **not** performed.
+
+The engine checks at deployment that a cancel end event is only used inside a transaction, that a cancel boundary event is only attached to a transaction, and that a transaction has at most one cancel boundary event.
+
+## XML
 
 ```xml
-<transaction id="myTransaction" >
-  <!-- ... -->
+<transaction id="placeOrder" name="Place order">
+  <!-- start event, activities, compensation handlers, cancel end event ... -->
 </transaction>
+
+<boundaryEvent id="orderCancelledBoundary" attachedToRef="placeOrder">
+  <cancelEventDefinition />
+</boundaryEvent>
 ```
 
-:::note[Relation to ACID Transactions]
-It is important not to confuse the BPMN transaction subprocess with technical (ACID) transactions. The BPMN transaction subprocess is not a way to scope technical transactions. To understand transaction management in Operaton, read the <a href="/docs/documentation/user-guide/process-engine/transactions-in-processes">Transactions in Processes</a> section of the <a href="/docs/documentation/user-guide/">User Guide</a>.
+## Not an ACID transaction
+
+A BPMN transaction does not scope a technical (ACID) database transaction. To learn how the engine uses database transactions, read [Transactions in Processes](../../../user-guide/process-engine/transactions-in-processes.md). The differences:
+
+- **Duration.** An ACID transaction is short. A BPMN transaction can take hours, days or months, for example when it contains a user task or waits for a business event.
+- **It spans many ACID transactions.** A technical transaction cannot stay open for the duration of a business activity.
+- **No isolation.** Intermediate states are visible to others. After *Reserve items* and before *Charge credit card*, the items are reserved but not paid, and other customers already see the reduced stock.
+- **No rollback.** Some of the ACID transactions are already committed when the BPMN transaction is cancelled. They cannot be rolled back.
+
+You deal with this in a domain-specific way:
+
+- Rollback is replaced by compensation. On cancel, every successfully completed activity with a compensation handler is compensated.
+- Missing isolation is handled by the business. A shop can accept a certain amount of overbooking, for example.
+- A hazard ends the transaction without compensation. A reservation can then exist for which payment was never attempted. The reserving system needs its own rule for that, for example a reservation that expires after a maximum time.
+
+:::warning[Current limitation]
+The BPMN specification requires the engine to react to events of an underlying transaction protocol and, for example, to cancel the BPMN transaction when that protocol signals a cancel. As an embeddable engine, Operaton does not support this.
 :::
 
-A BPMN transaction differs from a technical transaction in the following ways:
+### Consistency
 
-*   While an ACID transaction is typically short lived, a BPMN transaction may take hours, days or even months to complete. (Consider a case where one of the activities grouped by a transaction is a user task; typically, people have longer response times than applications. Or, in another situation, a BPMN transaction might wait for some business event to occur, like the fact that a particular order has been fulfilled.) Such operations usually take considerably longer to complete than updating a record in a database or storing a message using a transactional queue.
+A BPMN transaction guarantees consistency in this sense: either all activities complete, or the effects of the completed ones are compensated. In Operaton this model sits on top of the normal execution model: the engine executes processes in ACID transactions and handles concurrency with [optimistic locking](../../../user-guide/process-engine/transactions-in-processes.md#optimistic-locking). BPMN error, cancel and compensation events are built on the same mechanism. Consequences:
 
-*   Because it is impossible to scope a technical transaction to the duration of a business activity, a BPMN transaction typically spans multiple ACID transactions.
+- A cancel end event only triggers compensation if the token actually reaches it. If a service task before it throws an undeclared exception, the cancel end event is not reached.
+- The effects of a compensation handler are not committed if another participant sets the underlying ACID transaction to rollback-only.
+- If two parallel tokens reach a cancel end event at the same time, compensation can be triggered twice and one of them fails with an optimistic locking exception.
 
-*   Since a BPMN transaction spans multiple ACID transactions, we lose ACID properties. Consider the example given above. Let's assume the "book hotel" and the "charge credit card" operations are performed in separate ACID transactions. Let's also assume that the "book hotel" activity is successful. Now we have an intermediate inconsistent state because we have performed a hotel booking but have not yet charged the credit card. Now, in an ACID transaction, we would also perform different operations sequentially and therefore also have an intermediate inconsistent state. What is different here is that the inconsistent state is visible outside of the scope of the transaction. For example, if the reservations are made using an external booking service, other parties using the same booking service might already see that the hotel is booked. This means that when implementing business transactions, we completely lose the isolation property (granted, we usually also relax isolation when working with ACID transactions to allow for higher levels of concurrency, but there we have fine grained control and intermediate inconsistencies are only present for very short periods of time).
+The same rules apply as for any other process: design the transaction with the optimistic, transactional execution model in mind.
 
-*   A BPMN business transaction can also not be rolled back in the traditional sense. As it spans multiple ACID transactions, some of these ACID transactions might already be committed at the time the BPMN transaction is canceled. At that point they cannot be rolled back anymore.
+## Operaton extensions
 
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority) |
+| Extension elements | [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | `operaton:exclusive` is only evaluated if `operaton:asyncBefore` or `operaton:asyncAfter` is `true`. |
 
-Since BPMN transactions are long-running in nature, the lack of isolation and a rollback mechanism needs to be dealt with differently. In practice there is usually no better solution than to deal with these problems in a domain specific way:
+## Tips and pitfalls
 
-*   The rollback is performed using compensation. If a cancel event is thrown in the scope of a transaction, the effects of all activities that executed successfully and have a compensation handler are compensated.
-*   The lack of isolation is also often dealt with by using domain specific solutions. For instance, in the example above, a hotel room might appear to be booked to a second customer before we have actually made sure that the first customer can pay for it. Since this might be undesirable from a business perspective, a booking service might have chosen to allow for a certain amount of overbooking.
-* In addition, since the transaction can be aborted in case of a hazard, the booking service has to deal with the situation where a hotel room is booked but payment is never attempted (since the transaction was aborted). In that case, the booking service might choose a strategy where a hotel room is reserved for a maximum period of time and, if payment is not received by then, the booking is canceled.
+- **Model a compensation handler for every step that changes something.** Steps without a handler are not undone.
+- **Use a cancel end event to trigger compensation, not an error.** An error that leaves the transaction is a hazard, and nothing is compensated.
+- **Compensation is ordinary work.** A handler can fail or take time like any other activity. Make it safe to repeat.
+- **Do not expect isolation.** Other processes and systems see intermediate results while the transaction runs.
 
-To sum it up: while ACID transactions offer a generic solution to such problems (rollback, isolation levels and heuristic outcomes), we need to find domain specific solutions to these problems when implementing business transactions.
+## Related
 
-:::warning[Current Limitations]
-The BPMN specification requires that the process engine reacts to events issued by the underlying transaction protocol and, in case a transaction is canceled, if a cancel event occurs, in the underlying protocol. As an embeddable engine, the Operaton engine currently does not support this. (For some ramifications of this, see the paragraph on consistency below.)
-:::
-
-Consistency on top of ACID transactions and optimistic concurrency: A BPMN transaction guarantees consistency in the sense that either all activities complete successfully, or, if some activity cannot be performed, the effects of all other successful activities are compensated. So either way, we end up in a consistent state. However, it is important to recognize that in Operaton, the consistency model for BPMN transactions is superposed on top of the consistency model for process execution. The Operaton engine executes processes in a transactional way. Concurrency is addressed using optimistic locking. In the engine BPMN error, cancel and compensation events are built on top of the same ACID transactions and optimistic locking. For example, a cancel end event can only trigger compensation if it is actually reached. It is not reached if some undeclared exception is thrown by a service task before. The effects of a compensation handler cannot be committed if some other participant in the underlying ACID transaction sets the transaction to the state rollback-only. Also, when two concurrent executions reach a cancel end event, compensation might be triggered twice and fail with an optimistic locking exception. All of this is to say that when implementing BPMN transactions in the core engine, the same set of rules apply as when implementing "ordinary" processes and subprocesses. So, to effectively guarantee consistency, it is important to implement processes in a way that takes the optimistic, transactional execution model into consideration. For further information, see the documentation on [optimistic locking](../../../user-guide/process-engine/transactions-in-processes.md#optimistic-locking).
-
-## Operaton Extensions
-
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      The <code>operaton:exclusive</code> attribute is only evaluated if the attribute
-      <code>operaton:asyncBefore</code> or <code>operaton:asyncAfter</code> is set to <code>true</code>
-    </td>
-  </tr>
-</table>
-
-
-## Additional Resources
-
-*   [Transactions in Processes](../../../user-guide/process-engine/transactions-in-processes.md)
+- [Cancel and Compensation Events](../events/cancel-and-compensation-events.md): cancel end event, cancel boundary event, compensation
+- [Embedded Subprocess](./embedded-subprocess.md): the behavior a transaction builds on
+- [Transactions in Processes](../../../user-guide/process-engine/transactions-in-processes.md): how the engine uses database transactions

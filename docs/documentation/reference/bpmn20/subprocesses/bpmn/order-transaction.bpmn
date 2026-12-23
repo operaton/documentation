@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_orderTransaction" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderTransaction" name="Order: transaction" isExecutable="false">
+    <bpmn:startEvent id="orderReceived" name="Order received" />
+    <bpmn:transaction id="placeOrder" name="Place order">
+      <bpmn:startEvent id="placeOrderStarted" />
+      <bpmn:task id="reserveItems" name="Reserve items" />
+      <bpmn:task id="chargeCreditCard" name="Charge credit card" />
+      <bpmn:endEvent id="placeOrderDone" />
+      <bpmn:boundaryEvent id="undoReservation" attachedToRef="reserveItems">
+        <bpmn:compensateEventDefinition id="undoReservation_def" />
+      </bpmn:boundaryEvent>
+      <bpmn:task id="releaseItems" name="Release items" isForCompensation="true" />
+      <bpmn:boundaryEvent id="cardDeclined" name="Card declined" attachedToRef="chargeCreditCard">
+        <bpmn:errorEventDefinition id="cardDeclined_def" />
+      </bpmn:boundaryEvent>
+      <bpmn:endEvent id="paymentFailed" name="Payment failed">
+        <bpmn:cancelEventDefinition id="paymentFailed_def" />
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="flowToReserve" sourceRef="placeOrderStarted" targetRef="reserveItems" />
+      <bpmn:sequenceFlow id="flowToCharge" sourceRef="reserveItems" targetRef="chargeCreditCard" />
+      <bpmn:sequenceFlow id="flowToDone" sourceRef="chargeCreditCard" targetRef="placeOrderDone" />
+      <bpmn:sequenceFlow id="flowToFailed" sourceRef="cardDeclined" targetRef="paymentFailed" />
+      <bpmn:association id="assocRelease" associationDirection="One" sourceRef="undoReservation" targetRef="releaseItems" />
+    </bpmn:transaction>
+    <bpmn:boundaryEvent id="orderCancelledBoundary" attachedToRef="placeOrder">
+      <bpmn:cancelEventDefinition id="orderCancelledBoundary_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="orderPlaced" name="Order placed" />
+    <bpmn:endEvent id="orderCancelled" name="Order cancelled" />
+    <bpmn:sequenceFlow id="flowToPlace" sourceRef="orderReceived" targetRef="placeOrder" />
+    <bpmn:sequenceFlow id="flowToPlaced" sourceRef="placeOrder" targetRef="orderPlaced" />
+    <bpmn:sequenceFlow id="flowToCancelled" sourceRef="orderCancelledBoundary" targetRef="orderCancelled" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderTransaction">
+      <bpmndi:BPMNShape id="orderReceived_di" bpmnElement="orderReceived">
+        <dc:Bounds x="152" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="129" y="245" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="placeOrder_di" bpmnElement="placeOrder" isExpanded="true">
+        <dc:Bounds x="240" y="80" width="540" height="330" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="placeOrderStarted_di" bpmnElement="placeOrderStarted">
+        <dc:Bounds x="280" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reserveItems_di" bpmnElement="reserveItems">
+        <dc:Bounds x="360" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="chargeCreditCard_di" bpmnElement="chargeCreditCard">
+        <dc:Bounds x="520" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="placeOrderDone_di" bpmnElement="placeOrderDone">
+        <dc:Bounds x="692" y="202" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="undoReservation_di" bpmnElement="undoReservation">
+        <dc:Bounds x="392" y="242" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="releaseItems_di" bpmnElement="releaseItems">
+        <dc:Bounds x="360" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="cardDeclined_di" bpmnElement="cardDeclined">
+        <dc:Bounds x="552" y="242" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="592" y="270" width="76" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="paymentFailed_di" bpmnElement="paymentFailed">
+        <dc:Bounds x="692" y="332" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="669" y="375" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCancelledBoundary_di" bpmnElement="orderCancelledBoundary">
+        <dc:Bounds x="762" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderPlaced_di" bpmnElement="orderPlaced">
+        <dc:Bounds x="852" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="835" y="245" width="71" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCancelled_di" bpmnElement="orderCancelled">
+        <dc:Bounds x="852" y="332" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="826" y="375" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToReserve_di" bpmnElement="flowToReserve">
+        <di:waypoint x="316" y="220" /><di:waypoint x="360" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCharge_di" bpmnElement="flowToCharge">
+        <di:waypoint x="460" y="220" /><di:waypoint x="520" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToDone_di" bpmnElement="flowToDone">
+        <di:waypoint x="620" y="220" /><di:waypoint x="692" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToFailed_di" bpmnElement="flowToFailed">
+        <di:waypoint x="570" y="278" /><di:waypoint x="570" y="350" /><di:waypoint x="692" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="assocRelease_di" bpmnElement="assocRelease">
+        <di:waypoint x="410" y="278" /><di:waypoint x="410" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToPlace_di" bpmnElement="flowToPlace">
+        <di:waypoint x="188" y="220" /><di:waypoint x="240" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToPlaced_di" bpmnElement="flowToPlaced">
+        <di:waypoint x="780" y="220" /><di:waypoint x="852" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCancelled_di" bpmnElement="flowToCancelled">
+        <di:waypoint x="798" y="350" /><di:waypoint x="852" y="350" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

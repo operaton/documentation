@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_orderData" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderData" name="Order: data and artifacts" isExecutable="false">
+    <bpmn:startEvent id="orderPaid" name="Order paid">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="packParcel" name="Pack parcel">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+      <bpmn:property id="packParcelInput" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="inInventory">
+        <bpmn:sourceRef>inventory</bpmn:sourceRef>
+        <bpmn:targetRef>packParcelInput</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="outPackingList">
+        <bpmn:targetRef>packingList</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="shipParcel" name="Ship parcel">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+      <bpmn:property id="shipParcelInput" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="inPackingList">
+        <bpmn:sourceRef>packingList</bpmn:sourceRef>
+        <bpmn:targetRef>shipParcelInput</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="orderShipped" name="Order shipped">
+      <bpmn:incoming>f3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="orderPaid" targetRef="packParcel" />
+    <bpmn:sequenceFlow id="f2" sourceRef="packParcel" targetRef="shipParcel" />
+    <bpmn:sequenceFlow id="f3" sourceRef="shipParcel" targetRef="orderShipped" />
+    <bpmn:dataObject id="packingListObject" />
+    <bpmn:dataObjectReference id="packingList" name="Packing list" dataObjectRef="packingListObject" />
+    <bpmn:dataStoreReference id="inventory" name="Inventory" />
+    <bpmn:textAnnotation id="note">
+      <bpmn:text>Fragile items get extra padding</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="noteLink" sourceRef="packParcel" targetRef="note" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderData">
+      <bpmndi:BPMNShape id="orderPaid_di" bpmnElement="orderPaid">
+        <dc:Bounds x="152" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="144" y="245" width="53" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="packParcel_di" bpmnElement="packParcel">
+        <dc:Bounds x="250" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shipParcel_di" bpmnElement="shipParcel">
+        <dc:Bounds x="490" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderShipped_di" bpmnElement="orderShipped">
+        <dc:Bounds x="662" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="646" y="245" width="69" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="packingList_di" bpmnElement="packingList">
+        <dc:Bounds x="402" y="75" width="36" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="392" y="51" width="57" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="inventory_di" bpmnElement="inventory">
+        <dc:Bounds x="275" y="315" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="277" y="372" width="46" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="note_di" bpmnElement="note">
+        <dc:Bounds x="160" y="80" width="130" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="188" y="220" /><di:waypoint x="250" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="350" y="220" /><di:waypoint x="490" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="590" y="220" /><di:waypoint x="662" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="inInventory_di" bpmnElement="inInventory">
+        <di:waypoint x="300" y="315" /><di:waypoint x="300" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="outPackingList_di" bpmnElement="outPackingList">
+        <di:waypoint x="335" y="180" /><di:waypoint x="402" y="112" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="inPackingList_di" bpmnElement="inPackingList">
+        <di:waypoint x="438" y="112" /><di:waypoint x="505" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="noteLink_di" bpmnElement="noteLink">
+        <di:waypoint x="270" y="180" /><di:waypoint x="240" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

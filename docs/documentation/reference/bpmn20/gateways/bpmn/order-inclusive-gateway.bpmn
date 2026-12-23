@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_orderInclusiveGateway" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderInclusiveGateway" name="Order: inclusive gateway" isExecutable="false">
+    <bpmn:startEvent id="orderPaid" name="Order paid">
+      <bpmn:outgoing>flowToSplit</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:inclusiveGateway id="extrasOrdered" name="Extras ordered?" default="flowNoExtras">
+      <bpmn:incoming>flowToSplit</bpmn:incoming>
+      <bpmn:outgoing>flowGiftWrap</bpmn:outgoing>
+      <bpmn:outgoing>flowGreetingCard</bpmn:outgoing>
+      <bpmn:outgoing>flowNoExtras</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="wrapAsGift" name="Wrap as gift">
+      <bpmn:incoming>flowGiftWrap</bpmn:incoming>
+      <bpmn:outgoing>flowWrapped</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="addGreetingCard" name="Add greeting card">
+      <bpmn:incoming>flowGreetingCard</bpmn:incoming>
+      <bpmn:outgoing>flowCardAdded</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="extrasDone">
+      <bpmn:incoming>flowNoExtras</bpmn:incoming>
+      <bpmn:incoming>flowWrapped</bpmn:incoming>
+      <bpmn:incoming>flowCardAdded</bpmn:incoming>
+      <bpmn:outgoing>flowToPack</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="packParcel" name="Pack parcel">
+      <bpmn:incoming>flowToPack</bpmn:incoming>
+      <bpmn:outgoing>flowPacked</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="parcelPacked" name="Parcel packed">
+      <bpmn:incoming>flowPacked</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flowToSplit" sourceRef="orderPaid" targetRef="extrasOrdered" />
+    <bpmn:sequenceFlow id="flowGiftWrap" name="gift wrapping" sourceRef="extrasOrdered" targetRef="wrapAsGift">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${giftWrap}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flowGreetingCard" name="greeting card" sourceRef="extrasOrdered" targetRef="addGreetingCard">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${greetingCard}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flowNoExtras" name="no extras" sourceRef="extrasOrdered" targetRef="extrasDone" />
+    <bpmn:sequenceFlow id="flowWrapped" sourceRef="wrapAsGift" targetRef="extrasDone" />
+    <bpmn:sequenceFlow id="flowCardAdded" sourceRef="addGreetingCard" targetRef="extrasDone" />
+    <bpmn:sequenceFlow id="flowToPack" sourceRef="extrasDone" targetRef="packParcel" />
+    <bpmn:sequenceFlow id="flowPacked" sourceRef="packParcel" targetRef="parcelPacked" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderInclusiveGateway">
+      <bpmndi:BPMNShape id="orderPaid_di" bpmnElement="orderPaid">
+        <dc:Bounds x="152" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="143" y="245" width="54" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="extrasOrdered_di" bpmnElement="extrasOrdered" isMarkerVisible="true">
+        <dc:Bounds x="245" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="180" y="158" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="wrapAsGift_di" bpmnElement="wrapAsGift">
+        <dc:Bounds x="400" y="70" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="addGreetingCard_di" bpmnElement="addGreetingCard">
+        <dc:Bounds x="400" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="extrasDone_di" bpmnElement="extrasDone" isMarkerVisible="true">
+        <dc:Bounds x="570" y="195" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="packParcel_di" bpmnElement="packParcel">
+        <dc:Bounds x="680" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="parcelPacked_di" bpmnElement="parcelPacked">
+        <dc:Bounds x="842" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="827" y="245" width="67" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToSplit_di" bpmnElement="flowToSplit">
+        <di:waypoint x="188" y="220" /><di:waypoint x="245" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowGiftWrap_di" bpmnElement="flowGiftWrap">
+        <di:waypoint x="270" y="195" /><di:waypoint x="270" y="110" /><di:waypoint x="400" y="110" />
+        <bpmndi:BPMNLabel><dc:Bounds x="302" y="92" width="66" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowGreetingCard_di" bpmnElement="flowGreetingCard">
+        <di:waypoint x="295" y="220" /><di:waypoint x="400" y="220" />
+        <bpmndi:BPMNLabel><dc:Bounds x="314" y="202" width="66" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowNoExtras_di" bpmnElement="flowNoExtras">
+        <di:waypoint x="270" y="245" /><di:waypoint x="270" y="330" /><di:waypoint x="595" y="330" /><di:waypoint x="595" y="245" />
+        <bpmndi:BPMNLabel><dc:Bounds x="408" y="312" width="48" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowWrapped_di" bpmnElement="flowWrapped">
+        <di:waypoint x="500" y="110" /><di:waypoint x="595" y="110" /><di:waypoint x="595" y="195" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowCardAdded_di" bpmnElement="flowCardAdded">
+        <di:waypoint x="500" y="220" /><di:waypoint x="570" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToPack_di" bpmnElement="flowToPack">
+        <di:waypoint x="620" y="220" /><di:waypoint x="680" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowPacked_di" bpmnElement="flowPacked">
+        <di:waypoint x="780" y="220" /><di:waypoint x="842" y="220" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -2,204 +2,156 @@
 
 title: 'Business Rule Task'
 sidebar_position: 40
-
-menu:
-  main:
-    identifier: "bpmn-ref-tasks-business-rule-task"
-    parent: "bpmn-ref-tasks"
-    description: "Execute an automated business decision."
+description: "Evaluate a DMN decision, or call another rule engine, as a step of the process."
 
 ---
 
-A Business Rule Task is used to synchronously execute one or more rules. It is also possible to call Java code or providing a work item for an external worker to complete asynchronously or invoking a logic which is implemented in form of webservices.
+![Business rule task symbol](../../../../assets/documentation/reference/bpmn20/business_rule_task.svg)
+
+A **business rule task** evaluates business rules, typically a DMN decision table, and returns the result to the process.
+
+## When to use it
+
+- A decision follows rules that change more often than the process: shipping method, discount, fraud risk.
+- Business people should be able to read and maintain the rules, in a decision table instead of in code or in a cascade of gateways.
+
+The task only produces a result. To route the process on that result, put an [exclusive gateway](../gateways/exclusive-gateway.md) behind it. For logic that is not a set of rules, use a [service task](./service-task.md) or a [script task](./script-task.md).
+
+## Example
+
+<div data-bpmn-diagram="./bpmn/order-business-rule-task"></div>
+
+A decision table determines the shipping method from the weight and the destination of the order. The warehouse then packs and ships the parcel accordingly.
+
+## How the engine executes it
+
+With `operaton:decisionRef`, the engine evaluates a DMN decision:
+
+1. A token (the marker for the current position of the process instance) arrives at the task.
+2. The engine resolves the decision definition from key, binding and tenant id.
+3. The DMN engine evaluates the decision synchronously. The decision reads its inputs from the process variables.
+4. The engine maps the decision result to a process variable, if a mapping is defined. The result is **not** saved automatically.
+5. The token leaves the task.
+
+Without `operaton:decisionRef`, the business rule task is implemented like a [service task](./service-task.md): with Java code, an expression, a connector or an external task.
+
+## XML
+
+```xml
+<businessRuleTask id="determineShipping" name="Choose shipping"
+    operaton:decisionRef="shippingMethod"
+    operaton:mapDecisionResult="singleEntry"
+    operaton:resultVariable="shippingMethod" />
+```
 
 ## Using Operaton DMN Engine
 
-You can use the Operaton DMN engine integration to evaluate a DMN decision. You have
-to specify the decision key to evaluate as the `operaton:decisionRef` attribute. Additionally,
-the `operaton:decisionRefBinding` specifies which version of the decision should be evaluated.
-Valid values are:
+`operaton:decisionRef` is the key of the decision to evaluate. `operaton:decisionRefBinding` selects the version:
 
-* `deployment`, which evaluates the decision version which was deployed with the process
-version,
-* `latest` which will always evaluate the latest decision version,
-* `version` which allows you to specify a specific version to execute with the `operaton:decisionRefVersion` attribute, and
-* `versionTag` which allows you to specify a specific version tag to execute with the `operaton:decisionRefVersionTag` attribute.
+- `latest` (default): the latest deployed version of the decision
+- `deployment`: the version that was deployed together with the process version
+- `version`: the version given in `operaton:decisionRefVersion`
+- `versionTag`: the version with the tag given in `operaton:decisionRefVersionTag`
 
 ```xml
-<businessRuleTask id="businessRuleTask"
-    operaton:decisionRef="myDecision"
+<businessRuleTask id="determineShipping"
+    operaton:decisionRef="shippingMethod"
     operaton:decisionRefBinding="version"
     operaton:decisionRefVersion="12" />
 ```
 
-The `operaton:decisionRefBinding` attribute defaults to `latest`.
+`operaton:decisionRef`, `operaton:decisionRefVersion` and `operaton:decisionRefVersionTag` can be expressions. They are evaluated when the task is executed.
 
 ```xml
-<businessRuleTask id="businessRuleTask"
-    operaton:decisionRef="myDecision" />
-```
-
-The attributes `operaton:decisionRef`, `operaton:decisionRefVersion`, and `operaton:decisionRefVersionTag` can be specified as
-an expression which will be evaluated on execution of the task.
-
-```xml
-<businessRuleTask id="businessRuleTask"
+<businessRuleTask id="determineShipping"
     operaton:decisionRef="${decisionKey}"
     operaton:decisionRefBinding="version"
     operaton:decisionRefVersion="${decisionVersion}" />
 ```
 
-The output of the decision, also called decision result, is not saved as process variable automatically. It has to pass into a process variable by using a [predefined](../../../user-guide/process-engine/decisions/bpmn-cmmn.md#predefined-mapping-of-the-decision-result) or a [custom](../../../user-guide/process-engine/decisions/bpmn-cmmn.md#custom-mapping-to-process-variables) mapping of the decision result.
+### Mapping the decision result
 
-In case of a predefined mapping, the `operaton:mapDecisionResult` attribute references the mapper to use. The result of the mapping is saved in the variable which is specified by the `operaton:resultVariable` attribute. If no predefined mapper is set then the `resultList` mapper is used by default.
+The output of the decision, the decision result, is not saved as a process variable automatically. Use a [predefined](../../../user-guide/process-engine/decisions/bpmn-cmmn.md#predefined-mapping-of-the-decision-result) or a [custom](../../../user-guide/process-engine/decisions/bpmn-cmmn.md#custom-mapping-to-process-variables) mapping.
+
+For a predefined mapping, `operaton:mapDecisionResult` names the mapper and `operaton:resultVariable` names the variable that receives the mapped result. The default mapper is `resultList`.
 
 ```xml
-<businessRuleTask id="businessRuleTask"
-    operaton:decisionRef="myDecision"
+<businessRuleTask id="determineShipping"
+    operaton:decisionRef="shippingMethod"
     operaton:mapDecisionResult="singleEntry"
-    operaton:resultVariable="result" />
+    operaton:resultVariable="shippingMethod" />
 ```
 
-See the [User Guide](../../../user-guide/process-engine/decisions/bpmn-cmmn.md#the-decision-result) for details about the mapping.
+See [The Decision Result](../../../user-guide/process-engine/decisions/bpmn-cmmn.md#the-decision-result) for the mappers.
 
-:::warning[Name of the Result Variable]
-The result variable should not have the name `decisionResult`, as the decision result itself is saved in a variable with this name. Otherwise, an exception is thrown while saving the result variable.
+:::warning[Name of the result variable]
+Do not name the result variable `decisionResult`. The decision result itself is stored in a variable of that name, and the engine throws an exception when it saves the result variable.
 :::
 
 ## DecisionRef Tenant Id
 
-When the Business Rule Task resolves the decision definition to be evaluated it must take multi tenancy into account.
+When the engine resolves the decision definition, it takes multi-tenancy into account.
 
-### Default Tenant Resolution
-By default, the tenant id of the calling process definition is used to evaluate the decision definition.
-That is, if the calling process definition has no tenant id, then the Business Rule Task evaluates a decision definition using the provided key, binding and without a tenant id (tenant id = null).
-If the calling process definition has a tenant id, a decision definition with the provided key and the same tenant id is evaluated.
+**Default.** The engine uses the tenant id of the calling **process definition**. If the process definition has no tenant id, the engine looks for a decision definition with the given key and binding and without a tenant id. If it has a tenant id, the engine looks for a decision definition with the same tenant id. The tenant id of the calling process instance is not considered.
 
-Note that the tenant id of the calling process instance is not taken into account in the default behavior.
-
-### Explicit Tenant Resolution
-
-In some situations it may be useful to override this default behavior and specify the tenant id explicitly.
-
-The `operaton:decisionRefTenantId` attribute allows to explicitly specify a tenant id:
+**Explicit.** `operaton:decisionRefTenantId` overrides the default:
 
 ```xml
-<businessRuleTask id="businessRuleTask" decisionRef="myDecision"
+<businessRuleTask id="determineShipping" operaton:decisionRef="shippingMethod"
   operaton:decisionRefTenantId="TENANT_1">
 </businessRuleTask>
 ```
 
-If the tenant id is not known at design time, an expression can be used as well:
+If the tenant id is not known at design time, use an expression:
 
 ```xml
-<businessRuleTask id="businessRuleTask" decisionRef="myDecision"
+<businessRuleTask id="determineShipping" operaton:decisionRef="shippingMethod"
   operaton:decisionRefTenantId="${ myBean.calculateTenantId(variable) }">
 </businessRuleTask>
 ```
 
-An expression also allows using the tenant id of the calling process instance instead of the calling process definition:
+An expression can also select the tenant id of the calling process instance instead of the process definition:
 
 ```xml
-<businessRuleTask id="businessRuleTask" decisionRef="myDecision"
+<businessRuleTask id="determineShipping" operaton:decisionRef="shippingMethod"
   operaton:decisionRefTenantId="${ execution.tenantId }">
 </businessRuleTask>
 ```
 
 ## Using a Custom Rule Engine
 
-You can integrate with other rule engines. To do so, you have to plug in your
-implementation of the rule task the same way as in a Service Task.
+To integrate another rule engine, plug in your implementation the same way as in a service task:
 
 ```xml
-<businessRuleTask id="businessRuleTask"
-    operaton:delegateExpression="${MyRuleServiceDelegate}" />
+<businessRuleTask id="determineShipping"
+    operaton:delegateExpression="${myRuleServiceDelegate}" />
 ```
-
 
 ## Using Delegate Code
 
-Alternatively, a Business Rule Task can be implemented using Java Delegation just as a Service Task. For more
-information on this please see the [Service Tasks](service-task.md) documentation.
-
+A business rule task can call Java code with `operaton:class`, `operaton:delegateExpression` or `operaton:expression`, like a [service task](./service-task.md#calling-java-code).
 
 ## Implementing as an External Task
 
-In addition to the above, a Business Rule Task can be implemented via the [External Task](../../../user-guide/process-engine/external-tasks.md) mechanism where an external system polls the process engine for work to do. See the section on [Service Tasks](service-task.md#external-tasks) for more information about how to configure an external task.
+A business rule task can also be an [external task](../../../user-guide/process-engine/external-tasks.md): an external worker polls the engine for work. Configure it like a service task; see [External Tasks](./service-task.md#external-tasks).
 
+## Operaton extensions
 
-## Operaton Extensions
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:class`](../custom-extensions/extension-attributes.md#class), [`operaton:decisionRef`](../custom-extensions/extension-attributes.md#decisionref), [`operaton:decisionRefBinding`](../custom-extensions/extension-attributes.md#decisionrefbinding), [`operaton:decisionRefTenantId`](../custom-extensions/extension-attributes.md#decisionreftenantid), [`operaton:decisionRefVersion`](../custom-extensions/extension-attributes.md#decisionrefversion), [`operaton:decisionRefVersionTag`](../custom-extensions/extension-attributes.md#decisionrefversiontag), [`operaton:delegateExpression`](../custom-extensions/extension-attributes.md#delegateexpression), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:expression`](../custom-extensions/extension-attributes.md#expression), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority), [`operaton:mapDecisionResult`](../custom-extensions/extension-attributes.md#mapdecisionresult), [`operaton:resultVariable`](../custom-extensions/extension-attributes.md#resultvariable), [`operaton:topic`](../custom-extensions/extension-attributes.md#topic), [`operaton:type`](../custom-extensions/extension-attributes.md#type), [`operaton:taskPriority`](../custom-extensions/extension-attributes.md#taskpriority) |
+| Extension elements | [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:field`](../custom-extensions/extension-elements.md#field), [`operaton:connector`](../custom-extensions/extension-elements.md#connector), [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | One of the attributes `operaton:class`, `operaton:delegateExpression`, `operaton:decisionRef`, `operaton:type` or `operaton:expression` is mandatory.<br/>`operaton:resultVariable` can only be used in combination with `operaton:decisionRef` or `operaton:expression`.<br/>`operaton:exclusive` is only evaluated if `operaton:asyncBefore` or `operaton:asyncAfter` is `true`.<br/>`operaton:topic` can only be used when `operaton:type` is `external`.<br/>`operaton:taskPriority` can only be used when `operaton:type` is `external`. |
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#class">operaton:class</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#decisionref">operaton:decisionRef</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#decisionrefbinding">operaton:decisionRefBinding</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#decisionreftenantid">operaton:decisionRefTenantId</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#decisionrefversion">operaton:decisionRefVersion</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#decisionrefversiontag">operaton:decisionRefVersionTag</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#delegateexpression">operaton:delegateExpression</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#expression">operaton:expression</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#mapdecisionresult">operaton:mapDecisionResult</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#resultvariable">operaton:resultVariable</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#topic">operaton:topic</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#type">operaton:type</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#taskpriority">operaton:taskPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#field">operaton:field</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#connector">operaton:connector</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      One of the attributes <code>operaton:class</code>, <code>operaton:delegateExpression</code>, <code>operaton:decisionRef</code>,
-      <code>operaton:type</code> or <code>operaton:expression</code> is mandatory
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:resultVariable</code> can only be used in combination with the
-      <code>operaton:decisionRef</code> or <code>operaton:expression</code> attribute
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The <code>operaton:exclusive</code> attribute is only evaluated if the attribute
-      <code>operaton:asyncBefore</code> or <code>operaton:asyncAfter</code> is set to <code>true</code>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:topic</code> can only be used when the <code>operaton:type</code> attribute is set to <code>external</code>.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:taskPriority</code> can only be used when the <code>operaton:type</code> attribute is set to <code>external</code>.
-    </td>
-  </tr>
-</table>
+## Tips and pitfalls
 
+- **Map the result.** Without `operaton:resultVariable` or a custom mapping, the decision is evaluated and its result is lost.
+- **Choose the binding on purpose.** `latest` picks up a new decision version at once, also for running process instances. Use `deployment` to keep process and decision versions together.
+- **Pick the mapper that matches the decision.** `singleEntry` fits a decision with one output and at most one matching rule. The default `resultList` returns a list of maps.
+- **Decide here, route at a gateway.** The task produces a value; the gateway behind it chooses the path.
 
-## Additional Resources
+## Related
 
-* [Decisions](../../../user-guide/process-engine/decisions/index.md)
-* [Service Tasks](./service-task.md)
-* [Tasks](https://camunda.com/bpmn/reference/#activities-task) in the [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/)
+- [Decisions in BPMN](../../../user-guide/process-engine/decisions/bpmn-cmmn.md): result mapping and variable access
+- [Decisions](../../../user-guide/process-engine/decisions/index.md): the DMN engine in the process engine
+- [Service Task](./service-task.md): the implementation options without DMN

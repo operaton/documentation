@@ -2,166 +2,133 @@
 
 title: 'Service Task'
 sidebar_position: 10
-
-menu:
-  main:
-    identifier: "bpmn-ref-tasks-service-task"
-    parent: "bpmn-ref-tasks"
-    description: "Invoke or execute business logic."
+description: "Let software do a step of the process: Java code, an expression, a connector or an external worker."
 
 ---
 
+![Service task symbol](../../../../assets/documentation/reference/bpmn20/service_task.svg)
 
+A **service task** is a step that software performs without human involvement.
 
-A Service Task is used to invoke services. In Operaton this is done by calling Java code or providing a work item for an external worker to complete asynchronously or invoking a logic which is implemented in form of webservices.
+## When to use it
+
+- A system does the work: call an API, write to a database, charge a credit card.
+- The logic lives in your application (Java code) or in a separate worker process (external task).
+
+If a person does the work, use a [user task](./user-task.md). To evaluate a DMN decision, use a [business rule task](./business-rule-task.md). For a few lines of script, use a [script task](./script-task.md). If the purpose of the step is to send a message, a [send task](./send-task.md) says so in the diagram.
+
+## Example
+
+<div data-bpmn-diagram="./bpmn/order-service-task"></div>
+
+The web shop checks the stock and charges the credit card automatically. Both steps are service tasks. A person then packs the parcel in a user task.
+
+## How the engine executes it
+
+The implementation you choose decides how the task runs:
+
+| Implementation | Attribute | Execution |
+|---|---|---|
+| Java class | `operaton:class` | Synchronous, in the engine's thread and transaction |
+| Delegate expression | `operaton:delegateExpression` | Synchronous |
+| Method or value expression | `operaton:expression` | Synchronous |
+| Connector | `operaton:connector` extension element | Synchronous |
+| External task | `operaton:type="external"` | Asynchronous: the process waits until a worker completes the task |
+
+**Synchronous** means: when the token (the marker for the current position of the process instance) arrives, the engine calls the code and continues when the code returns. If the code throws an exception, the transaction rolls back and the process instance returns to its last wait state. Throw a `BpmnError` instead to trigger an [error boundary event](../events/error-events.md#error-boundary-event).
+
+A service task must have an implementation. Without one, the engine rejects the deployment.
+
+## XML
+
+```xml
+<serviceTask id="chargeCreditCard" name="Charge credit card"
+             operaton:class="org.example.shop.ChargeCreditCardDelegate" />
+```
 
 ## Calling Java Code
 
-There are four ways of declaring how to invoke Java logic:
+There are four ways to invoke Java logic:
 
-* Specifying a class that implements a JavaDelegate or ActivityBehavior
-* Evaluating an expression that resolves to a delegation object
-* Invoking a method expression
-* Evaluating a value expression
+- a class that implements `JavaDelegate` or `ActivityBehavior`
+- an expression that resolves to a delegation object
+- a method expression
+- a value expression
 
-To specify a class that is called during process execution, the fully qualified classname needs to be provided by the `operaton:class` attribute.
-
-```xml
-<serviceTask id="javaService"
-             name="My Java Service Task"
-             operaton:class="org.operaton.bpm.MyJavaDelegate" />
-```
-
-Please refer to the [Java Delegate](../../../user-guide/process-engine/delegation-code.md#java-delegate) section of the [User Guide](../../../user-guide/index.md) for details on how to implement a Java Delegate.
-
-It is also possible to use an expression that resolves to an object. This object must follow the
-same rules as objects that are created when the `operaton:class` attribute is used.
+**Class.** `operaton:class` takes the fully qualified class name. See [Java Delegate](../../../user-guide/process-engine/delegation-code.md#java-delegate) for how to implement it.
 
 ```xml
-<serviceTask id="beanService"
-             name="My Bean Service Task"
-             operaton:delegateExpression="${myDelegateBean}" />
+<serviceTask id="chargeCreditCard" name="Charge credit card"
+             operaton:class="org.example.shop.ChargeCreditCardDelegate" />
 ```
 
-Or an expression which calls a method or resolves to a value.
+**Delegate expression.** The expression resolves to an object, for example a Spring or CDI bean. The object must follow the same rules as an object created through `operaton:class`.
 
 ```xml
-<serviceTask id="expressionService"
-             name="My Expression Service Task"
-             operaton:expression="${myBean.doWork()}" />
+<serviceTask id="chargeCreditCard" name="Charge credit card"
+             operaton:delegateExpression="${chargeCreditCardDelegate}" />
 ```
 
-For more information about expression language as delegation code, please see the corresponding
-[section](../../../user-guide/process-engine/expression-language.md#delegation-code)
-of the [User Guide](../../../user-guide/index.md).
+**Method or value expression.** The expression calls a method or resolves to a value. See [expression language as delegation code](../../../user-guide/process-engine/expression-language.md#delegation-code).
 
-It is also possible to invoke logic which is implemented in form of webservices. `operaton:connector` is an extension that allows calling REST/SOAP APIs directly from the workflow. For more information about using connectors, please see the corresponding [section](../../../user-guide/process-engine/connectors.md#use-connectors) of the [User Guide](../../../user-guide/index.md)
+```xml
+<serviceTask id="chargeCreditCard" name="Charge credit card"
+             operaton:expression="${paymentService.charge(orderId, amount)}" />
+```
 
-### Generic Java Delegates & Field Injection
+**Connector.** The `operaton:connector` extension element calls REST or SOAP APIs directly from the process. See [Connectors](../../../user-guide/process-engine/connectors.md#use-connectors).
 
-You can easily write generic Java Delegate classes which can be configured later on via the BPMN 2.0 XML in the Service Task. Please refer to the [Field Injection](../../../user-guide/process-engine/delegation-code.md#field-injection) section of the [User Guide](../../../user-guide/index.md) for details.
+### Generic Java Delegates and Field Injection
 
+You can write a generic delegate class and configure it per service task in the BPMN XML. See [Field Injection](../../../user-guide/process-engine/delegation-code.md#field-injection).
 
 ### Service Task Results
 
-The return value of a service execution (for a Service Task exclusively using expressions) can be assigned to an already existing or to a new process variable by specifying the process variable name as a literal value for the `operaton:resultVariable` attribute of a Service Task definition. Any existing value for a specific process variable will be overwritten by the result value of the service execution. When not specifying a result variable name, the service execution result value is ignored.
+A service task that uses `operaton:expression` can store the return value in a process variable. Set `operaton:resultVariable` to the variable name (a literal value). An existing variable of that name is overwritten. Without a result variable the return value is ignored.
 
 ```xml
-<serviceTask id="aMethodExpressionServiceTask"
-           operaton:expression="#{myService.doSomething()}"
-           operaton:resultVariable="myVar" />
+<serviceTask id="checkStock" name="Check stock"
+             operaton:expression="#{warehouseService.getStock(orderId)}"
+             operaton:resultVariable="stock" />
 ```
 
-In the example above, the result of the service execution (the return value of the `doSomething()` method invocation on object `myService`) is set to the process variable named `myVar` after the service execution completes.
+Here the return value of `getStock()` is stored in the process variable `stock` when the service call completes.
 
 :::warning[Result variables and multi-instance]
-Note that when you use <code>operaton:resultVariable</code> in a multi-instance construct, for example in a multi-instance subprocess, the result variable is overwritten every time the task completes, which may appear as random behavior. See <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#resultvariable">operaton:resultVariable</a> for details.
+In a multi-instance construct, for example a multi-instance subprocess, the result variable is overwritten every time an instance completes, which can look like random behavior. See [`operaton:resultVariable`](../custom-extensions/extension-attributes.md#resultvariable).
 :::
 
 ## External Tasks
 
-In contrast to calling Java code, where the process engine synchronously invokes Java logic, it is possible to implement a Service Task outside of the process engine's boundaries in the form of an external task. When a Service Task is declared external, the process engine offers a work item to workers that independently poll the engine for work to do. This decouples the implementation of tasks from the process engine and allows to cross system and technology boundaries. See the [user guide on external tasks](../../../user-guide/process-engine/external-tasks.md) for details on the concept and the relevant API.
+Java code is called by the engine, synchronously. An external task works the other way round: the engine offers a work item, and workers poll the engine for work, do it, and report the result. This decouples the implementation from the engine and crosses system and technology boundaries. See the [user guide on external tasks](../../../user-guide/process-engine/external-tasks.md) for the concept and the API.
 
-To declare a Service Task to be handled externally, the attribute `operaton:type` can be set to `external` and the attribute `operaton:topic` specifies the external task's topic. For example, the following XML snippet defines an external Service Task with topic `ShipmentProcessing`:
+Set `operaton:type` to `external` and name the topic that workers subscribe to with `operaton:topic`:
 
 ```xml
-<serviceTask id="anExternalServiceTask"
-           operaton:type="external"
-           operaton:topic="ShipmentProcessing" />
+<serviceTask id="shipParcel" name="Ship parcel"
+             operaton:type="external"
+             operaton:topic="ShipmentProcessing" />
 ```
 
-## Operaton Extensions
+## Operaton extensions
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#class">operaton:class</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#delegateexpression">operaton:delegateExpression</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#expression">operaton:expression</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#resultvariable">operaton:resultVariable</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#topic">operaton:topic</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#type">operaton:type</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#taskpriority">operaton:taskPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#erroreventdefinition">operaton:errorEventDefinition</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#field">operaton:field</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#connector">operaton:connector</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      One of the attributes <code>operaton:class</code>, <code>operaton:delegateExpression</code>,
-      <code>operaton:type</code> or <code>operaton:expression</code> is mandatory
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:resultVariable</code> can only be used in combination with the
-      <code>operaton:expression</code> attribute
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The <code>operaton:exclusive</code> attribute is only evaluated if the attribute
-      <code>operaton:asyncBefore</code> or <code>operaton:asyncAfter</code> is set to <code>true</code>
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:topic</code> can only be used when the <code>operaton:type</code> attribute is set to <code>external</code>.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The attribute <code>operaton:taskPriority</code> can only be used when the <code>operaton:type</code> attribute is set to <code>external</code>.
-    </td>
-  </tr>
-  <tr>
-    <td></td>
-    <td>
-      The element <code>operaton:errorEventDefinition</code> can only be used as a child of <code>serviceTask</code> when the <code>operaton:type</code> attribute is set to <code>external</code>.
-    </td>
-  </tr>
-</table>
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:class`](../custom-extensions/extension-attributes.md#class), [`operaton:delegateExpression`](../custom-extensions/extension-attributes.md#delegateexpression), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:expression`](../custom-extensions/extension-attributes.md#expression), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority), [`operaton:resultVariable`](../custom-extensions/extension-attributes.md#resultvariable), [`operaton:topic`](../custom-extensions/extension-attributes.md#topic), [`operaton:type`](../custom-extensions/extension-attributes.md#type), [`operaton:taskPriority`](../custom-extensions/extension-attributes.md#taskpriority) |
+| Extension elements | [`operaton:errorEventDefinition`](../custom-extensions/extension-elements.md#erroreventdefinition), [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:field`](../custom-extensions/extension-elements.md#field), [`operaton:connector`](../custom-extensions/extension-elements.md#connector), [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | One of the attributes `operaton:class`, `operaton:delegateExpression`, `operaton:type` or `operaton:expression` is mandatory.<br/>`operaton:resultVariable` can only be used in combination with `operaton:expression`.<br/>`operaton:exclusive` is only evaluated if `operaton:asyncBefore` or `operaton:asyncAfter` is `true`.<br/>`operaton:topic` and `operaton:taskPriority` can only be used when `operaton:type` is `external`.<br/>`operaton:errorEventDefinition` can only be used as a child of `serviceTask` when `operaton:type` is `external`. |
 
+## Tips and pitfalls
 
-## Additional Resources
+- **Name the task with verb and object.** *"Charge credit card"* tells readers what happens; *"Payment service"* does not.
+- **Prefer external tasks for remote or slow systems.** The engine thread and the database transaction are not blocked while the worker runs, and the worker can be written in any language.
+- **Set `operaton:asyncBefore` on calls with side effects.** It creates a save point in front of the task, so a failure retries only this task and becomes an incident when the retries are used up, instead of rolling back earlier steps.
+- **Separate business errors from technical failures.** Throw a `BpmnError` for outcomes the process handles, such as *"card declined"*. Let exceptions through for failures that need a retry.
+- **Result variables need an expression.** `operaton:resultVariable` together with `operaton:class` or `operaton:delegateExpression` is a deployment error; set variables in the delegate code instead.
 
-* [Tasks](https://camunda.com/bpmn/reference/#activities-task) in the [BPMN Modeling Reference](https://camunda.com/bpmn/reference/) section
-* [How to call a Webservice from BPMN](http://www.bpm-guide.de/2010/12/09/how-to-call-a-webservice-from-bpmn/). Please note that this article is outdated. However, it is still valid regarding how you would call a Web Service using the process engine.
+## Related
+
+- [Delegation Code](../../../user-guide/process-engine/delegation-code.md): Java delegates, field injection, throwing BPMN errors
+- [External Tasks](../../../user-guide/process-engine/external-tasks.md): the worker pattern and its API
+- [Send Task](./send-task.md) and [Business Rule Task](./business-rule-task.md): implemented in the same ways
+- [Error Events](../events/error-events.md): handle business errors raised by a service task

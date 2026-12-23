@@ -2,60 +2,57 @@
 
 title: 'Conditional and Default Sequence Flows'
 sidebar_position: 20
-
-menu:
-  main:
-    identifier: "bpmn-ref-gateways-sequence-flow"
-    parent: "bpmn-ref-gateways"
-    description: "Concurrency and decisions without Gateways."
+description: "Connect the elements of a process and control, with conditions and a default flow, which paths are taken."
 
 ---
 
+A **sequence flow** is the arrow that connects two elements of a process and defines the order in which they are executed. A **conditional** sequence flow is only taken if its condition is true. A **default** sequence flow is taken if no other flow is.
 
-A sequence flow is the connector between two elements of a process. After an element is visited during process execution, all outgoing sequence flows are followed. This means that the default nature of BPMN 2.0 is to be parallel: <strong>two outgoing sequence flows will create two separate, parallel paths of execution.</strong>
+## When to use it
 
-<div data-bpmn-diagram="./bpmn/sequence-flow-parallel"></div>
+- Every two consecutive elements of a process are connected by a sequence flow.
+- Put conditions on the outgoing flows of an [exclusive](./exclusive-gateway.md) or [inclusive gateway](./inclusive-gateway.md) to model a decision.
+- Mark one outgoing flow as the default flow so that the process can always continue.
 
-## Operaton Extensions
+An activity can have conditional and default flows itself, without a gateway. This is compact, but a gateway shows the decision more clearly. Prefer a gateway unless the diagram must stay small.
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>&ndash;</td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#executionlistener">operaton:executionListener</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
+## Example
 
+<div data-bpmn-diagram="./bpmn/order-sequence-flow"></div>
+
+`Check order` has two outgoing sequence flows and no gateway. The flow with the small diamond is conditional: orders over 1000 go through a fraud check first. The flow with the slash is the default flow: all other orders go straight to payment.
+
+## How the engine executes it
+
+A **token** marks the position at which a process instance currently is. When an activity or event completes, the engine decides which outgoing sequence flows the token takes:
+
+1. Every outgoing flow **without** a condition is taken.
+2. Every outgoing flow **with** a condition is taken if the condition evaluates to `true`.
+3. If more than one flow is taken, the engine creates one token per flow, and the paths run in parallel. **Two outgoing sequence flows without conditions create two parallel paths**, like a [parallel gateway](./parallel-gateway.md).
+4. If no flow is taken, the token takes the default flow.
+5. If no flow is taken and there is no default flow, the engine throws an exception.
+
+An element without any outgoing sequence flow ends its path of execution.
+
+Gateways replace these rules with their own. The exclusive gateway takes only the first flow whose condition is `true`, the inclusive gateway behaves as described above and also merges, the parallel gateway ignores conditions, and the event-based gateway does not take its outgoing flows at all.
 
 ## Conditional Sequence Flow
 
-A sequence flow can have a condition defined on it. When a BPMN 2.0 activity is left, the default behavior is to evaluate the conditions on the outgoing sequence flows. When a condition evaluates to 'true', that outgoing sequence flow is selected. When multiple sequence flows are selected that way, multiple executions will be generated and the process is continued in a parallel way. Note: This is different for gateways. Gateways will handle sequence flows with conditions in specific ways, depending on the gateway type.
-
-<div data-bpmn-diagram="./bpmn/sequence-flow-conditional"></div>
-
-A conditional sequence flow is represented in XML as a regular sequence flow, containing a conditionExpression sub-element. Note that at the moment only tFormalExpressions are supported. Omitting the xsi:type="" definition will simply default to this type of expression.
+A conditional sequence flow is a sequence flow with a `conditionExpression` child element.
 
 ```xml
-<sequenceFlow id="flow" sourceRef="theStart" targetRef="theTask">
+<sequenceFlow id="flowHighAmount" name="amount over 1000" sourceRef="checkOrder" targetRef="runFraudCheck">
   <conditionExpression xsi:type="tFormalExpression">
-    <![CDATA[${order.price > 100 && order.price < 250}]]>
+    <![CDATA[${amount > 1000}]]>
   </conditionExpression>
 </sequenceFlow>
 ```
 
-Currently, conditionalExpressions can be used with UEL and scripts. The expression or script used
-should resolve to a boolean value, otherwise an exception is thrown while evaluating the condition.
+Only the type `tFormalExpression` is supported. If you omit `xsi:type`, the engine assumes this type.
 
-The example below references data of a process variable, in the typical JavaBean style through getters.
+The condition is a UEL expression or a script. It must resolve to a boolean value, otherwise the engine throws an exception when it evaluates the condition.
+
+An expression can read process variables, including properties of objects through their getters:
 
 ```xml
 <conditionExpression xsi:type="tFormalExpression">
@@ -63,7 +60,7 @@ The example below references data of a process variable, in the typical JavaBean
 </conditionExpression>
 ```
 
-This example invokes a method that resolves to a boolean value.
+It can call a method that returns a boolean:
 
 ```xml
 <conditionExpression xsi:type="tFormalExpression">
@@ -71,7 +68,7 @@ This example invokes a method that resolves to a boolean value.
 </conditionExpression>
 ```
 
-In this example a simple groovy script is used to evaluate a process variable `status`.
+With the `language` attribute, the condition is a script. This Groovy script checks the process variable `status`:
 
 ```xml
 <conditionExpression xsi:type="tFormalExpression" language="groovy">
@@ -79,57 +76,59 @@ In this example a simple groovy script is used to evaluate a process variable `s
 </conditionExpression>
 ```
 
-Similar to a script task, an external script resource can also be specified (see the documentation
-on [script source](../../../user-guide/process-engine/scripting.md#script-source) for more information).
+As for a script task, the script can be loaded from an external resource. See [script source](../../../user-guide/process-engine/scripting.md#script-source).
 
 ```xml
 <conditionExpression xsi:type="tFormalExpression" language="groovy"
-  operaton:resource="org/operaton/bpm/exampe/condition.groovy" />
+  operaton:resource="org/operaton/bpm/example/condition.groovy" />
 ```
-
-
-## Extensions for conditionExpression
-
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#resource">operaton:resource</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>&ndash;</td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
-
-
 
 ## Default Sequence Flow
 
-All BPMN 2.0 tasks and gateways can have a default sequence flow. This sequence flow is <strong>only</strong> selected as the outgoing sequence flow for that activity <strong>if</strong> none of the other sequence flows could be selected. Conditions on a default sequence flow are always ignored.
+Activities, exclusive gateways and inclusive gateways can have a default sequence flow. It is taken **only if** none of the other outgoing flows is taken. A condition on a default sequence flow is ignored.
 
-A default sequence flow for a certain activity is defined by the default attribute on that activity. The following example shows an exclusive gateway with a default sequence flow. Only when x is neither 1 nor 2 it will be selected as outgoing sequence flow for the gateway.
-
-<div data-bpmn-diagram="./bpmn/exclusive-gateway"></div>
-
-Note the 'slash' marker at the beginning of the default sequence flow. The corresponding XML snippet shows how flow4 is configured as a default sequence flow.
+The default flow is set with the `default` attribute of the element that the flow leaves. In the diagram it carries a slash at its start.
 
 ```xml
-<exclusiveGateway id="exclusiveGw" name="Exclusive Gateway" default="flow4" />
+<serviceTask id="checkOrder" name="Check order" default="flowOtherwise" />
 
-<sequenceFlow id="flow2" sourceRef="exclusiveGw" targetRef="theTask1" name="${x==1}">
-  <conditionExpression xsi:type="tFormalExpression">${x == 1}</conditionExpression>
+<sequenceFlow id="flowHighAmount" name="amount over 1000" sourceRef="checkOrder" targetRef="runFraudCheck">
+  <conditionExpression xsi:type="tFormalExpression">${amount > 1000}</conditionExpression>
 </sequenceFlow>
 
-<sequenceFlow id="flow3" sourceRef="exclusiveGw" targetRef="theTask2" name="${x==2}">
-  <conditionExpression xsi:type="tFormalExpression">${x == 2}</conditionExpression>
-</sequenceFlow>
-
-<sequenceFlow id="flow4" sourceRef="exclusiveGw" targetRef="theTask3" name="else">
-</sequenceFlow>
+<sequenceFlow id="flowOtherwise" name="otherwise" sourceRef="checkOrder" targetRef="chargeCreditCard" />
 ```
+
+The [exclusive gateway](./exclusive-gateway.md#xml) page shows the same with a gateway.
+
+## Operaton extensions
+
+### Sequence flow
+
+| Type | Extensions |
+|---|---|
+| Attributes | – |
+| Extension elements | [`operaton:executionListener`](../custom-extensions/extension-elements.md#executionlistener) |
+| Constraints | – |
+
+### Condition expression {#extensions-for-conditionexpression}
+
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:resource`](../custom-extensions/extension-attributes.md#resource) |
+| Extension elements | – |
+| Constraints | – |
+
+## Tips and pitfalls
+
+- **Two plain arrows out of a task mean "both".** Readers often expect "either/or". For a choice, add conditions or, better, an exclusive gateway.
+- **Give every set of conditional flows a default flow.** Without one, the process instance stops with an exception when no condition is `true`.
+- **Label conditional flows in business language.** The `name` is what people read, the `conditionExpression` is what the engine evaluates.
+- **Check that the variables exist.** A condition that reads an unknown variable or does not return a boolean fails with an exception.
+- **Wrap conditions in `CDATA`** or escape `<` and `&`, otherwise the XML is invalid.
+
+## Related
+
+- [Exclusive Gateway](./exclusive-gateway.md) and [Inclusive Gateway](./inclusive-gateway.md): decisions with conditional flows
+- [Expression Language](../../../user-guide/process-engine/expression-language.md#conditions): what you can use in a condition
+- [Scripting](../../../user-guide/process-engine/scripting.md): scripts as conditions

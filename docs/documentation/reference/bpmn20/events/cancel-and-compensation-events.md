@@ -2,187 +2,204 @@
 
 title: 'Cancel and Compensation Events'
 sidebar_position: 70
-
-menu:
-  main:
-    identifier: "bpmn-ref-events-cancel-and-compensation-events"
-    parent: "bpmn-ref-events"
-    description: "Events throwing / catching compensation and cancel transaction events."
+description: "Undo work that has already completed: compensation events run the undo steps, cancel events abort a transaction."
 
 ---
 
-## Cancel Events
+![Compensation boundary event symbol](../../../../assets/documentation/reference/bpmn20/compensation_boundary_event.svg)
+![Compensation intermediate throw event symbol](../../../../assets/documentation/reference/bpmn20/compensation_intermediate_throw_event.svg)
+![Cancel end event symbol](../../../../assets/documentation/reference/bpmn20/cancel_end_event.svg)
+![Cancel boundary event symbol](../../../../assets/documentation/reference/bpmn20/cancel_boundary_event.svg)
 
+**Compensation events** undo work that has already completed, by running an undo step for each completed activity. **Cancel events** abort a [transaction subprocess](../subprocesses/transaction-subprocess.md) and trigger that compensation.
 
-### Cancel End Event
+## When to use it
 
-The cancel end event can only be used in combination with a [transaction subprocess](../subprocesses/transaction-subprocess.md). When the cancel end event is reached, a cancel event is thrown which must be caught by a cancel boundary event. The cancel boundary event then cancels the transaction and triggers compensation.
+- Steps that completed successfully must be reversed later because a following step failed: *"Payment failed, release the reserved items."*
+- The undo is real work of its own (a refund, a cancellation call), not a database rollback. A completed step is already committed, so the engine cannot roll it back.
+- Several steps belong together as all-or-nothing: put them in a transaction subprocess and abort it with a cancel event.
 
-### Cancel Boundary Event
+Compensation only concerns completed work. To stop work that is still running, use an interrupting boundary event such as an [error](./error-events.md), or a [terminate end event](./terminate-event.md).
 
-An attached intermediate catching cancel event on the boundary of a transaction subprocess, or, for short, a cancel boundary event, is triggered when a transaction is canceled. When the cancel boundary event is triggered, it first interrupts all active executions in the current scope. Next, it starts compensation of all active compensation boundary events in the scope of the transaction. Compensation is performed synchronously, i.e., the boundary event waits before compensation is completed before leaving the transaction. When compensation is completed, the transaction subprocess is left using the sequence flow(s) running out of the cancel boundary event.
+## Example
 
-Note: Only a single cancel boundary event is allowed for a transaction subprocess.
+<div data-bpmn-diagram="./bpmn/order-cancel-and-compensation-events"></div>
 
-Note: If the transaction subprocess hosts nested subprocesses, compensation is only triggered for subprocesses that have completed successfully.
+"Reserve items" has a compensation boundary event that points to its undo step, "Release items". The undo step is not part of the normal flow. If "Charge credit card" fails, the process reaches the compensation throw event "Undo reservation". The engine then runs "Release items", because "Reserve items" had completed, and afterwards the order ends as cancelled.
 
-Note: In case a cancel boundary event is placed on a transaction subprocess with multi instance characteristics, if one instance triggers cancellation, the boundary event cancels all instances.
+The two sides of compensation:
 
-A cancel boundary event is defined as a typical boundary event:
+- A **compensation handler** is the undo step of one activity. A [compensation boundary event](#compensation-boundary-event) or a [compensation start event](#compensation-start-event) attaches it.
+- A **throwing** compensation event ([intermediate](#intermediate-throwing-compensation-event) or [end](#compensation-end-event)) or a [cancel event](#cancel-events) triggers the handlers.
+
+## Cancel events
+
+Cancel events exist only together with a [transaction subprocess](../subprocesses/transaction-subprocess.md).
+
+### Cancel end event
+
+When a token (the marker of where the process currently is) reaches a cancel end event inside a transaction subprocess, a cancel event is thrown. It must be caught by a cancel boundary event, which cancels the transaction and triggers compensation.
 
 ```xml
-<boundaryEvent id="boundary" attachedToRef="transaction" >
+<endEvent id="orderCancelled" name="Order cancelled">
+  <cancelEventDefinition />
+</endEvent>
+```
+
+### Cancel boundary event
+
+A cancel boundary event sits on the border of a transaction subprocess and is triggered when the transaction is cancelled. The engine then:
+
+1. Interrupts all active executions in the transaction.
+2. Starts compensation for all active compensation boundary events in the scope of the transaction.
+3. Waits until compensation has completed. Compensation runs synchronously.
+4. Leaves the transaction subprocess on the outgoing sequence flows of the cancel boundary event.
+
+Rules:
+
+- A transaction subprocess can have only one cancel boundary event.
+- If the transaction contains nested subprocesses, compensation is triggered only for subprocesses that have completed successfully.
+- On a multi-instance transaction subprocess, a cancellation in one instance makes the boundary event cancel all instances.
+
+```xml
+<boundaryEvent id="transactionCancelled" attachedToRef="bookOrder">
   <cancelEventDefinition />
 </boundaryEvent>
 ```
 
-Since the cancel boundary event is always interrupting, the cancelActivity attribute is not required.
+The cancel boundary event is always interrupting, so the `cancelActivity` attribute is not needed.
 
+## Compensation events
 
-## Compensation Events
+### Compensation boundary event
 
-### Intermediate Throwing Compensation Event
-
-An intermediate throwing compensation event can be used to trigger compensation.
-
-Triggering compensation: Compensation can either be triggered for a designated activity or for the scope that hosts the compensation event. Compensation is performed through execution of the compensation handler associated with an activity.
-
-*   When compensation is thrown for an activity, the associated compensation handler is executed the same amount of times the activity completed successfully.
-*   If compensation is thrown for the current scope, all activities within the current scope are compensated, which includes activities on concurrent branches.
-*   Compensation is triggered hierarchically: if an activity to be compensated is a subprocess, compensation is triggered for all activities contained within the subprocess. If the subprocess has nested activities, compensation is thrown recursively. However, compensation is not propagated to the "upper levels" of the process: if compensation is triggered within a subprocess, it is not propagated to activities outside of the subprocess scope. The BPMN specification states that compensation is triggered for activities at "the same level of subprocess".
-*   Compensation is consumed by compensation event subprocess: if an activity to be compensated is a subprocess and the subprocess contains an event subprocess triggered by a compensation start event, compensation triggers the event subprocess instead of trigger the activities contained within the subprocess.
-*   Compensation is performed in reverse order of execution. This means that whichever activity completed last is compensated first, etc.
-*   The intermediate throwing compensation event can be used to compensate transaction subprocesses which completed successfully.
-
-Note: If compensation is thrown within a scope which contains a subprocess and the subprocess contains activities with compensation handlers, compensation is only propagated to the subprocess if it has completed successfully when compensation is thrown. If some of the activities nested inside the subprocess have completed and have attached compensation handlers, the compensation handlers are not executed if the subprocess containing these activities is not completed yet. Consider the following example:
-
-<div data-bpmn-diagram="./bpmn/compensation-intermediate-throw-event"></div>
-
-In this process we have two concurrent executions, one executing the embedded subprocess and one executing the "charge credit card" activity. Lets assume both executions are started and the first concurrent execution is waiting for a user to complete the "review bookings" task. The second execution performs the "charge credit card" activity and an error is thrown, which causes the "cancel reservations" event to trigger compensation. At this point the parallel subprocess is not yet completed which means that the compensation event is not propagated to the subprocess and thus the "cancel hotel reservation" compensation handler is not executed. If the user task (and thus the embedded subprocess) completes before the "cancel reservations" is performed, compensation is propagated to the embedded subprocess.
-
-Note: When compensation is thrown for a multi instance activity, the associated compensation handler is only executed when all instances of this activity have ended. That means, the multi instance activity must be ended before it can be compensated.
-
-Process variables: When compensating an embedded subprocess, the execution used for executing the compensation handlers has access to the local process variables of the subprocess in the state they were in when the subprocess completed execution. To achieve this, a snapshot of the process variables associated with the scope execution (execution created for executing the subprocess) is taken. From this, a couple of implications follow:
-
-*   The compensation handler does not have access to variables added to concurrent executions created inside the subprocess scope.
-*   Process variables associated with executions higher up in the hierarchy, e.g., process variables associated with the process instance execution, are not contained in the snapshot: the compensation handler has access to these process variables in the state they are in when compensation is thrown.
-*   A variable snapshot is only taken for embedded subprocesses, not for other activities.
-
-Current limitations:
-
-*   `waitForCompletion="false"` is currently unsupported. When compensation is triggered using the intermediate throwing compensation event, the event is only left after compensation completed successfully.
-*   Compensation itself is currently performed by concurrent executions. The concurrent executions are started in reverse order to which the compensated activities completed. Future versions of Operaton Automation Platform 7 might include an option to perform compensation sequentially.
-*   Compensation is not propagated to sub process instances spawned by call activities.
-
-A compensation intermediate event is defined as an intermediate throwing event. The specific type sub-element in this case is a compensateEventDefinition element.
+A compensation boundary event attaches a compensation handler to an activity or an embedded subprocess. It must reference exactly one handler through a directed association. The handler is an activity marked with `isForCompensation="true"`.
 
 ```xml
-<intermediateThrowEvent id="throwCompensation">
+<serviceTask id="reserveItems" name="Reserve items" operaton:class="..." />
+
+<boundaryEvent id="compensateReserveItems" attachedToRef="reserveItems">
+  <compensateEventDefinition />
+</boundaryEvent>
+
+<association associationDirection="One" sourceRef="compensateReserveItems" targetRef="releaseItems" />
+
+<serviceTask id="releaseItems" name="Release items" isForCompensation="true" operaton:class="..." />
+```
+
+This boundary event becomes active at a different time than other boundary events. Others, such as a signal boundary event, are active while their activity runs. The compensation boundary event is activated when its activity **completes successfully**. At that moment the engine creates a subscription to compensation events. The subscription is removed when compensation is triggered or when the process instance ends. As a result:
+
+- When compensation is triggered, the handler runs once for each time the activity completed successfully.
+- On a multi-instance activity, one subscription is created per instance.
+- If the activity is inside a loop, one subscription is created each time it is executed.
+- If the process instance ends, the subscriptions are cancelled.
+
+Because the event is activated only after the activity has completed, the `cancelActivity` attribute is not supported.
+
+### Intermediate throwing compensation event
+
+An intermediate throwing compensation event triggers compensation, either for the scope that contains the event or for one designated activity. (A scope is the process or a subprocess.)
+
+```xml
+<intermediateThrowEvent id="undoReservation" name="Undo reservation">
   <compensateEventDefinition />
 </intermediateThrowEvent>
 ```
 
-Additionally, the optional argument `activityRef` can be used to trigger compensation of a specific scope / activity:
+The optional `activityRef` restricts compensation to one activity or scope:
 
 ```xml
-<intermediateThrowEvent id="throwCompensation">
-  <compensateEventDefinition activityRef="bookHotel" />
+<intermediateThrowEvent id="undoReservation" name="Undo reservation">
+  <compensateEventDefinition activityRef="reserveItems" />
 </intermediateThrowEvent>
 ```
 
-### Compensation End Event
+How the engine compensates:
 
-A compensation end event triggers compensation and the current path of execution is ended. It has the same behavior and limitations as a compensation intermediate throwing event.
+- **For one activity:** its handler runs once for each time the activity completed successfully.
+- **For the current scope:** all activities in the scope are compensated, including activities on concurrent branches.
+- **Downwards, not upwards:** if an activity to be compensated is a subprocess, compensation is triggered for all activities in it, recursively. Compensation is not propagated to activities outside the scope in which it was thrown. The BPMN specification states that compensation is triggered for activities at "the same level of subprocess".
+- **Event subprocess consumes:** if a subprocess to be compensated contains an event subprocess with a compensation start event, that event subprocess is triggered instead of the handlers of the activities in the subprocess.
+- **Reverse order:** the activity that completed last is compensated first.
+- **Transactions:** the event can compensate transaction subprocesses that completed successfully.
+- **Multi-instance:** the handler of a multi-instance activity runs only when all instances have ended. The multi-instance activity must have ended before it can be compensated.
+
+**Only completed subprocesses are compensated.** If the scope contains a subprocess that has not completed yet, compensation is not propagated into it, even if activities inside it have completed and have handlers.
+
+<div data-bpmn-diagram="./bpmn/compensation-intermediate-throw-event"></div>
+
+This process has two concurrent executions: one runs the embedded subprocess, the other runs "charge credit card". Assume the first one waits at the user task "review bookings" when "charge credit card" throws an error and the "cancel reservations" event triggers compensation. The subprocess has not completed, so compensation is not propagated into it and "cancel hotel reservation" does not run. If the user task, and with it the subprocess, completes before "cancel reservations" is reached, compensation is propagated into the subprocess.
+
+**Process variables.** When an embedded subprocess is compensated, the handlers see the local variables of the subprocess as they were when the subprocess completed. For this, the engine takes a snapshot of the variables of the scope execution (the execution created for the subprocess). This means:
+
+- The handler has no access to variables that were added to concurrent executions created inside the subprocess.
+- Variables of executions higher up, such as variables of the process instance, are not in the snapshot. The handler sees them in their state at the time compensation is thrown.
+- A snapshot is taken only for embedded subprocesses, not for other activities.
+
+**Current limitations:**
+
+- `waitForCompletion="false"` is not supported. The throwing event is left only after compensation has completed successfully.
+- Compensation is performed by concurrent executions, which are started in reverse order of the completion of the compensated activities.
+- Compensation is not propagated to process instances started by call activities.
+
+### Compensation end event
+
+A compensation end event triggers compensation and ends the current path of execution. It has the same behavior and limitations as the [intermediate throwing compensation event](#intermediate-throwing-compensation-event).
 
 ```xml
-<endEvent id="throwCompensation">
+<endEvent id="undoReservationEnd">
   <compensateEventDefinition />
 </endEvent>
 ```
 
-### Operaton Extensions
+### Compensation start event
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
-
-
-### Compensation Boundary Event
-
-An attached intermediate catching compensation on the boundary of an activity, or, for short, a compensation boundary event, can be used to attach a compensation handler to an activity or an embedded subprocess.
-
-The compensation boundary event must reference a single compensation handler using a directed association.
-
-A compensation boundary event has a different activation policy than other boundary events. Other boundary events, such as the signal boundary event are activated when the activity they are attached to is started. When the activity is left, they are deactivated and the corresponding event subscription is canceled. The compensation boundary event is different. The compensation boundary is activated when the activity it is attached to completes successfully. At this point, the corresponding subscription to compensation events is created. The subscription is removed either when a compensation event is triggered or when the corresponding process instance ends. This leads to the following points:
-
-*   When compensation is triggered, the compensation handler associated with the compensation boundary event is invoked the same amount of times that the activity it is attached to completed successfully.
-*   If a compensation boundary event is attached to an activity with multiple instance characteristics, a compensation event subscription is created for each instance.
-*   If a compensation boundary event is attached to an activity which is contained inside a loop, a compensation event subscription is created for each time the activity is executed.
-*   If the process instance ends, the subscriptions to compensation events are canceled.
-
-A compensation boundary event is defined as a typical boundary event:
+A compensation start event starts an [event subprocess](../subprocesses/event-subprocess.md), which is then called a compensation event subprocess. It cannot start a process instance. The compensation event subprocess is the compensation handler of the embedded subprocess that contains it.
 
 ```xml
-<boundaryEvent id="compensateBookHotelEvt" attachedToRef="bookHotel" >
-  <compensateEventDefinition />
-</boundaryEvent>
-
-<association associationDirection="One" id="a1"  sourceRef="compensateBookHotelEvt" targetRef="undoBookHotel" />
-
-<serviceTask id="undoBookHotel" isForCompensation="true" operaton:class="..." />
-```
-
-As the compensation boundary event is activated after the activity has completed successfully, the cancelActivity attribute is not supported.
-
-### Compensation Start Event
-
-A compensation start event can only be used to trigger an Event Sub-Process - it __cannot__ be used to start a process instance. This kind of event subprocess is called compensation event subprocess.
-
-When deploying a process definition with a compensation event subprocess, the following considerations apply:
-
-* The compensation event subprocess is only supported for embedded subprocess and not at process-level, caused by the current limitation that compensation is not propagated to sub process instances spawned by call activities.
-* There can be only one compensation event subprocess at the same level of subprocess.
-* A subprocess with a compensation event subprocess and an attached compensation boundary event is not supported. Note that the compensation event subprocess and the compensation boundary event have a similar intent, so only one of them should be chosen.
-
-A compensation event subprocess can be used as a compensation handler for the embedded subprocess. Similar to a compensation boundary event attached to a subprocess, a compensation event subprocess will only be invoked by a thrown compensation event, if the subprocess completed successfully before. In this case, the compensation event subprocess will be invoked the same amount of times that the subprocess was completed.
-
-Contrary to a compensation boundary event attached to a subprocess, a compensation event subprocess *consumes* a thrown compensation event. That means, activities contained in the subprocess are not compensated by default. Instead, the compensation event subprocess can recursively trigger compensation for activities contained in its parent.
-
-<div data-bpmn-diagram="./bpmn/compensation-event-subprocess"></div>
-
-The above process contains an embedded subprocess with a compensation event subprocess, triggered by a compensation start event. Note that this compensation handler deviates from default compensation in that it triggers compensation activities in an specific order independent from the order of execution; it also contains an additional activity adding process logic that cannot be derived from the body of the subprocess itself.
-
-The XML representation of a compensation start event is the normal start event declaration with a compensateEventDefinition child-element:
-
-```xml
-<subProcess id="compensationEventSubprocess" triggeredByEvent="true">
-  <startEvent id="compensationStart" >
+<subProcess id="undoBooking" triggeredByEvent="true">
+  <startEvent id="compensationStart">
     <compensateEventDefinition />
   </startEvent>
   <!-- ... -->
 </subProcess>
 ```
 
+Like a compensation boundary event on a subprocess, it is invoked by a thrown compensation event only if the subprocess has completed successfully, once for each time the subprocess completed.
 
-### Additional Resources
+Unlike a compensation boundary event, it *consumes* the compensation event: the activities in the subprocess are not compensated by default. The compensation event subprocess can trigger compensation for the activities of its parent itself.
 
-* [Transaction subprocess](../subprocesses/transaction-subprocess.md)
-* [Compensation Events](https://camunda.com/bpmn/reference/#events-compensation) in the [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/)
+<div data-bpmn-diagram="./bpmn/compensation-event-subprocess"></div>
+
+This compensation event subprocess deviates from default compensation in two ways: it triggers the compensation activities in a specific order, independent of the order of execution, and it contains an additional activity with logic that cannot be derived from the body of the subprocess.
+
+Deployment rules:
+
+- A compensation event subprocess is supported only in an embedded subprocess, not at process level, because compensation is not propagated to process instances started by call activities.
+- There can be only one compensation event subprocess at the same level of subprocess.
+- A subprocess cannot have both a compensation event subprocess and a compensation boundary event. Both serve the same purpose, so choose one.
+
+## Operaton extensions
+
+The extensions apply to the throwing compensation events (intermediate and end).
+
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority) |
+| Extension elements | [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | – |
+
+## Tips and pitfalls
+
+- **Compensation is not a rollback.** The engine does not restore anything. It runs the undo steps you model, and each one must really reverse its activity (refund, release, cancellation mail).
+- **Only completed activities are compensated.** An activity that failed or is still running has no subscription, so its handler does not run.
+- **Handlers stay outside the normal flow.** A compensation handler has no incoming or outgoing sequence flow. It is connected to its boundary event by an association only.
+- **Called processes are not compensated.** Compensation does not reach process instances started by a call activity. Model the undo as an explicit step or a second call.
+- **Make undo steps safe to run more than once.** In loops and multi-instance activities a handler runs once per completed execution.
+
+## Related
+
+- [Transaction Subprocess](../subprocesses/transaction-subprocess.md): all-or-nothing groups of activities
+- [Task Markers](../tasks/task-markers.md): the compensation marker of handler activities
+- [Error Events](./error-events.md): the usual trigger for throwing compensation
+- [Event Subprocess](../subprocesses/event-subprocess.md): compensation event subprocess

@@ -2,103 +2,95 @@
 
 title: 'Event Subprocess'
 sidebar_position: 30
-
-menu:
-  main:
-    identifier: "bpmn-subprocess-event-subprocess"
-    parent: "bpmn-subprocess"
-    description: "Event-driven subprocess."
+description: "A subprocess that is not reached by a sequence flow but started by an event while its enclosing scope is active."
 
 ---
 
-The event subprocess is a subprocess that is triggered by an event. An event subprocess can be added at the process level or at any subprocess level. The event used to trigger an event subprocess is configured using a start event. Therefore, none start events are not supported for event subprocesses. An event subprocess might be triggered using events like message events, error events, signal events, timer events, or compensation events. The subscription to the start event is created when the scope (process instance or subprocess) hosting the event subprocess is created. The subscription is removed when the scope is ended.
+![Event subprocess symbol](../../../../assets/documentation/reference/bpmn20/event_subprocess.svg)
 
-An event subprocess may be interrupting or non-interrupting. An interrupting subprocess cancels any executions in the current scope. A non-interrupting event subprocess spawns a new concurrent execution. While an interrupting event subprocess can only be triggered once for each activation of the scope hosting it, a non-interrupting event subprocess can be triggered multiple times. Whether the subprocess is interrupting or non-interrupting is configured using the start event which triggers the event subprocess.
+An **event subprocess** is a subprocess with a dotted border that has no incoming or outgoing sequence flows: an event starts it, at any time while the process or subprocess that contains it is active.
 
-An event subprocess may not have any incoming or outgoing sequence flows. As an event subprocess is triggered by an event, an incoming sequence flow makes no sense. When an event subprocess is ended, either the current scope is ended (in case of an interrupting event subprocess), or the concurrent execution spawned for the non-interrupting subprocess is ended.
+## When to use it
 
-The event subprocess is visualized as an embedded subprocess with a dotted outline.
+- Something can happen at any point of a process and needs the same reaction everywhere: *"the customer cancels the order"*.
+- Errors or escalations of a whole process or subprocess are handled in one place.
+- The handling needs the local variables of the subprocess in which the event occurred.
 
-<div data-bpmn-diagram="./bpmn/subprocess_event"> </div>
-
-It is represented using XML in the same way as an embedded subprocess. Additionally, the attribute triggeredByEvent must have the value `true`:
-
-```xml
-<subProcess id="eventSubProcess" triggeredByEvent="true">
-  <!-- ... -->
-</subProcess>
-```
-
-:::note
-<ul>
-  <li>Event subprocesses triggered using an Error Start Event, Signal Start Event, Compensation Start Event, Timer Start Event and Message Start Event are supported.</li>
-</ul>
-:::
-
+If the reaction applies to one activity only, or the process must continue on a different path of the parent, use a [boundary event](../events/index.md). See [Event subprocess or boundary event](#event-subprocess-or-boundary-event).
 
 ## Example
 
-The following is an example of an event subprocess triggered using an Error Start Event. The event subprocess is located at the "process level", i.e., is scoped to the process instance:
+<div data-bpmn-diagram="./bpmn/order-event-subprocess"></div>
 
-<div data-bpmn-diagram="./bpmn/event-subprocess"></div>
+While the order is being charged, packed or shipped, the customer can cancel it. The message *Cancellation received* starts the event subprocess. Its start event has a solid border, so it is **interrupting**: the engine cancels the task that is currently running, refunds the payment, and the process instance ends at *Order cancelled*.
 
-This is what the event subprocess looks like in XML:
+## How the engine executes it
+
+1. When the enclosing scope (the process instance or an embedded subprocess) starts, the engine creates the subscription for the start event of the event subprocess, for example a message subscription or a timer job. When the scope ends, the engine removes the subscription.
+2. When the event occurs, the event subprocess starts. What happens to the rest of the scope depends on the start event:
+   - **Interrupting** (solid border, `isInterrupting="true"`): the engine cancels all running activities in the enclosing scope. It can be triggered only once per activation of the scope.
+   - **Non-interrupting** (dashed border, `isInterrupting="false"`): the running activities continue, and the event subprocess runs in parallel on a new token. It can be triggered several times.
+3. When the event subprocess ends:
+   - Interrupting: the enclosing scope ends. If that scope is an embedded subprocess, the process continues on its outgoing sequence flow. If it is the process, the process instance ends.
+   - Non-interrupting: only the token of the event subprocess ends.
+
+The engine accepts these start events for an event subprocess: [message](../events/message-events.md), [timer](../events/timer-events.md), [signal](../events/signal-events.md), [conditional](../events/conditional-events.md), [error](../events/error-events.md), [escalation](../events/escalation-events.md) and [compensation](../events/cancel-and-compensation-events.md). A none start event is rejected at deployment. Further rules:
+
+- An error start event must be interrupting.
+- A compensation event subprocess is only supported inside an embedded subprocess, not directly on the process level.
+- Sequence flows to or from an event subprocess are rejected at deployment.
+
+## XML
+
+An event subprocess is a `subProcess` with `triggeredByEvent="true"`. The start event defines the trigger and whether it interrupts:
 
 ```xml
-<subProcess id="eventSubProcess" triggeredByEvent="true">
-  <startEvent id="catchError">
-    <errorEventDefinition errorRef="error" />
+<subProcess id="handleCancellation" name="Handle cancellation" triggeredByEvent="true">
+  <startEvent id="cancellationReceived" isInterrupting="true">
+    <messageEventDefinition messageRef="orderCancelledMessage" />
   </startEvent>
-  <sequenceFlow id="flow2" sourceRef="catchError" targetRef="taskAfterErrorCatch" />
-  <userTask id="taskAfterErrorCatch" name="Provide additional data" />
+  <sequenceFlow id="flowToRefund" sourceRef="cancellationReceived" targetRef="refundPayment" />
+  <serviceTask id="refundPayment" name="Refund payment" operaton:class="org.example.RefundPayment" />
+  <sequenceFlow id="flowToCancelled" sourceRef="refundPayment" targetRef="orderCancelled" />
+  <endEvent id="orderCancelled" />
 </subProcess>
 ```
 
-As already stated, an event subprocess can also be added to an embedded subprocess. If it is added to an embedded subprocess, it becomes an alternative to a boundary event. Consider the two following process diagrams. In both cases the embedded subprocess throws an error event. Both times the error is caught and handled using a user task.
+## Event subprocess or boundary event
+
+An event subprocess inside an embedded subprocess is an alternative to a boundary event on that subprocess. In both diagrams below, the embedded subprocess throws an error, and a user task handles it.
+
+With a boundary event:
 
 <div data-bpmn-diagram="./bpmn/event-subprocess-alternative1"></div>
 
-as opposed to:
+With an event subprocess:
 
 <div data-bpmn-diagram="./bpmn/event-subprocess-alternative2"></div>
 
-In both cases the same tasks are executed. However, there are differences between both modeling options:
+The same tasks run, but there are two differences:
 
-*   The embedded subprocess is executed using the same execution which executed the scope it is hosted in. This means that an embedded subprocess has access to the variables local to it's scope. When using a boundary event, the execution created for executing the embedded subprocess is deleted by the sequence flow leaving the boundary event. This means that the variables created by the embedded subprocess are not available anymore.
-*   When using an event subprocess, the event is completely handled by the subprocess it is added to. When using a boundary event, the event is handled by the parent process.
+- **Variables.** The event subprocess runs inside the embedded subprocess, so it can use the local variables of that subprocess. With a boundary event, the scope of the embedded subprocess is removed when the token leaves through the boundary event, and its local variables are gone.
+- **Who handles the event.** With an event subprocess, the subprocess handles the event itself. With a boundary event, the parent process handles it.
 
-These two differences can help you decide whether a boundary event or an embedded subprocess is better suited for solving a particular process modeling / implementation problem.
+## Operaton extensions
 
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority) |
+| Extension elements | [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | `operaton:exclusive` is only evaluated if `operaton:asyncBefore` or `operaton:asyncAfter` is `true`. |
 
-## Operaton Extensions
+## Tips and pitfalls
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>
-      The <code>operaton:exclusive</code> attribute is only evaluated if the attribute
-      <code>operaton:asyncBefore</code> or <code>operaton:asyncAfter</code> is set to <code>true</code>
-    </td>
-  </tr>
-</table>
+- **Name the start event after what happened.** *"Cancellation received"* tells the reader when the event subprocess starts.
+- **Interrupting ends the scope.** After an interrupting event subprocess on the process level, the process instance is over. The main flow does not resume.
+- **Set `isInterrupting` explicitly** when you write XML by hand, so the diagram and the behavior match.
+- **Non-interrupting can fire many times.** Every occurrence of the event starts another parallel run of the event subprocess.
+- **The subscription lives as long as the scope.** A message for the event subprocess can only be correlated while the enclosing scope is active.
 
+## Related
 
-## Additional Resources
-
-*   [Event subprocess](https://camunda.com/bpmn/reference/#activities-event-subprocess) in the [BPMN 2.0 Modeling Reference](https://camunda.com/bpmn/reference/)
+- [Embedded Subprocess](./embedded-subprocess.md): the scope an event subprocess often lives in
+- [Error Events](../events/error-events.md): error start events and boundary events
+- [Message Events](../events/message-events.md): message correlation

@@ -2,50 +2,64 @@
 
 title: 'Timer Events'
 sidebar_position: 40
+description: "Timer events start a process, continue it or interrupt an activity at a date, after a duration or on a repeating cycle."
 
-menu:
-  main:
-    identifier: "bpmn-ref-events-timer-events"
-    parent: "bpmn-ref-events"
-    description: "Events waiting on a timer condition."
 ---
 
+![Timer start event symbol](../../../../assets/documentation/reference/bpmn20/timer_start_event.svg)
+![Timer intermediate catching event symbol](../../../../assets/documentation/reference/bpmn20/timer_intermediate_event.svg)
+![Non-interrupting timer boundary event symbol](../../../../assets/documentation/reference/bpmn20/timer_intermediate_none_interrupting_event.svg)
 
-Timer events are events which are triggered by a defined timer. They can be used as start event, intermediate event or boundary event. Boundary events can be interrupting or not.
+A **timer event** is triggered by time: a fixed date, a duration or a repeating cycle.
 
-<div data-bpmn-diagram="./bpmn/event-timer" ></div>
+## When to use it
 
+- A process starts on a schedule: *Every night at 2:00, create the shipping list*.
+- A process waits for a while before it continues: *Wait 14 days for the return period to end*.
+- An activity takes too long and the process must react: *Cancel the order if no payment arrives within 30 days*.
+- Something must happen repeatedly while an activity runs: *Send a payment reminder every 7 days*.
 
-## Configuration
+Timers only catch, there is no throwing timer event. To wait for a timer **or** another event, whichever comes first, put the timer behind an [event-based gateway](../gateways/event-based-gateway.md). If the process should continue when data changes and not when time passes, use a [conditional event](./conditional-events.md).
 
-Timers are only fired when the [Job Executor](../../../user-guide/process-engine/the-job-executor.md) is enabled.
+## Example
 
+<div data-bpmn-diagram="./bpmn/order-timer-events"></div>
 
-## Defining a Timer
+The process waits for the payment. Every 7 days, the non-interrupting timer (dashed border) sends a payment reminder while the process keeps waiting. After 30 days, the interrupting timer (solid border) cancels the waiting task and the order is cancelled. If the payment arrives first, the engine removes both timers.
 
-Timers are configured using an [ISO 8601][iso-8601] time format. A timer definition must have exactly one of the following elements.
+## How the engine executes it
 
-### Time Date
+A timer is a **job**: a database entry with a due date that the [job executor](../../../user-guide/process-engine/the-job-executor.md) picks up and executes.
 
-This format specifies a fixed time and date in adhering to the [ISO 8601][iso-8601] format, when the trigger will be fired.
+1. When the token (the marker for the current position of a process instance) reaches the timer event, or the activity a timer boundary event is attached to, the engine evaluates the timer definition and creates a timer job with the calculated due date. For a timer start event this happens at deployment.
+2. When the due date is reached, the job executor executes the job, and the process continues at the timer event.
+3. If the token leaves the activity before the timer is due, the engine deletes the job.
 
-Example:
+Timers only fire when the job executor is enabled. A timer does not fire at the exact due date, but when the job executor next acquires the job after that date. If executing the job fails, the engine retries it like any other job. See [failed jobs](../../../user-guide/process-engine/the-job-executor.md#failed-jobs).
+
+## Defining a timer {#defining-a-timer}
+
+A `timerEventDefinition` must have exactly one of the elements `timeDate`, `timeDuration` or `timeCycle`. The values follow the [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format.
+
+| Element | Fires | Example | Meaning |
+|---|---|---|---|
+| `timeDate` | once, at a fixed point in time | `2026-03-11T12:13:14Z` | 11 March 2026, 12:13:14 UTC |
+| `timeDuration` | once, after a period | `P7D`, `PT4H30M` | after 7 days, after 4.5 hours |
+| `timeCycle` | repeatedly | `R3/PT10H`, `0 0/5 * * * ?` | 3 times every 10 hours, every 5 minutes |
+
+### Time date
+
+A fixed date and time in ISO 8601 format.
 
 ```xml
 <timerEventDefinition>
-  <timeDate>2011-03-11T12:13:14Z</timeDate>
+  <timeDate>2026-03-11T12:13:14Z</timeDate>
 </timerEventDefinition>
 ```
 
-### Time Duration
+### Time duration
 
-To specify how long the timer should run before it is fired, a timeDuration can be specified as a sub-element of timerEventDefinition. It is possible to define the duration in two different [ISO 8601 Durations](https://en.wikipedia.org/wiki/ISO_8601#Durations) formats:
-<ul>
-  <li>PnYnMnDTnHnMnS</li>
-  <li>PnW</li>
-</ul>
-
-Example (interval lasting 10 days):
+How long the timer runs before it fires, as an ISO 8601 duration in one of the formats `PnYnMnDTnHnMnS` or `PnW`.
 
 ```xml
 <timerEventDefinition>
@@ -53,11 +67,11 @@ Example (interval lasting 10 days):
 </timerEventDefinition>
 ```
 
-### Time Cycle
+### Time cycle
 
-Specifies repeating intervals, which can be useful for starting process periodically, or for sending multiple reminders for overdue user tasks. A time cycle element can be in two formats. One option is the format of recurring [time duration](#time-duration), as specified by the [ISO 8601 Repeating Intervals](https://en.wikipedia.org/wiki/ISO_8601#mwAzg) standard.
+A repeating timer, for example to start a process periodically or to send several reminders for an overdue task. Two formats are supported.
 
-Example (3 repeating intervals, each lasting 10 hours):
+**ISO 8601 repeating interval**: `R`, the number of repetitions, and a [duration](#time-duration). `R3/PT10H` fires 3 times, every 10 hours. `R/PT10H` repeats without limit. A start date is optional: `R4/2026-03-11T12:13+01/PT5M` fires 4 times in 5-minute intervals, starting on 11 March 2026 at 12:13 (UTC+1).
 
 ```xml
 <timerEventDefinition>
@@ -65,161 +79,146 @@ Example (3 repeating intervals, each lasting 10 hours):
 </timerEventDefinition>
 ```
 
-Additionally, you can specify a time cycle using cron expressions, the example below shows a trigger firing every 5 minutes, starting at full hour:
+**Cron expression**: six fields for second, minute, hour, day of month, month and day of week. Note that the first field is seconds, not minutes as in Unix cron. This expression fires every 5 minutes, starting at the full hour:
 
 ```
 0 0/5 * * * ?
 ```
 
-Please see the <a href="https://www.quartz-scheduler.org/documentation/quartz-2.1.7/tutorials/tutorial-lesson-06.html">CronTrigger Tutorial</a> for additional information about using cron expressions.
+Repeating intervals suit relative timers, calculated from a point in the process such as the start of a user task. Cron expressions suit absolute timers such as *every day at 2:00*, which is what timer start events usually need.
 
-Note: The first symbol denotes seconds, not minutes as in normal Unix cron.
+### Expressions
 
-The recurring time duration option is better suited for handling relative timers, which are calculated in respect to some particular point in time (e.g., the time when a user task was started), while cron expressions can handle absolute timers - which is particularly useful for timer start events.
+A timer definition can be an expression, so that process variables decide the date, duration or cycle. The expression must return a string in the format of the timer type (ISO 8601, or cron for a cycle).
 
-### Modify a Time Cycle
-A timer's repeat cycle can be controlled via the REST API or by calling the ManagementService. By setting the due date of a timer, it is possible to change the point in time when a timer is executed.
+```xml
+<boundaryEvent id="paymentDeadline" cancelActivity="true" attachedToRef="receivePayment">
+  <timerEventDefinition>
+    <timeDuration>${paymentPeriod}</timeDuration>
+  </timerEventDefinition>
+</boundaryEvent>
+```
+
+### Handling of timezones
+
+A value such as `2026-03-11T12:13:14` has no time zone. The engine interprets it in the local time zone of the JVM that executes the process. This causes problems when engine nodes run in different time zones or when you cannot know the time zone of the server, and it can cause glitches around daylight saving time changes. If in doubt, use UTC (`2026-03-11T12:13:14Z`) or an offset (`2026-03-11T12:13:14+01`).
+
+### Modify a time cycle
+
+To change when a timer fires, set the due date of its job through the REST API (<RestRef operation="setJobDuedate" text="Set job due date" tag="Job" />) or the `ManagementService`:
 
 ```java
 managementService.setJobDuedate(String jobId, Date newDuedate)
 ```
 
-Changes to one timer instance do not automatically affect subsequent timer instances. For example, a certain recurring timer produces a timer event every 30 minutes. If the due date of one timer event is changed (e.g. +15minutes), it would be executed 45 minutes after the previous timer. However, the following timer would follow the old pattern and would execute 15 minutes after the changed timer.
+For a repeating timer, this changes one occurrence only. Example: a timer fires every 30 minutes. You move one due date by 15 minutes, so this timer fires 45 minutes after the previous one. The next one follows the old schedule and fires 15 minutes after the changed one.
 
-If the desired outcome is to calculate the due dates of all subsequent timers based on the changes made, then it is possible to pass a `cascade` flag (when using the REST API) or use the following Java API method:
+To shift all following occurrences as well, pass the `cascade` flag (also available in the REST API):
 
 ```java
 managementService.setJobDuedate(String jobId, Date newDuedate, boolean cascade)
 ```
 
-
-### Expressions
-
-You can use expressions for the timer event definitions. By doing so you can influence the timer definition based on process variables. The process variables must contain the [ISO 8601][iso-8601] (or cron for cycle type) string for the appropriate timer type.
-
-```xml
-<boundaryEvent id="escalationTimer" cancelActivity="true" attachedToRef="firstLineSupport">
-  <timerEventDefinition>
-    <timeDuration>${duration}</timeDuration>
-  </timerEventDefinition>
-</boundaryEvent>
-```
-
 ### Re-evaluate a time cycle
 
-A timer's repeat cycle can be updated if the defined expression is changed. This is achieved by re-evaluation of the expression next time when a timer is fired. So the new cycle will be effective from the next scheduled timer.
-
-Let's observe a scenario with the following timer defined where `myBean.getCycle()="R3/PT2H"`:
+If a time cycle is an expression, the engine can evaluate it again each time the timer fires, so that a changed result applies to the following occurrences. This is disabled by default. To enable it, set the process engine configuration property `reevaluateTimeCycleWhenDue` to `true`.
 
 ```xml
-<startEvent id="theStart">
+<startEvent id="createShippingList">
   <timerEventDefinition>
-    <timeCycle>#{myBean.getCycle()}</timeCycle>
+    <timeCycle>#{shippingSchedule.getCycle()}</timeCycle>
   </timerEventDefinition>
 </startEvent>
 ```
-Let's assume the timer is meant to fire at 1 p.m., 3 p.m., and 5 p.m.
 
-At 4 p.m., after the timer has fired two times, we adjust the bean to return `myBean.getCycle()="R2/PT30M"`. In effect, the timer will still be triggered at 5 p.m. (as initially scheduled and calculated by the previous cycle). Afterward, it will fire at 5:30 p.m. and 6 p.m. (based on the new cycle).
+Example: the bean returns `R3/PT2H`, and the timer is due at 1 p.m., 3 p.m. and 5 p.m. At 4 p.m., after it has fired twice, you change the bean to return `R2/PT30M`. The timer still fires at 5 p.m., because that due date was already calculated. Then it fires at 5:30 p.m. and 6 p.m. according to the new cycle.
 
-The feature is disabled by default. To enable it, set the `reevaluateTimeCycleWhenDue` property to `true` in the process engine configuration.
+:::note[Applying a new cycle at once]
+1. Change the result of the expression, for example in the Spring bean that returns the cycle.
+2. Set the due date of the current timer job: with `ManagementService#setJobDuedate`, with the REST API (<RestRef operation="setJobDuedate" text="Set job due date" tag="Job" />), or in Cockpit in the job view of the process instance ("Change due date for this Job").
 
-:::note[Heads-up!]
-To enforce an immediate re-evaluation of a time cycle, follow the steps:
-
-1. Change the expression of the time cycle (e.g., Adjust the Spring bean that resolves the cycle).
-1. Update the current timer job due date:
-  * via Java API: javadocref page="org/operaton/bpm/engine/ManagementService.html#setJobDuedate%28java.lang.String,java.util.Date%29" text="ManagementService#setJobDuedate"
-  * via REST API: <RestRef operation="setJobDuedate" text="Job/operation/setJobDuedate" tag="Job" />
-  * via Cockpit: Navigate to the Job view of the currently running process instance and select "Change due date for this Job" button.
-
-After this job is executed, the next jobs will be created with adjusted time cycle.
+When this job has run, the engine creates the following jobs with the new cycle.
 :::
-### Handling of Timezones
 
-The configuration `2022-03-11T12:13:14` does not specify a time zone. At runtime, such a date is interpreted in the local time zone of the JVM executing the process. This can be problematic in various cases, such as when running multiple Operaton nodes in different time zones or when you cannot assume the time zone the platform runs in. Furthermore, there can be glitches with respect to daylight saving time (DST). If in doubt, specify the time in UTC (e.g., `2022-03-11T12:13:14Z`) or with a UTC-relative offset (e.g., `2022-03-11T12:13:14+01`).
+## Timer start event
 
-### Operaton Extensions
+Creates a process instance at a given time: once (`timeDate`) or repeatedly (`timeCycle`).
 
-<table class="table table-striped">
-  <tr>
-    <th>Attributes</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncbefore">operaton:asyncBefore</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#asyncafter">operaton:asyncAfter</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#exclusive">operaton:exclusive</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-attributes#jobpriority">operaton:jobPriority</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Extension Elements</th>
-    <td>
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#failedjobretrytimecycle">operaton:failedJobRetryTimeCycle</a>,
-      <a href="/docs/documentation/reference/bpmn20/custom-extensions/extension-elements#inputoutput">operaton:inputOutput</a>
-    </td>
-  </tr>
-  <tr>
-    <th>Constraints</th>
-    <td>&ndash;</td>
-  </tr>
-</table>
+- The engine schedules the timer as soon as the process definition is deployed. You do not call `startProcessInstanceBy...`. If you do, the engine starts one more process instance at that moment.
+- A process definition can have at most one timer start event, and not together with a none start event.
+- An embedded subprocess cannot have a timer start event. An [event subprocess](../subprocesses/event-subprocess.md) can.
 
-
-## Timer Start Event
-
-A timer start event is used to create process instance at a given time. It can be used both for processes which should start only once and for processes that should start in specific time intervals.
-
-Note: A subprocess cannot have a timer start event.
-
-Note: A timer start event is scheduled as soon as process is deployed. There is no need to call `startProcessInstanceBy...`, although calling start process methods is not restricted and will cause one more start of the process at the time of the `startProcessInstanceBy...` invocation.
-
-The XML representation of a timer start event is the normal start event declaration, with a timer definition sub-element. The following example process will start 4 times, in 5 minute intervals, starting on 11th of March 2022, at 12:13 (UTC +01, 24 hour clock system):
+This process starts 4 times in 5-minute intervals, beginning on 11 March 2026 at 12:13 (UTC+1):
 
 ```xml
-<startEvent id="theStart">
+<startEvent id="createShippingList">
   <timerEventDefinition>
-    <timeCycle>R4/2022-03-11T12:13+01/PT5M</timeCycle>
+    <timeCycle>R4/2026-03-11T12:13+01/PT5M</timeCycle>
   </timerEventDefinition>
 </startEvent>
 ```
 
-and this process will start once, on a selected date, at Greenwich time:
+This process starts once, at the given time in UTC:
 
 ```xml
-<startEvent id="theStart">
+<startEvent id="createShippingList">
   <timerEventDefinition>
-    <timeDate>2022-03-11T12:13:14Z</timeDate>
+    <timeDate>2026-03-11T12:13:14Z</timeDate>
   </timerEventDefinition>
 </startEvent>
 ```
 
-## Timer Intermediate Catching Event
+## Timer intermediate catching event
 
-A timer intermediate event acts as a stopwatch. When an execution arrives in catching event activity, a timer is started. When the timer fires (e.g., after a specified interval), the sequence flow going out of the timer intermediate event is followed.
-
-A timer intermediate event is defined as an intermediate catching event. The specific type sub-element in this case is a timerEventDefinition element.
+Works like a stopwatch. When the token arrives, the engine starts the timer. When the timer fires, the token continues on the outgoing sequence flow.
 
 ```xml
-<intermediateCatchEvent id="timer">
+<intermediateCatchEvent id="returnPeriodOver" name="Return period over">
   <timerEventDefinition>
-    <timeDuration>PT5M</timeDuration>
+    <timeDuration>P14D</timeDuration>
   </timerEventDefinition>
 </intermediateCatchEvent>
 ```
 
+## Timer boundary event
 
-## Timer Boundary Event
+Works like a stopwatch and an alarm clock. The engine starts the timer when the token enters the activity that the event is attached to.
 
-A timer boundary event acts as a stopwatch and as an alarm clock. When an execution arrives in the activity to which the boundary event is attached, a timer is started. When the timer fires (e.g.,  after a specified interval), the activity is interrupted and the sequence flow going out of the timer boundary event are followed.
-
-There is the difference between an interrupting and a non interrupting timer event. The interrupting event is the default. The non-interrupting event leads to the original activity not being interrupted, the activity stays there. Instead, an additional execution is created and sent over the outgoing transition of the event. In the XML representation, the cancelActivity attribute is set to false:
+- **Interrupting** (default, `cancelActivity="true"`): when the timer fires, the engine cancels the activity and follows the sequence flow that leaves the boundary event.
+- **Non-interrupting** (`cancelActivity="false"`): the activity keeps running. The engine creates an additional execution (a further path in the process instance) that follows the sequence flow leaving the boundary event. With a `timeCycle`, this happens once per repetition.
 
 ```xml
-<boundaryEvent id="escalationTimer" cancelActivity="false" />
+<boundaryEvent id="reminderTimer" name="every 7 days" attachedToRef="receivePayment" cancelActivity="false">
   <timerEventDefinition>
-    <timeDuration>PT4H</timeDuration>
+    <timeCycle>R/P7D</timeCycle>
+  </timerEventDefinition>
+</boundaryEvent>
+
+<boundaryEvent id="deadlineTimer" name="after 30 days" attachedToRef="receivePayment">
+  <timerEventDefinition>
+    <timeDuration>P30D</timeDuration>
   </timerEventDefinition>
 </boundaryEvent>
 ```
 
-[iso-8601]: https://en.wikipedia.org/wiki/ISO_8601
+## Operaton extensions
+
+| Type | Extensions |
+|---|---|
+| Attributes | [`operaton:asyncBefore`](../custom-extensions/extension-attributes.md#asyncbefore), [`operaton:asyncAfter`](../custom-extensions/extension-attributes.md#asyncafter), [`operaton:exclusive`](../custom-extensions/extension-attributes.md#exclusive), [`operaton:jobPriority`](../custom-extensions/extension-attributes.md#jobpriority) |
+| Extension elements | [`operaton:failedJobRetryTimeCycle`](../custom-extensions/extension-elements.md#failedjobretrytimecycle), [`operaton:inputOutput`](../custom-extensions/extension-elements.md#inputoutput) |
+| Constraints | – |
+
+## Tips and pitfalls
+
+- **No job executor, no timers.** In unit tests the job executor is usually off. Execute the timer job yourself with `managementService.executeJob(jobId)`.
+- **Always state the time zone** in a `timeDate`, or use UTC. A date without a zone depends on the server it runs on.
+- **Durations are relative, dates are absolute.** `P7D` counts from the moment the token arrives. To test or shorten a deadline, make it an expression.
+- **Label the timer with its meaning.** *after 30 days* or *Payment deadline reached* reads better than a bare clock.
+- **A timer start event is rescheduled when you deploy a new version.** The engine removes the timer of the previous version and schedules it again for the new one.
+
+## Related
+
+- [The Job Executor](../../../user-guide/process-engine/the-job-executor.md): how timer jobs are acquired, executed and retried
+- [Event-based Gateway](../gateways/event-based-gateway.md): a timer as timeout for a message
+- [Event Subprocess](../subprocesses/event-subprocess.md): a timer that watches a whole process or subprocess
