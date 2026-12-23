@@ -16,7 +16,7 @@ First, let's set up your first process application project in the IDE of your ch
 
 ## Requirements
 
-The project requires Java 17/21.
+The project requires Java 17 or higher (preferably an LTS version, 21 or 25).
 
 ## Set Up a Java Project
 
