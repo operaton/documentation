@@ -15,4 +15,4 @@ description: "Download and install WildFly Application Server with the Full Dist
    as prereleases with tags such as `2.2.0-SNAPSHOT`.
 2. Unpack the distro to a directory.
 3. Adjust the datasource according to your needs (see [Manual Installation](manual.md)).
-4. Startup the server by running `operaton-welcome.bat` or by using the `$WILDFLY_HOME/bin/standalone.{bat/sh}` script.
+4. Start the server by running `start.bat` (Windows) or `start.sh` (Linux, macOS) in the unpacked distribution, or by using the `$WILDFLY_HOME/bin/standalone.{bat/sh}` script.

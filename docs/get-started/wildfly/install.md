@@ -11,11 +11,11 @@ The Operaton distribution for WildFly is a WildFly application server with the O
 
 ## Download and unpack
 
-Download `operaton-bpm-wildfly-<version>.zip` or `operaton-bpm-wildfly-<version>.tar.gz` from the [latest Operaton release](https://github.com/operaton/operaton/releases/latest) and unpack it to a folder of your choice, for example `~/operaton-wildfly`. The application server is in the `server/wildfly-<wildfly-version>` folder of the unpacked distribution. This tutorial refers to it as `$WILDFLY_HOME`.
+Download `operaton-bpm-wildfly-<version>.zip` or `operaton-bpm-wildfly-<version>.tar.gz` from the [latest Operaton release](https://github.com/operaton/operaton/releases/latest) and unpack it to a folder of your choice, for example `~/operaton-wildfly`. The application server is in the `server/wildfly-<wildfly-version>` folder of the unpacked distribution, for example `server/wildfly-41.0.1.Final` in Operaton 2.2.3. This tutorial refers to it as `$WILDFLY_HOME`.
 
 ## Start the server
 
-Start WildFly with:
+Run `start.sh` (Linux, macOS) or `start.bat` (Windows) in the unpacked distribution. The script starts WildFly and opens the welcome page in your browser. You can also start WildFly directly:
 
 ```sh
 # Linux, macOS
@@ -25,7 +25,11 @@ $WILDFLY_HOME/bin/standalone.sh
 %WILDFLY_HOME%\bin\standalone.bat
 ```
 
-The server is ready when the log shows a line like `WildFly ... started in ...ms`. Keep the terminal open: the server log shows the deployments of the next steps.
+The server is ready when the log shows a line like `WFLYSRV0025: WildFly ... started in ...ms`. Keep the server window open: its log shows the deployments of the next steps.
+
+:::tip[Port already in use]
+WildFly uses the ports 8080 for HTTP and 9990 for its management interface. If another server already uses them, start WildFly with a port offset, for example `standalone.sh -Djboss.socket.binding.port-offset=100`. All ports then move up by 100, so use `http://localhost:8180` instead of `http://localhost:8080` in this tutorial.
+:::
 
 ## Check the installation
 

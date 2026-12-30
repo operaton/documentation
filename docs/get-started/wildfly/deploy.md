@@ -25,10 +25,12 @@ cp target/document-approval.war $WILDFLY_HOME/standalone/deployments/
 copy target\document-approval.war %WILDFLY_HOME%\standalone\deployments\
 ```
 
-WildFly deploys the WAR automatically. The server log shows that the process application was deployed, for example:
+WildFly deploys the WAR automatically. The server log shows that the process application registered its process with the engine:
 
 ```
-ENGINE-08050 Process application document-approval successfully deployed
+ENGINE-07021 ProcessApplication 'document-approval' registered for DB deployments [...]. Will execute process definitions
+        document-approval[version: 1, id: document-approval:1:...]
+WFLYSRV0010: Deployed "document-approval.war" (runtime-name : "document-approval.war")
 ```
 
 To deploy a new version after a change, build again and copy the WAR again. WildFly redeploys it, and the engine deploys changed processes as a new version.
@@ -57,10 +59,10 @@ You can also start the process in Tasklist with *Start process*. The process the
 
 ## Complete the user task
 
-Open [Tasklist](http://localhost:8080/operaton/app/tasklist/). The task **Review document** is assigned to `demo` and appears in the task list. Select it and click *Complete*. The process instance ends, and Cockpit shows no running instance anymore. The history of both instances remains available.
+Open [Tasklist](http://localhost:8080/operaton/app/tasklist/). The task **Review document** is in the filter *My Tasks*, as it is assigned to `demo`. Select it and click *Complete*. The process instance ends, and Cockpit shows no running instance anymore. The history of both instances remains available.
 
 :::note[Forms]
-The user task has no form, so Tasklist only shows a *Complete* button. Read [User Task Forms](/docs/documentation/user-guide/task-forms/) to add a form, for example an Operaton Form created in the Operaton Modeler.
+The user task has no form, so Tasklist shows a generic form, in which you can add variables, and the *Complete* button. Read [User Task Forms](/docs/documentation/user-guide/task-forms/) to add a form, for example an Operaton Form created in the Operaton Modeler.
 :::
 
 ## Next steps
