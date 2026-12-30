@@ -17,7 +17,7 @@ BPMN diagrams must be created for the process engine they intend to be deployed 
 
 ## Use the Operaton Modeler to Deploy the Process
 
-To deploy the process, click the deploy button in the Operaton Modeler, give it the deployment name "Payment Retrieval", and click the Deploy button. When prompted for an Endpoint Configuration, use either the root endpoint to the REST API (e.g. `http://localhost:8080/engine-rest`) or the exact endpoint to the deployment creation method (e.g. `http://localhost:8080/engine-rest/deployment/create`).
+To deploy the process, click the deploy button in the Operaton Modeler and give it the deployment name "Payment Retrieval". In the REST endpoint field, enter either the root endpoint to the REST API (e.g. `http://localhost:8080/engine-rest`) or the exact endpoint to the deployment creation method (e.g. `http://localhost:8080/engine-rest/deployment/create`). Then click the Deploy button.
 
 ![Example image](../../assets/get-started/quick-start/modeler-deploy1.png)
 ![Example image](../../assets/get-started/quick-start/modeler-deploy2.png)

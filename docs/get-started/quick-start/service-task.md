@@ -213,7 +213,7 @@ In this section, you'll learn how to implement an external task worker in NodeJS
 
 Make sure you have the following tools installed:
 
-* NodeJS $\geq$ v16 ([Download available here](https://nodejs.org/en/download/))
+* Node.js 26 (LTS) or newer ([Download available here](https://nodejs.org/en/download/))
 * Editor for JavaScript files (e.g. [Atom](https://atom.io/))
 
 #### Create a new NodeJS project
@@ -297,5 +297,5 @@ node ./worker.js
 Note that the worker should remain running throughout the entirety of this quick start guide.
 
 :::note[Next Step]
-Once your worker is running, you can move onto the next step to [deploy your process and start some instances](/docs/get-started/quick-start/deploy/).
+Once your worker is running, you can move on to the next step to [deploy your process and start some instances](/docs/get-started/quick-start/deploy/).
 :::
