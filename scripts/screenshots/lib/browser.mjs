@@ -146,8 +146,7 @@ export class ShotUnreachableError extends Error {
  * router fell back to.
  */
 export async function preflight(page, shot) {
-  const height = Math.max(shot.height, (shot.clipY ?? 0) + shot.height);
-  await page.setViewportSize({ width: shot.width, height });
+  await page.setViewportSize(viewportOf(shot));
 
   // Shots share one page. The web applications keep search queries and other
   // view state in web storage, so without this a pill left by one shot
@@ -183,6 +182,20 @@ export async function preflight(page, shot) {
   }
 }
 
+/**
+ * The browser window a shot is rendered in.
+ *
+ * By default just large enough for the clip. A detail crop — a few hundred
+ * pixels cut out of a full screen — declares the full screen's `viewport`
+ * instead, because the applications lay out differently in a narrow window.
+ */
+export function viewportOf(shot) {
+  return {
+    width: shot.viewport?.width ?? (shot.clipX ?? 0) + shot.width,
+    height: shot.viewport?.height ?? (shot.clipY ?? 0) + shot.height,
+  };
+}
+
 /** Path plus hash route, without any query the application appends to either. */
 function routeOf(href) {
   const { pathname, hash } = new URL(href);
@@ -212,7 +225,14 @@ export async function applySteps(page, shot) {
   for (const step of shot.steps ?? []) {
     if (step.click) await page.locator(step.click).first().click();
     if (step.fill !== undefined) await page.locator(step.fill).first().fill(step.value ?? "");
+    if (step.select) await page.locator(step.select).first().selectOption({ label: step.option });
     if (step.press) await page.keyboard.press(step.press);
+    // A click scrolls its target into view, which can leave a list scrolled
+    // half way down; the pictures show lists from the top.
+    if (step.scrollTop) await page.locator(step.scrollTop).first().evaluate((el) => (el.scrollTop = 0));
+    // The pointer stays where the last click left it, and a hover style there
+    // would end up in the picture; parking it on a neutral element avoids that.
+    if (step.hover) await page.locator(step.hover).first().hover();
     if (step.waitFor) {
       try {
         await page.locator(step.waitFor).first().waitFor({ state: "visible", timeout: SELECTOR_TIMEOUT });
@@ -248,11 +268,156 @@ async function stableScreenshot(page, clip, { attempts = 12, settleMs = 400 } = 
   throw new Error(`the screen never stopped changing after ${attempts} attempts`);
 }
 
+/**
+ * Draw the shot's annotations on top of the page.
+ *
+ * Many inherited pictures carry hand-drawn marks: a yellow wash over the region
+ * the prose talks about, a hatched box where a plugin renders, a labelled box
+ * with an arrow. Drawing them into the page rather than onto the PNG keeps
+ * them declarative and lets them follow the element they point at.
+ *
+ *   { highlight: target }                 yellow wash over every match of the target
+ *   { hatch: target }                     hatched box over every match of the target
+ *   { callout: text, target, box, to? }   labelled box with an arrow to the target
+ *
+ * A target is a selector, or a rectangle {x, y, width, height} in viewport
+ * pixels where no element covers the region — the empty space a plugin point
+ * renders into, say. `box` is the label's rectangle; `to` pins the arrow's tip
+ * where the nearest point of the target is not the one the picture means.
+ */
+export async function annotate(page, shot) {
+  if (!shot.annotations?.length) return;
+  const marks = [];
+  for (const mark of shot.annotations) {
+    const target = mark.highlight ?? mark.hatch ?? mark.target;
+    if (typeof target !== "string") {
+      marks.push({ ...mark, rect: target });
+      continue;
+    }
+    // evaluateAll below does not wait, and the target may still be rendering.
+    try {
+      await page.locator(target).first().waitFor({ state: "visible", timeout: SELECTOR_TIMEOUT });
+    } catch (cause) {
+      throw new ShotUnreachableError(shot, target, cause);
+    }
+    // A wash or a hatch covers every match — a plugin point repeated on each
+    // task card, say. A callout points at the first.
+    let rects = await page.locator(target).evaluateAll(visibleRects);
+    if (mark.callout !== undefined) rects = rects.slice(0, 1);
+    if (rects.length === 0) throw new ShotUnreachableError(shot, target, new Error("annotation target not visible"));
+    for (const rect of rects) marks.push({ ...mark, rect });
+  }
+  await page.evaluate(drawAnnotations, marks);
+}
+
+/**
+ * In the page: the part of each element that is actually on screen.
+ *
+ * An element half scrolled out of its list must not be marked over whatever
+ * lies beyond the list — the footer, say — so each rectangle is cut to every
+ * ancestor that clips its content, and to the window.
+ */
+function visibleRects(elements) {
+  const rects = [];
+  for (const element of elements) {
+    let { left, top, right, bottom } = element.getBoundingClientRect();
+    // Not <html> or <body>: the determinism style forces a scrollbar on the
+    // root, whose box is not the window's; the window is applied below.
+    for (let a = element.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+      const style = getComputedStyle(a);
+      if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+      const c = a.getBoundingClientRect();
+      left = Math.max(left, c.left);
+      top = Math.max(top, c.top);
+      right = Math.min(right, c.right);
+      bottom = Math.min(bottom, c.bottom);
+    }
+    left = Math.max(left, 0);
+    top = Math.max(top, 0);
+    right = Math.min(right, window.innerWidth);
+    bottom = Math.min(bottom, window.innerHeight);
+    if (right > left && bottom > top) rects.push({ x: left, y: top, width: right - left, height: bottom - top });
+  }
+  return rects;
+}
+
+/** In the page: draw resolved annotations. Self-contained, it is serialised. */
+function drawAnnotations(marks) {
+  const NS = "http://www.w3.org/2000/svg";
+  const layer = document.createElement("div");
+  layer.setAttribute("data-docs-annotations", "");
+  layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483647";
+  const font = getComputedStyle(document.body).fontFamily;
+  const place = (el, r) =>
+    Object.assign(el.style, { position: "absolute", left: `${r.x}px`, top: `${r.y}px`, width: `${r.width}px`, height: `${r.height}px` });
+
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("height", "100%");
+  svg.style.cssText = "position:absolute;inset:0;overflow:visible";
+  svg.innerHTML =
+    '<defs><marker id="docs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+    '<path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>';
+
+  const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+  for (const m of marks) {
+    const r = m.rect;
+    if (m.highlight !== undefined) {
+      const el = document.createElement("div");
+      place(el, r);
+      el.style.background = "rgba(255, 240, 80, 0.32)";
+      layer.appendChild(el);
+    } else if (m.hatch !== undefined) {
+      const el = document.createElement("div");
+      place(el, r);
+      el.style.background =
+        "repeating-linear-gradient(45deg, rgba(40, 60, 230, 0.55) 0 1px, transparent 1px 4px)," +
+        "repeating-linear-gradient(-45deg, rgba(40, 60, 230, 0.55) 0 1px, transparent 1px 4px)";
+      layer.appendChild(el);
+    } else if (m.callout !== undefined) {
+      const b = m.box;
+      const label = document.createElement("div");
+      place(label, b);
+      Object.assign(label.style, {
+        boxSizing: "border-box",
+        background: "#dbe8fb",
+        border: "2px solid #000",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        font: `18px ${font}`,
+        color: "#000",
+      });
+      label.textContent = m.callout;
+      layer.appendChild(label);
+
+      // From the label's edge facing the target to the target's nearest point.
+      const bc = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      const tip = m.to ?? { x: clamp(bc.x, r.x, r.x + r.width), y: clamp(bc.y, r.y, r.y + r.height) };
+      const dx = tip.x - bc.x;
+      const dy = tip.y - bc.y;
+      const scale = Math.min(Math.abs((b.width / 2) / (dx || 1e-9)), Math.abs((b.height / 2) / (dy || 1e-9)));
+      const line = document.createElementNS(NS, "line");
+      line.setAttribute("x1", bc.x + dx * scale);
+      line.setAttribute("y1", bc.y + dy * scale);
+      line.setAttribute("x2", tip.x);
+      line.setAttribute("y2", tip.y);
+      line.setAttribute("stroke", "#000");
+      line.setAttribute("stroke-width", "2.5");
+      line.setAttribute("marker-end", "url(#docs-arrow)");
+      svg.appendChild(line);
+    }
+  }
+  layer.appendChild(svg);
+  document.body.appendChild(layer);
+}
+
 /** Capture the shot and write it to the asset path it replaces. */
 export async function captureShot(page, shot, repoRoot) {
   await preflight(page, shot);
   await applySteps(page, shot);
-  const clip = { x: 0, y: shot.clipY ?? 0, width: shot.width, height: shot.height };
+  await annotate(page, shot);
+  const clip = { x: shot.clipX ?? 0, y: shot.clipY ?? 0, width: shot.width, height: shot.height };
   let buffer;
   try {
     buffer = await stableScreenshot(page, clip);

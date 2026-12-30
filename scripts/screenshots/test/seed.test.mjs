@@ -8,3 +8,12 @@ test("engine reports the seeded counts", async () => {
   assert.ok(defs.count >= 8, `expected >= 8 process definitions, got ${defs.count}`);
   assert.ok(incidents.count >= 1, `expected >= 1 incident, got ${incidents.count}`);
 });
+
+test("the Invoices filter exists and declares card variables", async () => {
+  const [filter] = await get("/engine-rest/filter?name=Invoices");
+  assert.ok(filter, "expected the seeded Invoices filter");
+  assert.deepEqual(
+    filter.properties.variables.map((v) => v.name),
+    ["creditor", "amount"],
+  );
+});

@@ -41,6 +41,26 @@ const INSTANCES = [
 // incident always sits on the same process instance.
 const INCIDENT_BUSINESS_KEY = "ORD-1005";
 
+// A second Tasklist filter beside the engine's own "All tasks", so the filter
+// column shows more than one entry and the task cards show variables — the
+// card plugin point renders only when a filter declares some. It selects the
+// invoice tasks the distribution's demo application starts on boot.
+const FILTER = {
+  resourceType: "Task",
+  name: "Invoices",
+  owner: null,
+  query: { processDefinitionKey: "invoice" },
+  properties: {
+    description: "Tasks of the invoice process",
+    priority: 10,
+    color: "#555555",
+    variables: [
+      { name: "creditor", label: "Creditor" },
+      { name: "amount", label: "Amount" },
+    ],
+  },
+};
+
 const api = (path) => new URL(path, BASE_URL);
 
 async function post(path, body) {
@@ -113,6 +133,13 @@ async function ensureIncident() {
   return true;
 }
 
+async function ensureFilter() {
+  const existing = await get(`/engine-rest/filter?name=${encodeURIComponent(FILTER.name)}`);
+  if (existing.length > 0) return false;
+  await post("/engine-rest/filter/create", FILTER);
+  return true;
+}
+
 async function main() {
   const known = await readdir(join(here, "processes"));
   if (known.length === 0) throw new Error("no fixtures found");
@@ -129,6 +156,7 @@ async function main() {
   }
 
   console.log(await ensureIncident() ? "incident created" : "incident already present");
+  console.log(await ensureFilter() ? `filter "${FILTER.name}" created` : `filter "${FILTER.name}" already present`);
 
   const defs = await get("/engine-rest/process-definition/count");
   const running = await get("/engine-rest/process-instance/count");
