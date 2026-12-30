@@ -17,3 +17,13 @@ test("the Invoices filter exists and declares card variables", async () => {
     ["creditor", "amount"],
   );
 });
+
+test("the Admin identities and the accounting task rule exist", async () => {
+  const members = await get("/engine-rest/user?memberOfGroup=support");
+  assert.deepEqual(members.map((u) => u.id).sort(), ["lemmy", "ozzy"]);
+  const tenants = await get("/engine-rest/tenant");
+  assert.deepEqual(tenants.map((t) => t.id).sort(), ["tenantOne", "tenantTwo"]);
+  const rules = await get("/engine-rest/authorization?groupIdIn=accounting&resourceType=7");
+  assert.equal(rules.length, 1, "expected exactly one task authorization for accounting");
+  assert.deepEqual(rules[0].permissions.sort(), ["READ", "UPDATE"]);
+});

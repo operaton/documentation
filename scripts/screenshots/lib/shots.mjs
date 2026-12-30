@@ -9,8 +9,9 @@
 //   viewport optional { width, height } of the window, when it is larger than
 //            the picture; by default the window just fits the clip
 //   steps    optional [{ click?, fill?, value?, select?, option?, press?,
-//            scrollTop?, hover?, waitFor? }],
-//            in order
+//            scrollTop?, hover?, blur?, tick?, waitFor? }], in order; tick
+//            moves the frozen clock on by that many ms; a fill's value may be
+//            an async function, for an ID the engine minted
 //   annotations optional marks drawn over the screen — see annotate() in
 //            browser.mjs: { highlight }, { hatch }, { callout, target, box, to? }
 //   new      true for a picture that is not in the docs yet (a Neo preview);

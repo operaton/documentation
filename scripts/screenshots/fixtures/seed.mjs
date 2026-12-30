@@ -61,6 +61,27 @@ const FILTER = {
   },
 };
 
+// The identities the Admin pages walk through: two users in a *support*
+// group, and two tenants. No *accounting* group is created even though the
+// Admin prose grants it permissions — an authorization may name a group that
+// does not exist, and creating one would change how Tasklist renders the
+// invoice tasks' candidate groups, and with it the Tasklist pictures.
+const USERS = [
+  { id: "lemmy", firstName: "Lemmy", lastName: "Lee", email: "lemmy@example.org" },
+  { id: "ozzy", firstName: "Ozzy", lastName: "Owens", email: "ozzy@example.org" },
+];
+const GROUP = { id: "support", name: "Support", type: "WORKFLOW", members: ["lemmy", "ozzy"] };
+const TENANTS = [
+  { id: "tenantOne", name: "Tenant One" },
+  { id: "tenantTwo", name: "Tenant Two" },
+];
+
+// The one authorization the Admin prose shows already saved: Cockpit creates
+// it when a task is assigned to the *accounting* group, READ and UPDATE on
+// that task. Resource type 7 is Task. The task is the oldest Approve Invoice,
+// so it is the same one every run.
+const TASK_AUTHORIZATION = { type: 1, permissions: ["READ", "UPDATE"], groupId: "accounting", resourceType: 7 };
+
 const api = (path) => new URL(path, BASE_URL);
 
 async function post(path, body) {
@@ -140,6 +161,40 @@ async function ensureFilter() {
   return true;
 }
 
+async function ensureIdentities() {
+  let created = 0;
+  for (const { id, firstName, lastName, email } of USERS) {
+    if ((await get(`/engine-rest/user/count?id=${id}`)).count > 0) continue;
+    await post("/engine-rest/user/create", { profile: { id, firstName, lastName, email }, credentials: { password: id } });
+    created++;
+  }
+  if ((await get(`/engine-rest/group/count?id=${GROUP.id}`)).count === 0) {
+    await post("/engine-rest/group/create", { id: GROUP.id, name: GROUP.name, type: GROUP.type });
+    created++;
+  }
+  for (const member of GROUP.members) {
+    if ((await get(`/engine-rest/user/count?id=${member}&memberOfGroup=${GROUP.id}`)).count === 0) {
+      await put(`/engine-rest/group/${GROUP.id}/members/${member}`);
+    }
+  }
+  for (const tenant of TENANTS) {
+    if ((await get(`/engine-rest/tenant/count?id=${tenant.id}`)).count > 0) continue;
+    await post("/engine-rest/tenant/create", tenant);
+    created++;
+  }
+  return created;
+}
+
+async function ensureTaskAuthorization() {
+  const [task] = await get("/engine-rest/task?name=Approve%20Invoice&sortBy=created&sortOrder=asc&maxResults=1");
+  if (!task) throw new Error("no Approve Invoice task; the distribution's invoice demo did not start");
+  const { groupId, resourceType } = TASK_AUTHORIZATION;
+  const existing = await get(`/engine-rest/authorization/count?groupIdIn=${groupId}&resourceType=${resourceType}&resourceId=${task.id}`);
+  if (existing.count > 0) return false;
+  await post("/engine-rest/authorization/create", { ...TASK_AUTHORIZATION, resourceId: task.id });
+  return true;
+}
+
 async function main() {
   const known = await readdir(join(here, "processes"));
   if (known.length === 0) throw new Error("no fixtures found");
@@ -156,6 +211,8 @@ async function main() {
   }
 
   console.log(await ensureIncident() ? "incident created" : "incident already present");
+  console.log(`identities: ${await ensureIdentities()} created`);
+  console.log(await ensureTaskAuthorization() ? "task authorization created" : "task authorization already present");
   console.log(await ensureFilter() ? `filter "${FILTER.name}" created` : `filter "${FILTER.name}" already present`);
 
   const defs = await get("/engine-rest/process-definition/count");

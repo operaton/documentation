@@ -53,11 +53,15 @@ const APP_URLS = {
 /** A page whose clock does not move and whose animations do not run. */
 const DETERMINISM_SCRIPT = (ms) => {
   const Real = Date;
+  let now = ms;
   const Frozen = function (...args) {
-    return args.length === 0 ? new Real(ms) : new Real(...args);
+    return args.length === 0 ? new Real(now) : new Real(...args);
   };
   Frozen.prototype = Real.prototype;
-  Frozen.now = () => ms;
+  Frozen.now = () => now;
+  // The clock moves only when a shot's `tick` step says so — for an animation
+  // timed by Date.now(), a chart's, which otherwise never leaves its first frame.
+  Object.defineProperty(window, "__docsTick", { value: (delta) => (now += delta) });
   Frozen.parse = Real.parse;
   Frozen.UTC = Real.UTC;
   // eslint-disable-next-line no-global-assign
@@ -224,7 +228,12 @@ async function settledRoute(page, { reads = 20, everyMs = 250 } = {}) {
 export async function applySteps(page, shot) {
   for (const step of shot.steps ?? []) {
     if (step.click) await page.locator(step.click).first().click();
-    if (step.fill !== undefined) await page.locator(step.fill).first().fill(step.value ?? "");
+    // A value can be computed — an ID the engine minted, looked up when the
+    // shot runs — rather than written into the shot.
+    if (step.fill !== undefined) {
+      const value = typeof step.value === "function" ? await step.value() : step.value;
+      await page.locator(step.fill).first().fill(value ?? "");
+    }
     if (step.select) await page.locator(step.select).first().selectOption({ label: step.option });
     if (step.press) await page.keyboard.press(step.press);
     // A click scrolls its target into view, which can leave a list scrolled
@@ -233,6 +242,10 @@ export async function applySteps(page, shot) {
     // The pointer stays where the last click left it, and a hover style there
     // would end up in the picture; parking it on a neutral element avoids that.
     if (step.hover) await page.locator(step.hover).first().hover();
+    // A field keeps its focus ring after a fill, and a long value stays
+    // scrolled to its end; leaving the field resets both.
+    if (step.blur) await page.locator(step.blur).first().blur();
+    if (step.tick) await page.evaluate((delta) => window.__docsTick(delta), step.tick);
     if (step.waitFor) {
       try {
         await page.locator(step.waitFor).first().waitFor({ state: "visible", timeout: SELECTOR_TIMEOUT });
