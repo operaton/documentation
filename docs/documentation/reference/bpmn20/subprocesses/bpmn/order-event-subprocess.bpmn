@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_orderEventSubprocess" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderEventSubprocess" name="Order: event subprocess" isExecutable="false">
+    <bpmn:startEvent id="orderReceived" name="Order received" />
+    <bpmn:task id="chargeCreditCard" name="Charge credit card" />
+    <bpmn:task id="packParcel" name="Pack parcel" />
+    <bpmn:task id="shipParcel" name="Ship parcel" />
+    <bpmn:endEvent id="orderCompleted" name="Order completed" />
+    <bpmn:sequenceFlow id="flowToCharge" sourceRef="orderReceived" targetRef="chargeCreditCard" />
+    <bpmn:sequenceFlow id="flowToPack" sourceRef="chargeCreditCard" targetRef="packParcel" />
+    <bpmn:sequenceFlow id="flowToShip" sourceRef="packParcel" targetRef="shipParcel" />
+    <bpmn:sequenceFlow id="flowToEnd" sourceRef="shipParcel" targetRef="orderCompleted" />
+    <bpmn:subProcess id="handleCancellation" name="Handle cancellation" triggeredByEvent="true">
+      <bpmn:startEvent id="cancellationReceived" name="Cancellation received" isInterrupting="true">
+        <bpmn:messageEventDefinition id="cancellationReceived_def" />
+      </bpmn:startEvent>
+      <bpmn:task id="refundPayment" name="Refund payment" />
+      <bpmn:endEvent id="orderCancelled" name="Order cancelled" />
+      <bpmn:sequenceFlow id="flowToRefund" sourceRef="cancellationReceived" targetRef="refundPayment" />
+      <bpmn:sequenceFlow id="flowToCancelled" sourceRef="refundPayment" targetRef="orderCancelled" />
+    </bpmn:subProcess>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderEventSubprocess">
+      <bpmndi:BPMNShape id="orderReceived_di" bpmnElement="orderReceived">
+        <dc:Bounds x="152" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="129" y="145" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="chargeCreditCard_di" bpmnElement="chargeCreditCard">
+        <dc:Bounds x="240" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="packParcel_di" bpmnElement="packParcel">
+        <dc:Bounds x="400" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shipParcel_di" bpmnElement="shipParcel">
+        <dc:Bounds x="560" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCompleted_di" bpmnElement="orderCompleted">
+        <dc:Bounds x="722" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="696" y="145" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToCharge_di" bpmnElement="flowToCharge">
+        <di:waypoint x="188" y="120" /><di:waypoint x="240" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToPack_di" bpmnElement="flowToPack">
+        <di:waypoint x="340" y="120" /><di:waypoint x="400" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToShip_di" bpmnElement="flowToShip">
+        <di:waypoint x="500" y="120" /><di:waypoint x="560" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToEnd_di" bpmnElement="flowToEnd">
+        <di:waypoint x="660" y="120" /><di:waypoint x="722" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="handleCancellation_di" bpmnElement="handleCancellation" isExpanded="true">
+        <dc:Bounds x="240" y="220" width="420" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="cancellationReceived_di" bpmnElement="cancellationReceived">
+        <dc:Bounds x="302" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="260" y="335" width="121" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="refundPayment_di" bpmnElement="refundPayment">
+        <dc:Bounds x="400" y="270" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCancelled_di" bpmnElement="orderCancelled">
+        <dc:Bounds x="562" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="536" y="335" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToRefund_di" bpmnElement="flowToRefund">
+        <di:waypoint x="338" y="310" /><di:waypoint x="400" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCancelled_di" bpmnElement="flowToCancelled">
+        <di:waypoint x="500" y="310" /><di:waypoint x="562" y="310" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

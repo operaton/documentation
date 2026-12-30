@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Asynchronous Continuations and Transaction Boundaries</title>
+  <desc id="desc">Three activities in sequence; asynchronous continuations between them create transaction boundaries, splitting the execution into Transaction 1, Transaction 2 and Transaction 3.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .flow { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .ellipsis { font-size: 16px; font-weight: 700; fill: #64748b; text-anchor: middle; }
+      .boundary { stroke: #0a607c; stroke-width: 2.5; stroke-dasharray: 8 6; }
+      .async-dot { fill: #0f7b9d; stroke: #ffffff; stroke-width: 2; }
+      .tx { stroke: #64748b; stroke-width: 1.5; }
+      .tx-label { font-size: 13px; font-weight: 600; fill: #0a4a5e; text-anchor: middle; }
+      .callout { stroke: #64748b; stroke-width: 1.5; fill: none; }
+      .note { font-size: 13px; font-weight: 600; fill: #0a607c; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <!-- empty activity, 160x80 -->
+    <rect id="activity" class="task" width="160" height="80" rx="12"/>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="719" height="299" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- transactions -->
+  <g id="transactions">
+    <text class="ellipsis" x="22" y="47">…</text>
+    <line class="tx" x1="36" y1="44" x2="238" y2="44" marker-end="url(#arrow)"/>
+    <text class="tx-label" x="140" y="32">Transaction 1</text>
+    <line class="tx" x1="242" y1="44" x2="478" y2="44" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text class="tx-label" x="360" y="32">Transaction 2</text>
+    <line class="tx" x1="482" y1="44" x2="684" y2="44" marker-start="url(#arrow)"/>
+    <text class="tx-label" x="580" y="32">Transaction 3</text>
+    <text class="ellipsis" x="698" y="47">…</text>
+  </g>
+
+  <!-- activities in sequence -->
+  <g id="process">
+    <text class="ellipsis" x="22" y="125">…</text>
+    <use href="#activity" x="40" y="80"/>
+    <line class="flow" x1="200" y1="120" x2="280" y2="120" marker-end="url(#flow-arrow)"/>
+    <use href="#activity" x="280" y="80"/>
+    <line class="flow" x1="440" y1="120" x2="520" y2="120" marker-end="url(#flow-arrow)"/>
+    <use href="#activity" x="520" y="80"/>
+    <text class="ellipsis" x="698" y="125">…</text>
+  </g>
+
+  <!-- asynchronous continuations = transaction boundaries -->
+  <g id="boundaries">
+    <line class="boundary" x1="240" y1="36" x2="240" y2="196"/>
+    <circle class="async-dot" cx="240" cy="120" r="7"/>
+    <line class="boundary" x1="480" y1="36" x2="480" y2="196"/>
+    <circle class="async-dot" cx="480" cy="120" r="7"/>
+  </g>
+
+  <!-- explanation -->
+  <g id="note">
+    <path class="callout" d="M 292,234 C 252,234 240,226 240,204" marker-end="url(#arrow)"/>
+    <path class="callout" d="M 428,234 C 468,234 480,226 480,204" marker-end="url(#arrow)"/>
+    <text class="note" x="360" y="230">Async Continuations</text>
+    <text class="note" x="360" y="248">create transaction</text>
+    <text class="note" x="360" y="266">boundaries</text>
+  </g>
+</svg>

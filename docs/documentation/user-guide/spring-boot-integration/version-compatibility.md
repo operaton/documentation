@@ -51,6 +51,14 @@ Operaton and its compatible Spring Boot Starter always share the same version. E
     <td>3.5.14</td>
   </tr>
   <tr>
+    <td>1.1.4</td>
+    <td>3.5.15</td>
+  </tr>
+  <tr>
+    <td>1.1.5</td>
+    <td>3.5.16</td>
+  </tr>
+  <tr>
     <td>2.0.0</td>
     <td>4.0.4</td>
   </tr>
@@ -61,5 +69,41 @@ Operaton and its compatible Spring Boot Starter always share the same version. E
   <tr>
     <td>2.1.1</td>
     <td>4.0.6</td>
+  </tr>
+  <tr>
+    <td>2.1.2</td>
+    <td>4.0.7</td>
+  </tr>
+  <tr>
+    <td>2.1.3</td>
+    <td>4.0.7</td>
+  </tr>
+  <tr>
+    <td>2.1.4</td>
+    <td>4.0.8</td>
+  </tr>
+  <tr>
+    <td>2.1.5</td>
+    <td>4.0.8</td>
+  </tr>
+  <tr>
+    <td>2.1.6</td>
+    <td>4.0.9</td>
+  </tr>
+  <tr>
+    <td>2.2.0</td>
+    <td>4.1.2</td>
+  </tr>
+  <tr>
+    <td>2.2.1</td>
+    <td>4.1.2</td>
+  </tr>
+  <tr>
+    <td>2.2.2</td>
+    <td>4.1.3</td>
+  </tr>
+  <tr>
+    <td>2.2.3</td>
+    <td>4.1.4</td>
   </tr>
 </table>

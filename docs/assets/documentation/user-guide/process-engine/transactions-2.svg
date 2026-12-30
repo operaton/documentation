@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" width="820" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Asynchronous Continuations</title>
+  <desc id="desc">The client thread completes "Provide shipping address" (1) and gets control back after the commit at the asynchronous continuation before "Generate invoice" (2); a job execution thread then generates and sends the invoice up to the timer wait state (3), giving three transactions.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <!-- Series: transactions-1.svg, transactions-2.svg, transactions-3.svg share the same layout and classes. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .heading { font-size: 16px; font-weight: 700; fill: #334155; }
+      .code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; fill: #0a4a5e; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .task-label { font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .event-label { font-size: 12px; fill: #475569; text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+      .flow { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .boundary { stroke: #0a607c; stroke-width: 2.5; stroke-dasharray: 8 6; }
+      .thread { stroke: #0f7b9d; stroke-width: 3.25; stroke-dasharray: 0.1 7.5; stroke-linecap: round; fill: none; }
+      .step { fill: #0f7b9d; }
+      .step-text { font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .tx { stroke: #64748b; stroke-width: 1.5; }
+      .tx-label { font-size: 13px; font-weight: 600; fill: #0a4a5e; text-anchor: middle; }
+      .glyph { fill: none; stroke: #475569; stroke-width: 1.4; stroke-linejoin: round; }
+      .code-note { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #0a607c; }
+      .note { font-size: 13px; fill: #475569; }
+      .error { font-size: 13px; font-weight: 600; fill: #dc2626; }
+      .thread-error { stroke: #dc2626; stroke-width: 3.25; stroke-dasharray: 0.1 7.5; stroke-linecap: round; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <marker id="thread-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a607c"/>
+    </marker>
+    <!-- task type glyphs (16x16, origin top-left) -->
+    <g id="icon-user" class="glyph">
+      <circle cx="8" cy="5" r="3.5"/>
+      <path d="M1.5,16 v-2.5 a6.5,5 0 0 1 13,0 v2.5 z"/>
+    </g>
+    <g id="icon-service" class="glyph">
+      <circle cx="8" cy="8" r="5.5" stroke-width="3" stroke-dasharray="2.2 2.1"/>
+      <circle cx="8" cy="8" r="4"/>
+      <circle cx="8" cy="8" r="1.8"/>
+    </g>
+    <g id="icon-send">
+      <rect x="1" y="3" width="15" height="11" rx="1.5" fill="#475569"/>
+      <path d="M1.5,4 L8.5,9.5 L15.5,4" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/>
+    </g>
+    <!-- timer intermediate event (centered on 0,0) -->
+    <g id="timer-event">
+      <circle class="event" r="18"/>
+      <circle class="event" r="14.5" stroke-width="1.25"/>
+      <circle r="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.25"/>
+      <path d="M0,-6.5 V0 L4.5,3" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <marker id="error-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+    <!-- numbered step badge (centered on 0,0) -->
+    <rect id="step-badge" class="step" x="-13" y="-13" width="26" height="26" rx="7"/>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="819" height="479" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- callers -->
+  <g id="client-thread">
+    <text class="heading" x="32" y="44">Application / Client Thread</text>
+    <text class="code" x="32" y="76">taskService.complete(id)</text>
+  </g>
+  <g id="job-thread">
+    <text class="heading" x="440" y="44">Job Execution Thread</text>
+  </g>
+
+  <!-- BPMN fragment -->
+  <g id="process">
+    <line class="flow" x1="24" y1="330" x2="96" y2="330" marker-end="url(#flow-arrow)"/>
+    <g id="task-provide-address">
+      <rect class="task" x="96" y="290" width="120" height="80" rx="10"/>
+      <use href="#icon-user" x="106" y="298"/>
+      <text class="task-label" x="148" y="324">Provide</text>
+      <text class="task-label" x="148" y="340">shipping</text>
+      <text class="task-label" x="148" y="356">address</text>
+    </g>
+    <line class="flow" x1="216" y1="330" x2="296" y2="330" marker-end="url(#flow-arrow)"/>
+    <g id="task-generate-invoice">
+      <rect class="task" x="296" y="290" width="120" height="80" rx="10"/>
+      <use href="#icon-service" x="306" y="298"/>
+      <text class="task-label" x="356" y="327">Generate</text>
+      <text class="task-label" x="356" y="344">invoice</text>
+    </g>
+    <line class="flow" x1="416" y1="330" x2="496" y2="330" marker-end="url(#flow-arrow)"/>
+    <g id="task-send-invoice">
+      <rect class="task" x="496" y="290" width="120" height="80" rx="10"/>
+      <use href="#icon-send" x="506" y="298"/>
+      <text class="task-label" x="556" y="327">Send invoice</text>
+      <text class="task-label" x="556" y="344">to customer</text>
+    </g>
+    <line class="flow" x1="616" y1="330" x2="682" y2="330" marker-end="url(#flow-arrow)"/>
+    <line class="flow" x1="718" y1="330" x2="796" y2="330" marker-end="url(#flow-arrow)"/>
+  </g>
+    <text class="code-note" x="296" y="392">operaton:asyncBefore="true"</text>
+
+  <!-- transaction boundaries (wait state, async continuation, wait state) -->
+  <g id="boundaries">
+    <line class="boundary" x1="192" y1="224" x2="192" y2="412"/>
+    <line class="boundary" x1="276" y1="224" x2="276" y2="412"/>
+    <line class="boundary" x1="700" y1="224" x2="700" y2="412"/>
+  </g>
+
+  <!-- timer drawn above the boundary line -->
+  <g id="timer-wait-state">
+    <use href="#timer-event" x="700" y="330"/>
+    <text class="event-label" x="708" y="366" style="text-anchor: start">wait until next</text>
+    <text class="event-label" x="708" y="381" style="text-anchor: start">business day</text>
+  </g>
+
+  <!-- threads of control -->
+  <g id="thread-steps">
+    <path class="thread" d="M 112,96 L 182,224" marker-end="url(#thread-arrow)"/>
+    <use href="#step-badge" x="120" y="176"/>
+    <text class="step-text" x="120" y="181">1</text>
+
+    <path class="thread" d="M 204,236 L 262,236" marker-end="url(#thread-arrow)"/>
+    <path class="thread" d="M 272,222 L 218,104" marker-end="url(#thread-arrow)"/>
+    <use href="#step-badge" x="214" y="180"/>
+    <text class="step-text" x="214" y="185">2</text>
+
+    <path class="thread" d="M 452,60 L 290,224" marker-end="url(#thread-arrow)"/>
+    <path class="thread" d="M 292,236 L 686,236" marker-end="url(#thread-arrow)"/>
+    <use href="#step-badge" x="488" y="208"/>
+    <text class="step-text" x="488" y="213">3</text>
+
+    <path class="thread" d="M 700,222 L 610,60" marker-end="url(#thread-arrow)"/>
+  </g>
+
+  <!-- transactions -->
+  <g id="transactions">
+    <line class="tx" x1="194" y1="436" x2="274" y2="436" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text class="tx-label" x="234" y="462">1st TX</text>
+    <line class="tx" x1="278" y1="436" x2="698" y2="436" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text class="tx-label" x="488" y="462">2nd TX</text>
+    <line class="tx" x1="702" y1="436" x2="796" y2="436" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text class="tx-label" x="749" y="462">3rd TX</text>
+  </g>
+</svg>

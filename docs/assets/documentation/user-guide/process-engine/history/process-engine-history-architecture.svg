@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 552" width="784" height="552" role="img" aria-labelledby="title desc">
+  <title id="title">History Architecture</title>
+  <desc id="desc">The BPMN 2.0 core engine calls createEvent() on the History Event Producer, passes the resulting events through the History Event Transport to the History Event Handler via handleEvent(), and the handler writes them to the default history database or to alternative data stores.</desc>
+  <!-- Operaton diagram style: see ../../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .label-inv { font-size: 16px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .component { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 2; }
+      .label { font-size: 16px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .default { font-size: 12px; font-style: italic; text-anchor: middle; fill: #475569; }
+      .side-heading { font-size: 14px; font-weight: 700; text-anchor: end; fill: #334155; }
+      .side-default { font-size: 12px; font-style: italic; text-anchor: end; fill: #475569; }
+      .method { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; fill: #334155; }
+      .method-end { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; fill: #334155; text-anchor: end; }
+      .transport { fill: #0a607c; }
+      .callout { stroke: #94a3b8; stroke-width: 1.5; fill: none; }
+      .event-flow { stroke: #64748b; stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .db-label { font-size: 14px; font-weight: 600; text-anchor: middle; fill: #6b4b00; }
+      .store { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .store-label { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #334155; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="783" height="551" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- BPMN 2.0 core engine -->
+  <g id="core-engine">
+    <rect class="engine" x="240" y="32" width="200" height="72" rx="10"/>
+    <text class="label-inv" x="340" y="63">BPMN 2.0</text>
+    <text class="label-inv" x="340" y="83">Core Engine</text>
+  </g>
+
+  <!-- history event producer -->
+  <g id="history-event-producer">
+    <rect class="component" x="552" y="32" width="192" height="72" rx="10"/>
+    <text class="label" x="648" y="63">History</text>
+    <text class="label" x="648" y="83">Event Producer</text>
+    <text class="default" x="648" y="124">(Default: DefaultHistoryEventProducer)</text>
+  </g>
+  <g id="create-event">
+    <line class="event-flow" x1="440" y1="56" x2="550" y2="56" marker-end="url(#arrow)"/>
+    <text class="method" x="452" y="46">createEvent()</text>
+    <line class="event-flow" x1="552" y1="84" x2="442" y2="84" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- history event transport -->
+  <g id="history-event-transport">
+    <line class="event-flow" x1="340" y1="104" x2="340" y2="140" marker-end="url(#arrow)"/>
+    <rect class="transport" x="328" y="144" width="24" height="44" rx="4"/>
+    <line class="callout" x1="220" y1="166" x2="322" y2="166"/>
+    <text class="side-heading" x="210" y="162">History Event Transport</text>
+    <text class="side-default" x="210" y="179">(Default: In-JVM, Sync)</text>
+    <line class="event-flow" x1="340" y1="188" x2="340" y2="238" marker-end="url(#arrow)"/>
+    <text class="method-end" x="330" y="220">handleEvent()</text>
+  </g>
+
+  <!-- history backend: history event handler -->
+  <g id="history-event-handler">
+    <rect class="component" x="240" y="240" width="200" height="72" rx="10"/>
+    <text class="label" x="340" y="271">History</text>
+    <text class="label" x="340" y="291">Event Handler</text>
+    <text class="default" x="340" y="332">(Default: DbHistoryEventHandler)</text>
+    <line class="callout" x1="150" y1="276" x2="236" y2="276"/>
+    <text class="side-heading" x="140" y="281">History Backend</text>
+  </g>
+
+  <!-- writes to data stores -->
+  <g id="store-edges">
+    <path class="event-flow" d="M300,344 L222,410" marker-end="url(#arrow)"/>
+    <path class="event-flow" d="M368,344 L446,416" marker-end="url(#arrow)"/>
+    <path class="event-flow" d="M400,344 L548,416" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- default history database -->
+  <g id="history-database">
+    <path class="db" d="M150,424 v52 a60,12 0 0 0 120,0 v-52"/>
+    <ellipse class="db" cx="210" cy="424" rx="60" ry="12"/>
+    <text class="db-label" x="210" y="512">Default History</text>
+    <text class="db-label" x="210" y="530">Database</text>
+  </g>
+
+  <!-- alternative data stores -->
+  <g id="alternative-data-stores">
+    <rect class="store" x="396" y="420" width="240" height="76" rx="12"/>
+    <text class="store-label" x="516" y="453">Alternative</text>
+    <text class="store-label" x="516" y="473">Data-Stores</text>
+  </g>
+</svg>

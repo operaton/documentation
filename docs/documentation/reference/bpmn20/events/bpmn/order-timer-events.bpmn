@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_orderTimerEvents" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderTimerEvents" name="Order: timer events" isExecutable="false">
+    <bpmn:startEvent id="orderReceived" name="Order received">
+      <bpmn:outgoing>flowToReceive</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:receiveTask id="receivePayment" name="Receive payment">
+      <bpmn:incoming>flowToReceive</bpmn:incoming>
+      <bpmn:outgoing>flowToReceived</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:boundaryEvent id="reminderTimer" name="every 7 days" attachedToRef="receivePayment" cancelActivity="false">
+      <bpmn:outgoing>flowToReminder</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="reminderTimer_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="deadlineTimer" name="after 30 days" attachedToRef="receivePayment">
+      <bpmn:outgoing>flowToCancel</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="deadlineTimer_def" />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="paymentReceived" name="Payment received">
+      <bpmn:incoming>flowToReceived</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="cancelOrder" name="Cancel order">
+      <bpmn:incoming>flowToCancel</bpmn:incoming>
+      <bpmn:outgoing>flowToCancelled</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="orderCancelled" name="Order cancelled">
+      <bpmn:incoming>flowToCancelled</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="sendPaymentReminder" name="Send payment reminder">
+      <bpmn:incoming>flowToReminder</bpmn:incoming>
+      <bpmn:outgoing>flowToReminderSent</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="reminderSent" name="Reminder sent">
+      <bpmn:incoming>flowToReminderSent</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flowToReceive" sourceRef="orderReceived" targetRef="receivePayment" />
+    <bpmn:sequenceFlow id="flowToReceived" sourceRef="receivePayment" targetRef="paymentReceived" />
+    <bpmn:sequenceFlow id="flowToCancel" sourceRef="deadlineTimer" targetRef="cancelOrder" />
+    <bpmn:sequenceFlow id="flowToCancelled" sourceRef="cancelOrder" targetRef="orderCancelled" />
+    <bpmn:sequenceFlow id="flowToReminder" sourceRef="reminderTimer" targetRef="sendPaymentReminder" />
+    <bpmn:sequenceFlow id="flowToReminderSent" sourceRef="sendPaymentReminder" targetRef="reminderSent" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderTimerEvents">
+      <bpmndi:BPMNShape id="orderReceived_di" bpmnElement="orderReceived">
+        <dc:Bounds x="152" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="129" y="145" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="receivePayment_di" bpmnElement="receivePayment">
+        <dc:Bounds x="240" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reminderTimer_di" bpmnElement="reminderTimer">
+        <dc:Bounds x="247" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="190" y="185" width="68" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="deadlineTimer_di" bpmnElement="deadlineTimer">
+        <dc:Bounds x="302" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="328" y="185" width="72" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="paymentReceived_di" bpmnElement="paymentReceived">
+        <dc:Bounds x="582" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="554" y="145" width="93" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="cancelOrder_di" bpmnElement="cancelOrder">
+        <dc:Bounds x="430" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCancelled_di" bpmnElement="orderCancelled">
+        <dc:Bounds x="582" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="556" y="265" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sendPaymentReminder_di" bpmnElement="sendPaymentReminder">
+        <dc:Bounds x="430" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reminderSent_di" bpmnElement="reminderSent">
+        <dc:Bounds x="582" y="332" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="562" y="375" width="76" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToReceive_di" bpmnElement="flowToReceive">
+        <di:waypoint x="188" y="120" /><di:waypoint x="240" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToReceived_di" bpmnElement="flowToReceived">
+        <di:waypoint x="340" y="120" /><di:waypoint x="582" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCancel_di" bpmnElement="flowToCancel">
+        <di:waypoint x="320" y="178" /><di:waypoint x="320" y="240" /><di:waypoint x="430" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCancelled_di" bpmnElement="flowToCancelled">
+        <di:waypoint x="530" y="240" /><di:waypoint x="582" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToReminder_di" bpmnElement="flowToReminder">
+        <di:waypoint x="265" y="178" /><di:waypoint x="265" y="350" /><di:waypoint x="430" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToReminderSent_di" bpmnElement="flowToReminderSent">
+        <di:waypoint x="530" y="350" /><di:waypoint x="582" y="350" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

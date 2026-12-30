@@ -1,0 +1,17 @@
+{
+  "name": "operaton-docs-screenshots",
+  "private": true,
+  "type": "module",
+  "description": "Capture harness for the Operaton web application screenshots in this documentation.",
+  "scripts": {
+    "up": "docker compose up -d --wait",
+    "down": "docker compose down -v",
+    "seed": "node fixtures/seed.mjs",
+    "capture": "docker compose run --rm capture capture.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "docker compose run --rm capture --test --test-concurrency=1 test/browser/determinism.test.mjs test/browser/isolation.test.mjs test/browser/preflight.test.mjs test/browser/steps.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

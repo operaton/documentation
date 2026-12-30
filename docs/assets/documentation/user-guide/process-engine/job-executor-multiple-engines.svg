@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 488" width="900" height="488" role="img" aria-labelledby="title desc">
+  <title id="title">Job Executor with Multiple Process Engines</title>
+  <desc id="desc">Two job acquisition threads serve five job tables and fill one shared acquired jobs queue; a single job execution thread pool takes jobs from the queue and executes them in five process engines.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .label { font-size: 14px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .sub { font-size: 12px; text-anchor: middle; fill: #4b6b78; }
+      .label-inv { font-size: 14px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .component { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 1.5; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .queue { fill: #ffffff; stroke: #0f7b9d; stroke-width: 1.5; }
+      .queue-end { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 1.5; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .db-label { font-size: 13px; font-weight: 600; fill: #6b4b00; text-anchor: middle; }
+      .db-sub { font-size: 11px; fill: #6b4b00; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <!-- one job table (top of the cylinder at y=0); reused five times -->
+    <g id="job-table">
+      <path class="db" d="M24,0 v46 a56,10 0 0 0 112,0 v-46"/>
+      <ellipse class="db" cx="80" cy="0" rx="56" ry="10"/>
+      <text class="db-label" x="80" y="27">Job Table</text>
+      <text class="db-sub" x="80" y="43">(Database)</text>
+    </g>
+    <!-- one process engine; reused five times -->
+    <g id="process-engine">
+      <rect class="engine" x="748" y="0" width="128" height="56" rx="8"/>
+      <text class="label-inv" x="812" y="33">Process Engine</text>
+    </g>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="899" height="487" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- job tables (one per process engine) -->
+  <g id="job-tables">
+    <use href="#job-table" y="34"/>
+    <use href="#job-table" y="120"/>
+    <use href="#job-table" y="226"/>
+    <use href="#job-table" y="312"/>
+    <use href="#job-table" y="398"/>
+  </g>
+
+  <!-- job acquisition threads -->
+  <g id="job-acquisition-1">
+    <rect class="component" x="216" y="72" width="140" height="64" rx="8"/>
+    <text class="label" x="286" y="100">Job Acquisition</text>
+    <text class="sub" x="286" y="118">Thread</text>
+  </g>
+  <g id="job-acquisition-2">
+    <rect class="component" x="216" y="308" width="140" height="64" rx="8"/>
+    <text class="label" x="286" y="336">Job Acquisition</text>
+    <text class="sub" x="286" y="354">Thread</text>
+  </g>
+
+  <!-- acquisition polls its job tables -->
+  <g id="acquisition-edges">
+    <path class="edge" d="M216,96 C180,96 176,62 144,62" marker-end="url(#arrow)"/>
+    <path class="edge" d="M216,112 C180,112 176,148 144,148" marker-end="url(#arrow)"/>
+    <path class="edge" d="M216,324 C180,324 176,254 144,254" marker-end="url(#arrow)"/>
+    <line class="edge" x1="216" y1="340" x2="144" y2="340" marker-end="url(#arrow)"/>
+    <path class="edge" d="M216,356 C180,356 176,426 144,426" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- shared acquired jobs queue -->
+  <g id="acquired-jobs-queue">
+    <text class="label" x="466" y="204">Acquired Jobs Queue</text>
+    <path class="queue" d="M420,222 h88 a12,26 0 0 1 0,52 h-88 a12,26 0 0 1 0,-52 z"/>
+    <ellipse class="queue-end" cx="508" cy="248" rx="12" ry="26"/>
+  </g>
+  <g id="queue-edges">
+    <path class="edge" d="M356,120 C392,120 380,236 402,236" marker-end="url(#arrow)"/>
+    <path class="edge" d="M356,324 C392,324 380,260 402,260" marker-end="url(#arrow)"/>
+    <line class="edge" x1="560" y1="248" x2="526" y2="248" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- single job execution thread pool -->
+  <g id="job-execution">
+    <rect class="component" x="560" y="216" width="140" height="64" rx="8"/>
+    <text class="label" x="630" y="244">Job Execution</text>
+    <text class="sub" x="630" y="262">(Thread Pool)</text>
+  </g>
+
+  <!-- process engines -->
+  <g id="process-engines">
+    <use href="#process-engine" y="36"/>
+    <use href="#process-engine" y="128"/>
+    <use href="#process-engine" y="220"/>
+    <use href="#process-engine" y="312"/>
+    <use href="#process-engine" y="404"/>
+  </g>
+  <g id="execution-edges">
+    <path class="edge" d="M700,228 C728,228 716,64 742,64" marker-end="url(#arrow)"/>
+    <path class="edge" d="M700,238 C728,238 716,156 742,156" marker-end="url(#arrow)"/>
+    <line class="edge" x1="700" y1="248" x2="742" y2="248" marker-end="url(#arrow)"/>
+    <path class="edge" d="M700,258 C728,258 716,340 742,340" marker-end="url(#arrow)"/>
+    <path class="edge" d="M700,268 C728,268 716,432 742,432" marker-end="url(#arrow)"/>
+  </g>
+</svg>

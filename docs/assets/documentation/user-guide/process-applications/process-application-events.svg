@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 344" width="560" height="344" role="img" aria-labelledby="title desc">
+  <title id="title">Process Application Events</title>
+  <desc id="desc">Inside a runtime container the process engine dispatches events to the correct process application, which delegates them to its EventListener Java class, for example in invoice.war or shipment.ear.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette.
+       Process application vocabulary matches process-application-deployment.svg. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .container { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .container-title { font-size: 14px; font-weight: 700; fill: #334155; }
+      .app { fill: #eaf6ef; stroke: #359962; stroke-width: 1.5; }
+      .app-title { font-size: 14px; font-weight: 700; fill: #1f5f3b; text-anchor: middle; }
+      .pa { fill: #359962; stroke: #1f5f3b; stroke-width: 1.5; }
+      .pa-label { font-size: 11px; font-weight: 600; fill: #3f7a57; }
+      .listener { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; }
+      .listener-glyph { font-size: 11px; font-weight: 700; fill: #dc2626; text-anchor: middle; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .label-inv { font-size: 15px; font-weight: 600; fill: #ffffff; text-anchor: middle; }
+      .note { font-size: 12px; font-weight: 600; fill: #475569; }
+      .note-end { font-size: 12px; font-weight: 600; fill: #475569; text-anchor: end; }
+      .edge { stroke: #64748b; stroke-width: 1.75; fill: none; stroke-dasharray: 6 4; }
+      .callout { stroke: #94a3b8; stroke-width: 1.5; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <!-- process application with its process application class (badge) and EventListener class; origin = top-left, 150 x 100 -->
+    <g id="process-application">
+      <rect class="app" x="0" y="0" width="150" height="100" rx="10"/>
+      <rect class="pa" x="63" y="-12" width="24" height="24" rx="5"/>
+      <text class="pa-label" x="93" y="-4">Process Application</text>
+      <rect class="listener" x="61" y="36" width="28" height="28" rx="6"/>
+      <text class="listener-glyph" x="75" y="54">{ }</text>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="559" height="343" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- runtime container -->
+  <g id="runtime-container">
+    <rect class="container" x="24" y="24" width="512" height="296" rx="12"/>
+    <text class="container-title" x="44" y="304">Runtime Container (Tomcat, JBoss, …)</text>
+  </g>
+
+  <!-- process engine -->
+  <g id="process-engine">
+    <rect class="engine" x="300" y="44" width="180" height="44" rx="8"/>
+    <text class="label-inv" x="390" y="71">Process Engine</text>
+  </g>
+
+  <!-- invoice.war -->
+  <g id="invoice-war" transform="translate(140,176)">
+    <use href="#process-application"/>
+    <line class="edge" x1="75" y1="14" x2="75" y2="34" marker-end="url(#arrow)"/>
+    <text class="app-title" x="75" y="88">invoice.war</text>
+  </g>
+
+  <!-- shipment.ear -->
+  <g id="shipment-ear" transform="translate(320,176)">
+    <use href="#process-application"/>
+    <text class="app-title" x="75" y="88">shipment.ear</text>
+  </g>
+
+  <!-- event dispatching -->
+  <g id="dispatch">
+    <line class="edge" x1="360" y1="88" x2="222" y2="160" marker-end="url(#arrow)"/>
+    <line class="edge" x1="395" y1="88" x2="395" y2="160" marker-end="url(#arrow)"/>
+    <text class="note" x="44" y="112">Events are dispatched to</text>
+    <text class="note" x="44" y="128">correct Process Application</text>
+  </g>
+
+  <!-- callout: EventListener Java class -->
+  <g id="listener-callout">
+    <line class="callout" x1="136" y1="226" x2="198" y2="226"/>
+    <text class="note-end" x="130" y="222">EventListener</text>
+    <text class="note-end" x="130" y="238">Java Class</text>
+  </g>
+</svg>

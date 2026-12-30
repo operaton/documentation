@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Activity Execution</title>
+  <desc id="desc">Executing an activity: 1 invoke the TAKE listeners of the incoming sequence flow, 2 invoke the START listeners, 3 invoke the behavior, 4 invoke the END listeners, 5 invoke the TAKE listeners of the outgoing sequence flow.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <!-- Pair: process-engine-activity-execution.svg and process-engine-async.svg share the same layout. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .flow { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .phase { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round; }
+      .pointer { stroke: #64748b; stroke-width: 1.5; fill: none; }
+      .async { stroke: #0a607c; stroke-width: 2.5; stroke-dasharray: 8 6; }
+      .async-dot { fill: #0f7b9d; stroke: #ffffff; stroke-width: 2; }
+      .step { fill: #0f7b9d; }
+      .step-text { font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .label { font-size: 12px; font-weight: 600; fill: #334155; text-anchor: middle; }
+      .label-sub { font-size: 12px; fill: #475569; text-anchor: middle; }
+      .label-async { font-size: 12px; font-weight: 600; fill: #0a607c; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <!-- numbered step badge (centered on 0,0) -->
+    <rect id="step-badge" class="step" x="-13" y="-13" width="26" height="26" rx="7"/>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="559" height="299" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- activity entered and left by a sequence flow -->
+  <g id="activity">
+    <line class="flow" x1="24" y1="96" x2="160" y2="96" marker-end="url(#flow-arrow)"/>
+    <rect class="task" x="160" y="48" width="240" height="96" rx="12"/>
+    <line class="flow" x1="400" y1="96" x2="536" y2="96" marker-end="url(#flow-arrow)"/>
+  </g>
+
+  <!-- execution steps -->
+  <g id="steps">
+    <line class="phase" x1="72" y1="24" x2="72" y2="168"/>
+    <line class="pointer" x1="72" y1="172" x2="72" y2="194" marker-end="url(#arrow)"/>
+    <use href="#step-badge" x="72" y="212"/>
+    <text class="step-text" x="72" y="217">1</text>
+    <text class="label-sub" x="72" y="246">Invoke</text>
+    <text class="label" x="72" y="262">TAKE</text>
+    <text class="label" x="72" y="278">Listeners</text>
+    <line class="phase" x1="160" y1="24" x2="160" y2="168"/>
+    <line class="pointer" x1="160" y1="172" x2="160" y2="194" marker-end="url(#arrow)"/>
+    <use href="#step-badge" x="160" y="212"/>
+    <text class="step-text" x="160" y="217">2</text>
+    <text class="label-sub" x="160" y="246">Invoke</text>
+    <text class="label" x="160" y="262">START</text>
+    <text class="label" x="160" y="278">Listeners</text>
+    <line class="phase" x1="280" y1="24" x2="280" y2="168"/>
+    <line class="pointer" x1="280" y1="172" x2="280" y2="194" marker-end="url(#arrow)"/>
+    <use href="#step-badge" x="280" y="212"/>
+    <text class="step-text" x="280" y="217">3</text>
+    <text class="label-sub" x="280" y="246">Invoke</text>
+    <text class="label" x="280" y="262">Behavior</text>
+    <line class="phase" x1="400" y1="24" x2="400" y2="168"/>
+    <line class="pointer" x1="400" y1="172" x2="400" y2="194" marker-end="url(#arrow)"/>
+    <use href="#step-badge" x="400" y="212"/>
+    <text class="step-text" x="400" y="217">4</text>
+    <text class="label-sub" x="400" y="246">Invoke</text>
+    <text class="label" x="400" y="262">END</text>
+    <text class="label" x="400" y="278">Listeners</text>
+    <line class="phase" x1="488" y1="24" x2="488" y2="168"/>
+    <line class="pointer" x1="488" y1="172" x2="488" y2="194" marker-end="url(#arrow)"/>
+    <use href="#step-badge" x="488" y="212"/>
+    <text class="step-text" x="488" y="217">5</text>
+    <text class="label-sub" x="488" y="246">Invoke</text>
+    <text class="label" x="488" y="262">TAKE</text>
+    <text class="label" x="488" y="278">Listeners</text>
+  </g>
+</svg>

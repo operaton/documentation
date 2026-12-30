@@ -11,20 +11,17 @@ menu:
 
 ---
 
-:::note[Plugin Compatibility]
-Please note that we updated the frontend plugin interface with Operaton Runtime 7.14. Plugins written for Operaton Runtime 7.13 and earlier might no longer work with Operaton Runtime 7.14. Checkout the [update guide](../update/minor/713-to-714) for more details.
-:::
 
 Cockpit defines a plugin concept to add own functionality without being forced to extend or hack the Cockpit web application. You can add plugins at various plugin points, e.g., the processes dashboard as shown in the following example:
 
-![Example img](/img/documentation/webapps/cockpit/extend/cockpit-plugin.png)Cockpit Plugin
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/cockpit-plugin.png)Cockpit Plugin
 
 
 ## The Nature of a Cockpit Plugin
 
 A Cockpit plugin is a maven jar project that is included in the Cockpit webapplication as a library dependency. It provides a server-side and a client-side extension to Cockpit.
 
-On the server-side, it can extend Cockpit with custom SQL queries and JAX-RS resource classes. Queries (defined via [MyBatis](http://www.mybatis.org/)) may be used to squeeze additional intel out of an engine database or to execute custom engine operations. JAX-RS resources on the other hand extend the Cockpit API and expose data to the client-side part of the plugin.
+On the server-side, it can extend Cockpit with custom SQL queries and JAX-RS resource classes. Queries (defined via [MyBatis](https://mybatis.org/mybatis-3/)) may be used to squeeze additional intel out of an engine database or to execute custom engine operations. JAX-RS resources on the other hand extend the Cockpit API and expose data to the client-side part of the plugin.
 
 On the client-side a plugin may include Javascript modules to extend the Cockpit webapplication. Via those modules a plugin provides custom views.
 
@@ -66,7 +63,7 @@ As runtime relevant resource it defines
 
 1. a plugin main class
 2. a `META-INF/services` entry that publishes the plugin to Cockpit
-3. a plugin root [JAX-RS](https://jax-rs-spec.java.net/) resource that wires the server-side API.
+3. a plugin root [JAX-RS](https://jakarta.ee/specifications/restful-ws/) resource that wires the server-side API.
    When you want to include a frontend module in your plugin, you can use `AbstractCockpitPluginRootResource` as the plug-in resources base class.
    This allows you to serve static client-side resources under the `/static` path.
    Per convention, these resources must reside in a `/plugin-webapp/$plugin_id` directory absolute to the classpath root.
@@ -76,14 +73,10 @@ As runtime relevant resource it defines
      The default implementation contains two predefined assets: `app/plugin.js` and `app/plugin.css`.
 4. other resources that are part of the server-side API
 5. data transfer objects used by the resources
-6. mapping files that provide additional Cockpit queries as [MyBatis](http://www.mybatis.org/) mappings
+6. mapping files that provide additional Cockpit queries as [MyBatis](https://mybatis.org/mybatis-3/) mappings
 7. resource directory from which client-side plugin assets are served as static files
 8. a js file that exports a frontend module. This file must be named `plugin.js` and be located in the `app` directory of the plugin asset directory
 9. a css file that contains the style definitions for the client-side plugin. This file must be named `plugin.css` and be located in the `app` directory of the plugin asset directory
-
-:::note[Related Example]
-  [How to develop a Cockpit plugin](https://github.com/operaton/operaton-bpm-examples/tree/master/cockpit/cockpit-fullstack-count-processes)
-:::
 
 ### Structure of a Frontend Module
 A frontend module always follows the same structure. This is how a sample `plugin.js` could look like:
@@ -117,7 +110,7 @@ This file can also be included standalone as a [custom script](../../cockpit/ext
 The second argument contains API endpoints and CSRF cookie information, as well as constants like a `processDefinitionId`. The `api` key is always present and contains
   * `engine`: the engine name
   * `CSRFToken`: the current CSRF token for your requests
-  * `baseApi`, `adminApi`, `cockpitApi`, `engineApi`: The paths to different API endpoints. The engineApi corresponds to the [Rest Api](../reference/rest)
+  * `baseApi`, `adminApi`, `cockpitApi`, `engineApi`: The paths to different API endpoints. The engineApi corresponds to the [Rest Api](../../../reference/rest/index.md)
 The details of which data is passed into the plugin can be found at the [plugin point reference](#plugin-points).
 
 * `result`: Function, only available in data plugins. Argument is a (`Promise`).
@@ -155,9 +148,9 @@ In this example we deactivate the cancel action in the Cockpit process instance 
 ## Legacy Plugins
 Plugins created for Operaton.13 or earlier can be included for compatibility. To achieve this, simply prefix your Plugin ID with `legacy-`. The AngularJS module name for the entry module will be `cockpit.plugin.legacy-*`.
 
-Please note that all Plugins with this prefix will be included using the 7.13 plugin mechanism. You cannot create new Plugins with IDs starting with `legacy`.
+Plugins with this prefix are included using the legacy plugin mechanism. You cannot create new Plugins with IDs starting with `legacy`.
 
-For more details about legacy Plugins, check out the legacy [Plugin documentation](https://docs.operaton.org/docs/documentation/webapps/cockpit/extend/plugins/). Please note that this link will take you to the documentation of Operaton.
+For more details about legacy Plugins, check out the legacy [Plugin documentation](https://docs.operaton.org/docs/documentation/webapps/cockpit/extend/plugins/).
 
 ## Plugin points
 
@@ -165,8 +158,6 @@ In this section you will find all Cockpit plugin points.
 To configure where you place your plugin, enter the ID into the `pluginPoint` attribute of you frontend module.
 
 Plugin Points describe where a Plugin will be rendered and define which additional data is passed into the second argument of the render function.
-
-For more information on creating and configuring your own plugin, please see [How to develop a Cockpit plugin](https://github.com/operaton/operaton-bpm-examples/tree/master/cockpit/cockpit-fullstack-count-processes).
 
 ### Data
 
@@ -198,7 +189,7 @@ properties: {
 
 ### Navigation
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-navigation.png)Navigation
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-navigation.png)Navigation
 
 **Name:** `cockpit.navigation`
 
@@ -216,7 +207,7 @@ properties: {
 
 **Name:** `cockpit.login`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-login-custom.png)Login
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-login-custom.png)Login
 
 The `cockpit.login` plugin point allows to add your custom views at the place where the web app renders the login form.
 
@@ -226,7 +217,7 @@ This plugin point is available for all web apps. Just change the canonical app n
 
 **Name:** `cockpit.dashboard`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-dashboard-custom.png)Dashboard
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-dashboard-custom.png)Dashboard
 
 The `cockpit.dashboard` plugin point will allow to add your custom views at the bottom of the dashboard.
 
@@ -234,31 +225,31 @@ The `cockpit.dashboard` plugin point will allow to add your custom views at the 
 
 **Name:** `cockpit.dashboard.metrics`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-dashboard-metrics-view.png)Dashboard
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-dashboard-metrics-view.png)Dashboard
 
 ### Processes Dashboard
 
 **Name:** `cockpit.processes.dashboard`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-cockpit-processes-dashboard.png)Dashboard
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-cockpit-processes-dashboard.png)Dashboard
 
 ### Decisions Dashboard
 
 **Name:** `cockpit.decisions.dashboard`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-cockpit-decisions-dashboard.png)Dashboard
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-cockpit-decisions-dashboard.png)Dashboard
 
 ### Cases Dashboard
 
 **Name:** `cockpit.cases.dashboard`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-cockpit-cases-dashboard.png)Dashboard
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-cockpit-cases-dashboard.png)Dashboard
 
 ### Process Definition Runtime Tab
 
 **Name:** `cockpit.processDefinition.runtime.tab`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-process-definition-details.png)Process Definition Runtime Tab
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-process-definition-details.png)Process Definition Runtime Tab
 
 This plugin points properties contain the attribute `label`, which will be rendered in the navigation even when the plugin is not selected.
 
@@ -276,7 +267,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.processInstance.runtime.tab`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-process-instance-details.png)Process Instance Runtime Tab
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-process-instance-details.png)Process Instance Runtime Tab
 
 This plugin points properties contain the attribute `label`, which will be rendered in the navigation even when the plugin is not selected.
 
@@ -294,7 +285,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.processDefinition.runtime.action`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-process-definition-runtime-action.png)Process Definition Runtime Action
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-process-definition-runtime-action.png)Process Definition Runtime Action
 
 This additional data is passed into the render function:
 
@@ -304,7 +295,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.processInstance.runtime.action`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-process-instance-runtime-action.png)Process Instance Runtime Action
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-process-instance-runtime-action.png)Process Instance Runtime Action
 
 This additional data is passed into the render function:
 
@@ -314,19 +305,19 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.processDefinition.view`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-cockpit-process-definition-view.png)Process Definition View
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-cockpit-process-definition-view.png)Process Definition View
 
 ### Process Instance View
 
 **Name:** `cockpit.processInstance.view`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-cockpit-process-instance-view.png)Process Instance View
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-cockpit-process-instance-view.png)Process Instance View
 
 ### Process Definition Diagram Overlay
 
 **Name:** `cockpit.processDefinition.diagram.plugin`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-definition-diagram-overlay.png)Definition Diagram Overlay
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-definition-diagram-overlay.png)Definition Diagram Overlay
 
 Diagram overlay plugins are a little different from other plugins.
 This plugin point does not receive a DOM node to render into but an instance of the Diagram viewer to create an overlay.
@@ -352,7 +343,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.processInstance.diagram.plugin`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-instance-diagram-overlay.png)Instance Diagram Overlay
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-instance-diagram-overlay.png)Instance Diagram Overlay
 
 Diagram overlay plugins are a little different from other plugins.
 This plugin point does not receive a DOM node to render into but an instance of the Diagram viewer to create an overlay. See [Process Definition Diagram Overlay](#process-definition-diagram-overlay) for an example.
@@ -366,7 +357,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.jobDefinition.action`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-job-definition-action.png)Job Definition Action
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-job-definition-action.png)Job Definition Action
 
 This additional data is passed into the render function:
 
@@ -376,7 +367,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.decisionDefinition.tab`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-decision-definition-tab.png)Decision Definition Tab
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-decision-definition-tab.png)Decision Definition Tab
 
 This plugin points properties contain the attribute `label`, which will be rendered in the navigation even when the plugin is not selected.
 
@@ -394,7 +385,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.decisionDefinition.action`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-decision-definition-action.png)Decision Definition Action
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-decision-definition-action.png)Decision Definition Action
 
 This additional data is passed into the render function:
 
@@ -404,7 +395,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.decisionDefinition.table`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-decision-definition-table.png)Decision Definition Table
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-decision-definition-table.png)Decision Definition Table
 
 Diagram overlay plugins are a little different from other plugins.
 This plugin point does not receive a DOM node to render into but an instance of the Diagram viewer to create an overlay. See [Process Definition Diagram Overlay](#process-definition-diagram-overlay) for an example.
@@ -417,7 +408,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.decisionInstance.tab`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-decision-instance-tab.png)Decision Instance Tab
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-decision-instance-tab.png)Decision Instance Tab
 
 This plugin points properties contain the attribute `label`, which will be rendered in the navigation even when the plugin is not selected.
 
@@ -435,7 +426,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.decisionInstance.action`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-decision-instance-action.png)Decision Instance Action
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-decision-instance-action.png)Decision Instance Action
 
 This additional data is passed into the render function:
 
@@ -445,7 +436,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.decisionInstance.table`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-decision-instance-table.png)Decision Instance Table
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-decision-instance-table.png)Decision Instance Table
 
 Diagram overlay plugins are a little different from other plugins.
 This plugin point does not receive a DOM node to render into but an instance of the Diagram viewer to create an overlay. See [Process Definition Diagram Overlay](#process-definition-diagram-overlay) for an example.
@@ -458,7 +449,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.caseDefinition.tab`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-case-definition-tab.png)Case Definition Tab
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-case-definition-tab.png)Case Definition Tab
 
 This plugin points properties contain the attribute `label`, which will be rendered in the navigation even when the plugin is not selected.
 
@@ -476,7 +467,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.caseDefinition.action`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-case-definition-action.png)Case Definition Action
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-case-definition-action.png)Case Definition Action
 
 This plugin points properties contain the attribute `label`, which will be rendered in the navigation even when the plugin is not selected.
 
@@ -494,13 +485,13 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.caseDefinition.diagram.overlay`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-case-definition-diagram-overlay.png)Case Definition Diagram Overlay
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-case-definition-diagram-overlay.png)Case Definition Diagram Overlay
 
 ### Case Definition Diagram Plugin
 
 **Name:** `cockpit.caseDefinition.diagram.plugin`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-case-definition-diagram-overlay.png)Case Definition Diagram Overlay
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-case-definition-diagram-overlay.png)Case Definition Diagram Overlay
 
 Diagram overlay plugins are a little different from other plugins.
 This plugin point does not receive a DOM node to render into but an instance of the Diagram viewer to create an overlay. See [Process Definition Diagram Overlay](#process-definition-diagram-overlay) for an example.
@@ -513,7 +504,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.caseInstance.tab`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-case-instance-tab.png)Case Instance Tab
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-case-instance-tab.png)Case Instance Tab
 
 This plugin points properties contain the attribute `label`, which will be rendered in the navigation even when the plugin is not selected.
 
@@ -531,7 +522,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.caseInstance.action`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-case-instance-action.png)Case Instance Action
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-case-instance-action.png)Case Instance Action
 
 This additional data is passed into the render function:
 
@@ -541,13 +532,13 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.caseInstance.diagram.overlay`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-case-instance-diagram-overlay.png)Case Instance Diagram Overlay
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-case-instance-diagram-overlay.png)Case Instance Diagram Overlay
 
 ### Case Instance Diagram Plugin
 
 **Name:** `cockpit.caseInstance.diagram.plugin`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-case-instance-diagram-overlay.png)Case Instance Diagram Overlay
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-case-instance-diagram-overlay.png)Case Instance Diagram Overlay
 
 Diagram overlay plugins are a little different from other plugins.
 This plugin point does not receive a DOM node to render into but an instance of the Diagram viewer to create an overlay. See [Process Definition Diagram Overlay](#process-definition-diagram-overlay) for an example.
@@ -561,7 +552,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.repository.resource.action`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-repository-resource-action.png)Repository Resource Action
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-repository-resource-action.png)Repository Resource Action
 
 This additional data is passed into the render function:
 
@@ -572,7 +563,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.repository.resource.detail`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-repository-resource-detail.png)Repository Resource Detail
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-repository-resource-detail.png)Repository Resource Detail
 
 This additional data is passed into the render function:
 
@@ -583,7 +574,7 @@ This additional data is passed into the render function:
 
 **Name:** `cockpit.tasks.dashboard`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-task-dashboard.png)Open Task Dashboard
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-task-dashboard.png)Open Task Dashboard
 
 ### Report View
 
@@ -603,7 +594,7 @@ properties: {
 
 **Name:** `cockpit.batch.operation`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-batch-operation.png)Custom Plugin
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-batch-operation.png)Custom Plugin
 
 The render function can be used to create a form for custom payloads to your batch operation.
 
@@ -645,7 +636,7 @@ export default {
 
 **Name:** `cockpit.incident.action`
 
-![Example img](/img/documentation/webapps/cockpit/extend/plugin-point-incident-action.png)Incident Action
+![Example img](../../../../assets/documentation/webapps/cockpit/extend/plugin-point-incident-action.png)Incident Action
 
 This additional data is passed into the render function:
 

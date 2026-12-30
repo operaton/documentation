@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_orderErrorEvents" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:error id="paymentFailedError" name="Payment failed" errorCode="PAYMENT_FAILED" />
+  <bpmn:process id="orderErrorEvents" name="Order: error events" isExecutable="false">
+    <bpmn:startEvent id="orderReceived" name="Order received">
+      <bpmn:outgoing>flowToCharge</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="chargeCreditCard" name="Charge credit card">
+      <bpmn:incoming>flowToCharge</bpmn:incoming>
+      <bpmn:outgoing>flowToShip</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="paymentFailed" name="Payment failed" attachedToRef="chargeCreditCard">
+      <bpmn:outgoing>flowToInform</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="paymentFailedDefinition" errorRef="paymentFailedError" />
+    </bpmn:boundaryEvent>
+    <bpmn:task id="shipParcel" name="Ship parcel">
+      <bpmn:incoming>flowToShip</bpmn:incoming>
+      <bpmn:outgoing>flowToCompleted</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="orderCompleted" name="Order completed">
+      <bpmn:incoming>flowToCompleted</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="informCustomer" name="Inform customer">
+      <bpmn:incoming>flowToInform</bpmn:incoming>
+      <bpmn:outgoing>flowToCancelled</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="orderCancelled" name="Order cancelled">
+      <bpmn:incoming>flowToCancelled</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flowToCharge" sourceRef="orderReceived" targetRef="chargeCreditCard" />
+    <bpmn:sequenceFlow id="flowToShip" sourceRef="chargeCreditCard" targetRef="shipParcel" />
+    <bpmn:sequenceFlow id="flowToCompleted" sourceRef="shipParcel" targetRef="orderCompleted" />
+    <bpmn:sequenceFlow id="flowToInform" sourceRef="paymentFailed" targetRef="informCustomer" />
+    <bpmn:sequenceFlow id="flowToCancelled" sourceRef="informCustomer" targetRef="orderCancelled" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderErrorEvents">
+      <bpmndi:BPMNShape id="orderReceived_di" bpmnElement="orderReceived">
+        <dc:Bounds x="152" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="129" y="245" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="chargeCreditCard_di" bpmnElement="chargeCreditCard">
+        <dc:Bounds x="240" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="paymentFailed_di" bpmnElement="paymentFailed">
+        <dc:Bounds x="272" y="242" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="300" y="283" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shipParcel_di" bpmnElement="shipParcel">
+        <dc:Bounds x="400" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCompleted_di" bpmnElement="orderCompleted">
+        <dc:Bounds x="562" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="536" y="245" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="informCustomer_di" bpmnElement="informCustomer">
+        <dc:Bounds x="400" y="300" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderCancelled_di" bpmnElement="orderCancelled">
+        <dc:Bounds x="562" y="322" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="536" y="365" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToCharge_di" bpmnElement="flowToCharge">
+        <di:waypoint x="188" y="220" /><di:waypoint x="240" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToShip_di" bpmnElement="flowToShip">
+        <di:waypoint x="340" y="220" /><di:waypoint x="400" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCompleted_di" bpmnElement="flowToCompleted">
+        <di:waypoint x="500" y="220" /><di:waypoint x="562" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToInform_di" bpmnElement="flowToInform">
+        <di:waypoint x="290" y="278" /><di:waypoint x="290" y="340" /><di:waypoint x="400" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToCancelled_di" bpmnElement="flowToCancelled">
+        <di:waypoint x="500" y="340" /><di:waypoint x="562" y="340" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

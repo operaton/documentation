@@ -19,16 +19,16 @@ BPMN diagrams must be created for the process engine they intend to be deployed 
 
 To deploy the process, click the deploy button in the Operaton Modeler, give it the deployment name "Payment Retrieval", and click the Deploy button. When prompted for an Endpoint Configuration, use either the root endpoint to the REST API (e.g. `http://localhost:8080/engine-rest`) or the exact endpoint to the deployment creation method (e.g. `http://localhost:8080/engine-rest/deployment/create`).
 
-![Example image](/img/get-started/quick-start/modeler-deploy1.png)
-![Example image](/img/get-started/quick-start/modeler-deploy2.png)
+![Example image](../../assets/get-started/quick-start/modeler-deploy1.png)
+![Example image](../../assets/get-started/quick-start/modeler-deploy2.png)
 You should see a success message in the Operaton Modeler:
-![Example image](/img/get-started/quick-start/modeler-deploy3.png)
+![Example image](../../assets/get-started/quick-start/modeler-deploy3.png)
 
 ## Verify the Deployment with Cockpit
 
 Next, use Cockpit to see if the process was successfully deployed. Go to [http://localhost:8080/operaton/app/cockpit/](http://localhost:8080/operaton/app/cockpit/) and log in with the credentials demo / demo. Your process *Payment Retrieval* should be visible on the dashboard.
 
-![Example image](/img/get-started/quick-start/cockpit-payment-retrieval.png)
+![Example image](../../assets/get-started/quick-start/cockpit-payment-retrieval.png)
 
 
 ## Start a Process Instance
@@ -71,7 +71,7 @@ The JSON body should look like this:
 
 
 Here's what the request might look like in Postman:
-![Example image](/img/get-started/quick-start/postman-start-instance.png)
+![Example image](../../assets/get-started/quick-start/postman-start-instance.png)
 
 In your worker console (which we started in the previous section), you should now see an output.
 This means you have successfully started and executed your first simple process.

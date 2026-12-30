@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 696" width="384" height="696" role="img" aria-labelledby="title desc">
+  <title id="title">Variable Value Types</title>
+  <desc id="desc">The value types supported for process variables: the primitive types boolean, bytes, short, integer, long, double, date, string and null, plus file, the custom object type, json and xml.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .heading { font-size: 17px; font-weight: 700; fill: #334155; }
+      .group-label { font-size: 15px; font-weight: 600; fill: #334155; }
+      .type-label { font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .brace { fill: none; stroke: #64748b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      /* primitive types: Operaton primary (soft) */
+      .primitive { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 1.5; }
+      .primitive-text { fill: #0a4a5e; }
+      /* file */
+      .file { fill: #fff7ed; stroke: #d97706; stroke-width: 1.5; }
+      .file-text { fill: #92400e; }
+      /* object */
+      .object { fill: #f3effd; stroke: #7c3aed; stroke-width: 1.5; }
+      .object-text { fill: #5b21b6; }
+      /* json / xml */
+      .spin { fill: #eaf6ef; stroke: #359962; stroke-width: 1.5; }
+      .spin-text { fill: #1f5f3b; }
+    </style>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="383" height="695" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <text class="heading" x="40" y="40">Value Types</text>
+
+  <!-- primitive types (boxes are 160 x 32, one every 44px) -->
+  <g id="primitive-types">
+    <rect class="primitive" x="40" y="64" width="160" height="32" rx="8"/>
+    <text class="type-label primitive-text" x="120" y="85">boolean</text>
+    <rect class="primitive" x="40" y="108" width="160" height="32" rx="8"/>
+    <text class="type-label primitive-text" x="120" y="129">bytes</text>
+    <rect class="primitive" x="40" y="152" width="160" height="32" rx="8"/>
+    <text class="type-label primitive-text" x="120" y="173">short</text>
+    <rect class="primitive" x="40" y="196" width="160" height="32" rx="8"/>
+    <text class="type-label primitive-text" x="120" y="217">integer</text>
+    <rect class="primitive" x="40" y="240" width="160" height="32" rx="8"/>
+    <text class="type-label primitive-text" x="120" y="261">long</text>
+    <rect class="primitive" x="40" y="284" width="160" height="32" rx="8"/>
+    <text class="type-label primitive-text" x="120" y="305">double</text>
+    <rect class="primitive" x="40" y="328" width="160" height="32" rx="8"/>
+    <text class="type-label primitive-text" x="120" y="349">date</text>
+    <rect class="primitive" x="40" y="372" width="160" height="32" rx="8"/>
+    <text class="type-label primitive-text" x="120" y="393">string</text>
+    <rect class="primitive" x="40" y="416" width="160" height="32" rx="8"/>
+    <text class="type-label primitive-text" x="120" y="437">null</text>
+  </g>
+  <g id="primitive-brace">
+    <path class="brace" d="M220,64 Q240,64 240,84 L240,236 Q240,256 260,256 Q240,256 240,276 L240,428 Q240,448 220,448"/>
+    <text class="group-label" x="276" y="252">Primitive</text>
+    <text class="group-label" x="276" y="271">Types</text>
+  </g>
+
+  <!-- file -->
+  <g id="file-type">
+    <rect class="file" x="40" y="480" width="160" height="32" rx="8"/>
+    <text class="type-label file-text" x="120" y="501">file</text>
+  </g>
+
+  <!-- custom object type -->
+  <g id="object-type">
+    <rect class="object" x="40" y="536" width="160" height="32" rx="8"/>
+    <text class="type-label object-text" x="120" y="557">object</text>
+    <path class="brace" d="M220,532 Q232,532 232,542 Q232,552 244,552 Q232,552 232,562 Q232,572 220,572"/>
+    <text class="group-label" x="260" y="548">Custom</text>
+    <text class="group-label" x="260" y="567">Object Type</text>
+  </g>
+
+  <!-- json / xml -->
+  <g id="json-xml-types">
+    <rect class="spin" x="40" y="600" width="160" height="32" rx="8"/>
+    <text class="type-label spin-text" x="120" y="621">json</text>
+    <rect class="spin" x="40" y="644" width="160" height="32" rx="8"/>
+    <text class="type-label spin-text" x="120" y="665">xml</text>
+  </g>
+</svg>

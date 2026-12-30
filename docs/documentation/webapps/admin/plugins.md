@@ -21,7 +21,7 @@ For further details about the concepts behind plugins, please read the [Cockpit 
 
 :::warning[Difference between Cockpit and Admin plugins:]
   * To publish the plugin with Admin, its class name must be put into a file called ```org.operaton.bpm.admin.plugin.spi.AdminPlugin``` that resides in the directory ```META-INF/services```.
-  * The plugin mechanism of Admin does not allow to provide additional SQL queries by using [MyBatis](http://www.mybatis.org/) mappings.
+  * The plugin mechanism of Admin does not allow providing additional SQL queries by using [MyBatis](https://mybatis.org/mybatis-3/) mappings.
 :::
 
 
@@ -44,7 +44,7 @@ properties: {
 
 **Name:** `admin.dashboard.section`
 
-![Example img](/img/documentation/webapps/admin/admin-start-page-view.png)Dashboard
+![Example img](../../../assets/documentation/webapps/admin/admin-start-page-view.png)Dashboard
 
 With Operaton.5, the Admin webapp gets a dashboard based on plugins similar to the [Cockpit dashboard ones](../cockpit/extend/plugins.md#dashboard).
 
@@ -57,4 +57,4 @@ properties: {
 }
 ```
 
-You can find examples of [Admin dashboard plugins here](https://github.com/operaton/operaton/tree/master/webapps/frontend/ui/admin/plugins/base/app/views/dashboard).
+You can find examples of [Admin dashboard plugins here](https://github.com/operaton/operaton/tree/main/webapps/frontend/ui/admin/plugins/base/app/views/dashboard).

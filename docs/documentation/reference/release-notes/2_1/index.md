@@ -350,7 +350,7 @@ Operaton is tested and supported on **Java 17**, **Java 21**, and **Java 25**.
 
 ### Camunda 7 Compatibility
 
-This release is feature complete and API-compatible with [**Camunda 7.24**](https://docs.camunda.org/enterprise/announcement/#camunda-platform-7-24).
+This release is feature complete and API-compatible with [**Camunda 7 CE 7.24**](https://docs.camunda.org/manual/7.24/).
 
 ### Spring
 
@@ -429,6 +429,39 @@ This upgrade is completely transparent for clients using the Operaton REST API o
 No configuration or code changes are required on the client side.
 
 ## Patch Releases
+
+### 2.1.6
+
+#### Security Vulnerabilities
+
+- **[fix(deps): patch vulnerable transitive dependencies on 2.1](https://github.com/operaton/operaton/pull/3859)** — Pinned patched versions of vulnerable transitive dependencies: `httpcore5-h2` (`5.3.6` → `5.4.4`, [GHSA-v3jc-474w-2wm6](https://github.com/advisories/GHSA-v3jc-474w-2wm6)), `jakarta.mail` (`2.0.1` → `2.0.2`, [GHSA-9342-92gg-6v29](https://github.com/advisories/GHSA-9342-92gg-6v29)), and refreshed the webapp npm transitive packages `form-data` (`4.0.5` → `4.0.6`, [GHSA-hmw2-7cc7-3qxx](https://github.com/advisories/GHSA-hmw2-7cc7-3qxx)) and `qs` (`6.14.2` → `6.16.1`). (#3859)
+- **[fix(engine-rest): bump dompurify to 3.4.17 in REST API docs](https://github.com/operaton/operaton/pull/3935)** — The REST API documentation page now bundles DOMPurify `3.4.17` (was `3.4.0`), fixing [GHSA-mrv2-3pqr-j5jr](https://github.com/advisories/GHSA-mrv2-3pqr-j5jr). (#3935)
+
+#### Dependency Upgrades
+
+- **[Update Spring Boot to 4.0.9](https://github.com/operaton/operaton/pull/3920)** — Spring Boot `4.0.8` → `4.0.9` and Spring Framework `7.0.9` → `7.0.10`. The Run distribution now resolves Tomcat `11.0.27`. (#3920)
+
+#### Bug Fixes
+
+- **[fix(engine): `CollectEntriesDecisionResultMapper#mapDecisionResult` must always return an immutable list](https://github.com/operaton/operaton/pull/3741)** — A DMN decision with the `Collect` hit policy previously returned an immutable empty list when no rules matched but a mutable list when rules matched, causing an `UnsupportedOperationException` when scripts tried to modify the result. The mapper now consistently returns an immutable list. Fixes [#3713](https://github.com/operaton/operaton/issues/3713). (#3741)
+
+### 2.1.5
+
+#### Dependency Upgrades
+
+- Routine maintenance release rolling up dependency and GitHub Actions updates (including a bump of `httpcore5` to `5.4.4` and `resteasy-bom` to `7.0.5.Final`). No functional changes.
+
+### 2.1.4
+
+#### Dependency Upgrades
+
+- **[chore: Update Spring Boot 4.0.8 & Spring 7.0.9](https://github.com/operaton/operaton/commit/b68825979183f1bf3f4954427ee5801f59ce9237)** — Bumped the Spring Boot baseline from `4.0.7` to `4.0.8` and Spring Framework from `7.0.8` to `7.0.9`, picking up upstream fixes on the 4.0.x/7.0.x maintenance lines.
+
+### 2.1.3
+
+#### Security Vulnerabilities
+
+- **[fix(deps): pin vulnerable transitive dependencies](https://github.com/operaton/operaton/pull/3401)** — Pinned `netty` to `4.2.16.Final` (fixes [CVE-2026-56745](https://nvd.nist.gov/vuln/detail/CVE-2026-56745) and related netty advisories) and `jackson-bom` to `3.1.5` (fixes [CVE-2026-59889](https://nvd.nist.gov/vuln/detail/CVE-2026-59889)), overriding the vulnerable transitive versions managed by Spring Boot 4 and the Quarkus extension until those frameworks ship fixed versions. Backport of [#3390](https://github.com/operaton/operaton/pull/3390). (#3401)
 
 ### 2.1.2
 

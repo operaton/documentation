@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 272" width="704" height="272" role="img" aria-labelledby="title desc">
+  <title id="title">Running Process Instance</title>
+  <desc id="desc">A BPMN process: a parallel gateway splits into the user tasks "receive payment" and "ship order", which are both active (marked with red tokens), joins again and continues with the user task "archive order" before the end event.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .task-label { font-size: 13px; font-weight: 600; text-anchor: middle; fill: #1e293b; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .end-event { fill: #ffffff; stroke: #1e293b; stroke-width: 4; }
+      .gateway { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .gateway-mark { stroke: #1e293b; stroke-width: 3; stroke-linecap: round; }
+      .flow { fill: none; stroke: #1e293b; stroke-width: 1.5; }
+      .marker-glyph { fill: #ffffff; stroke: #1e293b; stroke-width: 1.2; }
+      /* active task token (the docs text refers to "red dots") */
+      .token { fill: #dc2626; stroke: #ffffff; stroke-width: 2; }
+    </style>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <!-- user task marker, placed at a task's top-left corner -->
+    <g id="user-marker">
+      <circle class="marker-glyph" cx="16" cy="13" r="4"/>
+      <path class="marker-glyph" d="M9,25 Q9,18.5 16,18.5 Q23,18.5 23,25 Z"/>
+    </g>
+    <!-- parallel gateway, centred on 0,0 -->
+    <g id="parallel-gateway">
+      <path class="gateway" d="M0,-24 L24,0 L0,24 L-24,0 Z"/>
+      <path class="gateway-mark" d="M0,-11 V11 M-11,0 H11"/>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="703" height="271" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <g id="process" transform="translate(0,0)">
+    <!-- sequence flows -->
+    <g id="flows">
+      <line class="flow" x1="80" y1="136" x2="126" y2="136" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M152,112 V80 H230" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M152,160 V192 H230" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M332,80 H408 V110" marker-end="url(#flow-arrow)"/>
+      <path class="flow" d="M332,192 H408 V162" marker-end="url(#flow-arrow)"/>
+      <line class="flow" x1="432" y1="136" x2="478" y2="136" marker-end="url(#flow-arrow)"/>
+      <line class="flow" x1="580" y1="136" x2="630" y2="136" marker-end="url(#flow-arrow)"/>
+    </g>
+
+    <g id="start-event">
+      <circle class="event" cx="64" cy="136" r="16"/>
+    </g>
+    <use id="fork" href="#parallel-gateway" x="152" y="136"/>
+
+    <g id="task-receive-payment">
+      <rect class="task" x="232" y="40" width="100" height="80" rx="10"/>
+      <use href="#user-marker" x="232" y="40"/>
+      <text class="task-label" x="282" y="80">receive</text>
+      <text class="task-label" x="282" y="97">payment</text>
+    </g>
+    <g id="task-ship-order">
+      <rect class="task" x="232" y="152" width="100" height="80" rx="10"/>
+      <use href="#user-marker" x="232" y="152"/>
+      <text class="task-label" x="282" y="201">ship order</text>
+    </g>
+
+    <use id="join" href="#parallel-gateway" x="408" y="136"/>
+
+    <g id="task-archive-order">
+      <rect class="task" x="480" y="96" width="100" height="80" rx="10"/>
+      <use href="#user-marker" x="480" y="96"/>
+      <text class="task-label" x="530" y="145">archive order</text>
+    </g>
+
+    <g id="end-event">
+      <circle class="end-event" cx="648" cy="136" r="16"/>
+    </g>
+
+    <!-- tokens: the two active tasks -->
+    <g id="tokens">
+      <circle class="token" cx="328" cy="44" r="12"/>
+      <circle class="token" cx="328" cy="156" r="12"/>
+    </g>
+  </g>
+</svg>

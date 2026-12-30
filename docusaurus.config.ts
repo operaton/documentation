@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import fs from 'fs';
 
 import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
@@ -7,7 +8,22 @@ import rehypeRegisterCustomIds from './src/plugins/rehype-register-custom-ids.js
 import remarkBpmnDiagram from './src/plugins/remark-bpmn-diagram.js';
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
+// Defaults match the nginx reverse proxy at /typesense/ on the production
+// domain (see docker/typesense/README or the root README's Local Search
+// section) - the site is served over HTTPS, so the browser can't reach a
+// bare-HTTP endpoint on a different port (mixed content). Local dev overrides
+// all of these via .env to talk to the Docker Typesense instance directly.
 const typesenseApiKey = process.env.TYPESENSE_API_KEY?.trim();
+const typesenseHost = process.env.TYPESENSE_HOST?.trim() || 'docs.operaton.org';
+const typesensePort = Number(process.env.TYPESENSE_PORT) || 443;
+const typesenseProtocol = process.env.TYPESENSE_PROTOCOL?.trim() || 'https';
+const typesensePath = process.env.TYPESENSE_PATH?.trim() ?? '/typesense';
+
+// Released documentation versions, created with `npm run docusaurus docs:version <version>`.
+// The newest one is served at /docs/, the work in progress in docs/ at /docs/next/.
+const docsVersions: string[] = fs.existsSync('./versions.json')
+  ? JSON.parse(fs.readFileSync('./versions.json', 'utf8'))
+  : [];
 
 const config: Config = {
   title: 'Operaton Documentation',
@@ -39,7 +55,8 @@ const config: Config = {
 
   customFields: {
     javaDocUrl: '/reference/latest/javadoc',
-    restApiDocUrl: '/reference/latest/rest-api'
+    restApiDocSiteUrl: '',
+    restApiDocBasePath: '/reference/latest/rest-api'
   },
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
@@ -92,9 +109,10 @@ const config: Config = {
             typesenseServerConfig: {
               nodes: [
                 {
-                  host: 'docs.operaton.org',
-                  port: 8108,
-                  protocol: 'https',
+                  host: typesenseHost,
+                  port: typesensePort,
+                  protocol: typesenseProtocol,
+                  path: typesensePath,
                 },
               ],
               apiKey: typesenseApiKey,
@@ -116,6 +134,14 @@ const config: Config = {
         src: 'img/operaton-logo.svg',
       },
       items: [
+        ...(docsVersions.length > 0
+          ? [
+              {
+                type: 'docsVersionDropdown' as const,
+                position: 'right' as const,
+              },
+            ]
+          : []),
         {
           type: 'docSidebar',
           sidebarId: 'getStarted',

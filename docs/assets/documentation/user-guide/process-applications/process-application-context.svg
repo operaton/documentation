@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Process Application Context</title>
+  <desc id="desc">The shared process engine and each process application 1 to n have their own classloader and managed resources (script engines, Spin data formats, and more); the process applications use the shared engine.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .app { fill: #eaf6ef; stroke: #359962; stroke-width: 1.5; }
+      .res { fill: #fff7ed; stroke: #d97706; stroke-width: 1.5; }
+      .label-inv { font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .label-app { font-size: 14px; font-weight: 700; fill: #1f5f3b; }
+      .item { font-size: 13px; font-weight: 600; fill: #7c3f06; }
+      .subitem { font-size: 12px; fill: #8a5a1f; }
+      .bullet { fill: #d97706; }
+      .bullet-sub { fill: none; stroke: #d97706; stroke-width: 1.25; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .ellipsis { font-size: 28px; font-weight: 700; fill: #94a3b8; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <!-- resource panel (classloader + managed resources), reused three times; origin = top-left, 188 x 152 -->
+    <g id="resources">
+      <rect class="res" x="0" y="0" width="188" height="152" rx="6"/>
+      <circle class="bullet" cx="18" cy="28" r="3"/>
+      <text class="item" x="28" y="32">Classloader</text>
+      <circle class="bullet" cx="18" cy="54" r="3"/>
+      <text class="item" x="28" y="58">Managed Resources</text>
+      <circle class="bullet-sub" cx="40" cy="80" r="2.5"/>
+      <text class="subitem" x="50" y="84">Script Engines</text>
+      <circle class="bullet-sub" cx="40" cy="104" r="2.5"/>
+      <text class="subitem" x="50" y="108">Spin Data Formats</text>
+      <circle class="bullet-sub" cx="40" cy="128" r="2.5"/>
+      <text class="subitem" x="50" y="132">…</text>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="859" height="439" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- shared engine -->
+  <g id="shared-engine" transform="translate(270,28)">
+    <rect class="engine" x="0" y="0" width="320" height="168" rx="10"/>
+    <use href="#resources" x="124" y="8"/>
+    <text class="label-inv" x="18" y="32">Shared</text>
+    <text class="label-inv" x="18" y="52">Engine</text>
+  </g>
+
+  <!-- process application 1 -->
+  <g id="process-application-1" transform="translate(40,252)">
+    <rect class="app" x="0" y="0" width="320" height="168" rx="10"/>
+    <use href="#resources" x="124" y="8"/>
+    <text class="label-app" x="18" y="32">Process</text>
+    <text class="label-app" x="18" y="52">Application 1</text>
+  </g>
+
+  <!-- more process applications -->
+  <text id="ellipsis" class="ellipsis" x="430" y="344">…</text>
+
+  <!-- process application n -->
+  <g id="process-application-n" transform="translate(500,252)">
+    <rect class="app" x="0" y="0" width="320" height="168" rx="10"/>
+    <use href="#resources" x="124" y="8"/>
+    <text class="label-app" x="18" y="32">Process</text>
+    <text class="label-app" x="18" y="52">Application n</text>
+  </g>
+
+  <!-- process applications use the shared engine -->
+  <g id="edges">
+    <line class="edge" x1="200" y1="250" x2="336" y2="200" marker-end="url(#arrow)"/>
+    <line class="edge" x1="660" y1="250" x2="524" y2="200" marker-end="url(#arrow)"/>
+  </g>
+</svg>

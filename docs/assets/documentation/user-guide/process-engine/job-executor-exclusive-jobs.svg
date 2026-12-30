@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Exclusive Jobs: Parallel Asynchronous Service Tasks</title>
+  <desc id="desc">A parallel gateway splits into the service tasks book hotel, book flight and book concert tickets, each marked as an asynchronous continuation (operaton:asyncBefore="true"), which are joined by a second parallel gateway before the end event.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .task { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .task-label { font-size: 13px; font-weight: 500; text-anchor: middle; }
+      .event { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .event-end { fill: #ffffff; stroke: #1e293b; stroke-width: 4; }
+      .gateway { fill: #ffffff; stroke: #1e293b; stroke-width: 1.75; }
+      .gateway-mark { stroke: #1e293b; stroke-width: 4; stroke-linecap: round; }
+      .flow { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .async { stroke: #0a607c; stroke-width: 3; stroke-dasharray: 4 3; }
+      .annotation { stroke: #0a607c; stroke-width: 1.5; fill: none; }
+      .association { stroke: #0a607c; stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round; fill: none; }
+      .note { font-size: 12px; fill: #0a4a5e; }
+      .code { font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 12px; fill: #0a4a5e; }
+    </style>
+    <marker id="seq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/>
+    </marker>
+    <!-- service task glyph (gear), placed at a task's top-left corner -->
+    <g id="gear">
+      <circle cx="0" cy="0" r="6" fill="none" stroke="#1e293b" stroke-width="3" stroke-dasharray="2.4 2.3"/>
+      <circle cx="0" cy="0" r="4.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="1.6" fill="#1e293b"/>
+    </g>
+    <!-- parallel gateway (centre at 0,0) -->
+    <g id="parallel-gateway">
+      <path class="gateway" d="M0,-20 L20,0 L0,20 L-20,0 z"/>
+      <line class="gateway-mark" x1="0" y1="-10" x2="0" y2="10"/>
+      <line class="gateway-mark" x1="-10" y1="0" x2="10" y2="0"/>
+    </g>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="639" height="479" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- sequence flows -->
+  <g id="flows">
+    <line class="flow" x1="64" y1="272" x2="114" y2="272" marker-end="url(#seq)"/>
+    <path class="flow" d="M136,252 V140 H222" marker-end="url(#seq)"/>
+    <line class="flow" x1="156" y1="272" x2="222" y2="272" marker-end="url(#seq)"/>
+    <path class="flow" d="M136,292 V404 H222" marker-end="url(#seq)"/>
+    <path class="flow" d="M336,140 H424 V250" marker-end="url(#seq)"/>
+    <line class="flow" x1="336" y1="272" x2="402" y2="272" marker-end="url(#seq)"/>
+    <path class="flow" d="M336,404 H424 V294" marker-end="url(#seq)"/>
+    <line class="flow" x1="444" y1="272" x2="494" y2="272" marker-end="url(#seq)"/>
+  </g>
+
+  <!-- events and gateways -->
+  <g id="start-event"><circle class="event" cx="48" cy="272" r="16"/></g>
+  <g id="fork"><use href="#parallel-gateway" x="136" y="272"/></g>
+  <g id="join"><use href="#parallel-gateway" x="424" y="272"/></g>
+  <g id="end-event"><circle class="event-end" cx="512" cy="272" r="16"/></g>
+
+  <!-- service tasks -->
+  <g id="book-hotel">
+    <rect class="task" x="224" y="104" width="112" height="72" rx="10"/>
+    <use href="#gear" x="238" y="118"/>
+    <text class="task-label" x="280" y="145">book hotel</text>
+  </g>
+  <g id="book-flight">
+    <rect class="task" x="224" y="236" width="112" height="72" rx="10"/>
+    <use href="#gear" x="238" y="250"/>
+    <text class="task-label" x="280" y="277">book flight</text>
+  </g>
+  <g id="book-concert-tickets">
+    <rect class="task" x="224" y="368" width="112" height="72" rx="10"/>
+    <use href="#gear" x="238" y="382"/>
+    <text class="task-label" x="280" y="402">book concert</text>
+    <text class="task-label" x="280" y="419">tickets</text>
+  </g>
+
+  <!-- asynchronous continuation (async before): transaction boundary in front of each task -->
+  <g id="async-before-markers">
+    <line class="async" x1="204" y1="124" x2="204" y2="156"/>
+    <line class="async" x1="204" y1="256" x2="204" y2="288"/>
+    <line class="async" x1="204" y1="388" x2="204" y2="420"/>
+  </g>
+
+  <!-- text annotation with associations -->
+  <g id="annotation">
+    <path class="annotation" d="M384,20 H372 V72 H384"/>
+    <text class="note" x="382" y="40">asynchronous continuation:</text>
+    <text class="code" x="382" y="59">operaton:asyncBefore="true"</text>
+    <line class="association" x1="400" y1="72" x2="330" y2="104"/>
+    <line class="association" x1="420" y1="72" x2="330" y2="236"/>
+    <line class="association" x1="440" y1="72" x2="330" y2="368"/>
+  </g>
+</svg>

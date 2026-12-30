@@ -12,7 +12,7 @@ menu:
 ---
 
 :::note[Installation Guide]
-  If you [download a full distribution](http://operaton.org/download/), the Operaton WildFly subsystem is readily installed into the application server.
+  If you [download a full distribution](../../introduction/downloading-operaton.md#full-distribution), the Operaton WildFly subsystem is readily installed into the application server.
 
   [Read the installation guide](../../installation/full/wildfly/index.md) to learn how to install the Operaton WildFly subsystem into your WildFly Server.
 :::
@@ -175,7 +175,7 @@ The restrictions which apply for [providing a custom process engine configuratio
 
 To externalize environment specific parts of the configuration, it is possible to reference system properties using Ant-style expressions (i.e., `${PROPERTY_KEY}`).
 Expression resolution is supported for all elements and attributes except for the `name` attribute on the elements `process-engine` and `job-acquisition`.
-System properties may be set via command line (`-D`option). Read more on expressions in the documentation for [WildFly](http://docs.wildfly.org/23/Extending_WildFly.html#expressions).
+System properties may be set via command line (`-D`option). Read more on expressions in the documentation for [WildFly](https://docs.wildfly.org/23/Extending_WildFly.html#expressions).
 
 ### Example
 
@@ -211,7 +211,7 @@ A declarative mechanism like `@Resource` could be
 ```
 
 :::warning[Look Up a Process Engine From JNDI Using Spring]
-  On WildFly, Spring users should always [create a resource-ref for the process engine in web.xml](#manage-service-dependencies) and then lookup the local name in the `java:comp/env/` namespace. [For an example, see this Quickstart](https://github.com/operaton/operaton-bpm-examples/tree/master/deployment/spring-wildfly-non-pa)
+  On WildFly, Spring users should always [create a resource-ref for the process engine in web.xml](#manage-service-dependencies) and then lookup the local name in the `java:comp/env/` namespace.
 :::
 
 
@@ -296,7 +296,7 @@ One of the nice features of the WildFly Management System is that it will
 
 In some cases, you may find it more convenient to use WildFly's JConsole extension for starting a process engine.
 
-![Example img](/img/documentation/user-guide/runtime-container-integration/jboss-jconsole.png)JConsole
+![Example img](../../../assets/documentation/user-guide/runtime-container-integration/jboss-jconsole.png)JConsole
 
 The JConsole plugin allows you to inspect the management model graphically and build operations using a wizard. To start the JBoss JConsole plugin, start the jconsole.bat/sh file provided in the WildFly distribution. [More Information in the WildFly Docs](https://docs.wildfly.org/23/Admin_Guide.html#JMX).
 
@@ -353,7 +353,7 @@ As a result, the Application Service will add the process engine module to the c
 
 The Operaton WildFly subsystem manages process engines as JBoss Services in the JBoss Module Service Container. For the Module Service Container to provide the process engine service(s) to the deployed applications, it is important that the dependencies are known. Consider the following example:
 
-![Example img](/img/documentation/user-guide/runtime-container-integration/jboss-service-dependencies.png)JBoss Service Dependencies
+![Example img](../../../assets/documentation/user-guide/runtime-container-integration/jboss-service-dependencies.svg)JBoss Service Dependencies
 
 There are three applications deployed and two process engine services exist. Application 1 and Application 2 are using Process Engine 1 and Application 3 is using Process Engine 2.
 

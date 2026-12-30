@@ -66,7 +66,7 @@ task.getDescription();
 
 Each task has a field indicating the due date of that task. The Query API can be used to query for tasks that are due on, before or after a certain date.
 
-There is an extension attribute that allows to specify an expression in a task definition to set the initial due date of a task when it is created. The expression should always resolve to a `java.util.Date`, `java.util.String` ([ISO8601](http://en.wikipedia.org/wiki/ISO_8601) formatted) or `null`. When using ISO8601 formatted Strings, you may either specify an exact point in time or a time period relative to the time the task is created.
+There is an extension attribute that lets you specify an expression in a task definition to set the initial due date of a task when it is created. The expression should always resolve to a `java.util.Date`, `java.util.String` ([ISO8601](http://en.wikipedia.org/wiki/ISO_8601) formatted) or `null`. When using ISO8601 formatted Strings, you may either specify an exact point in time or a time period relative to the time the task is created.
 
 ```xml
 <humanTask id="theTask" name="Important task" operaton:dueDate="${dateVariable}"/>
@@ -171,22 +171,22 @@ make sure the form keys are initialized.
   <tr>
     <th>Attributes</th>
     <td>
-      <a href="../reference/cmmn11/custom-extensions/operaton-attributes.md#assignee">operaton:assignee</a>,
-      <a href="../reference/cmmn11/custom-extensions/operaton-attributes.md#candidategroups">operaton:candidateGroups</a>,
-      <a href="../reference/cmmn11/custom-extensions/operaton-attributes.md#candidateusers">operaton:candidateUsers</a>,
-      <a href="../reference/cmmn11/custom-extensions/operaton-attributes.md#duedate">operaton:dueDate</a>,
-      <a href="../reference/cmmn11/custom-extensions/operaton-attributes.md#formkey">operaton:formKey</a>,
-      <a href="../reference/cmmn11/custom-extensions/operaton-attributes.md#priority">operaton:priority</a>
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-attributes#assignee">operaton:assignee</a>,
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-attributes#candidategroups">operaton:candidateGroups</a>,
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-attributes#candidateusers">operaton:candidateUsers</a>,
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-attributes#duedate">operaton:dueDate</a>,
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-attributes#formkey">operaton:formKey</a>,
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-attributes#priority">operaton:priority</a>
     </td>
   </tr>
   <tr>
     <th>Extension Elements</th>
     <td>
-      <a href="../reference/cmmn11/custom-extensions/operaton-elements.md#in">operaton:in</a>,
-      <a href="../reference/cmmn11/custom-extensions/operaton-elements.md#out">operaton:out</a>,
-      <a href="../reference/cmmn11/custom-extensions/operaton-elements.md#caseexecutionlistener">operaton:caseExecutionListener</a>,
-      <a href="../reference/cmmn11/custom-extensions/operaton-elements.md#tasklistener">operaton:taskListener</a>,
-      <a href="../reference/cmmn11/custom-extensions/operaton-elements.md#variablelistener">operaton:variableListener</a>
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-elements#in">operaton:in</a>,
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-elements#out">operaton:out</a>,
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-elements#caseexecutionlistener">operaton:caseExecutionListener</a>,
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-elements#tasklistener">operaton:taskListener</a>,
+      <a href="/docs/documentation/reference/cmmn11/custom-extensions/operaton-elements#variablelistener">operaton:variableListener</a>
     </td>
   </tr>
   <tr>

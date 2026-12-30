@@ -1,4 +1,6 @@
 ---
+# This page already lists its sub pages by hand.
+hide_child_pages: true
 
 title: "Shared Configuration Options"
 sidebar_position: 50

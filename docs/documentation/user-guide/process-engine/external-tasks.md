@@ -23,7 +23,7 @@ Note that the above distinction does not say whether the actual "business logic"
 
 The flow of executing external tasks can be conceptually separated into three steps, as depicted in the following image:
 
-![Example img](/img/documentation/user-guide/process-engine/external-task-pattern.png)External Task Pattern
+![Example img](../../../assets/documentation/user-guide/process-engine/external-task-pattern.svg)External Task Pattern
 
 1. **Process Engine**: Creation of an external task instance
 2. **External Worker**: Fetch and lock external tasks
@@ -87,9 +87,9 @@ The expression is evaluated on invocations of `ExternalTaskService#complete` and
 
 Further information on the functionality of error event definitions on external tasks can be found in the [expression language user guide](../process-engine/expression-language.md#external-task-error-handling).
 
-### Rest API
+### REST API
 
-See the restref text="REST API documentation" tag="External-Task for how the API operations can be accessed via HTTP.
+See the <RestRef text="REST API documentation" tag="External-Task" /> for how the API operations can be accessed via HTTP.
 
 ### Long Polling to Fetch and Lock External Tasks
 
@@ -97,7 +97,7 @@ Ordinary HTTP requests are immediately answered by the server, regardless of whe
 is available or not. This inevitably leads to a situation where the client has to perform multiple recurring requests until
 the information is available (polling). This approach can obviously be expensive in terms of resources.
 
-![Long polling to fetch and lock external tasks](/img/documentation/user-guide/process-engine/external-task-long-polling.png)
+![Long polling to fetch and lock external tasks](../../../assets/documentation/user-guide/process-engine/external-task-long-polling.svg)
 
 With the aid of long polling, a request is suspended by the server if no external tasks are available. As soon as new
 external tasks occur, the request is reactivated and the response is performed. The suspension is limited to a
@@ -106,7 +106,7 @@ configurable period of time (timeout).
 Long polling significantly reduces the number of requests and enables using resources more efficiently on both
 the server and the client side.
 
-Please also see the restref page="fetchAndLock" text="REST API documentation" tag="External-Task.
+Please also see the <RestRef operation="fetchAndLock" text="REST API documentation" tag="External-Task" />.
 
 #### Unique Worker Request
 By default, multiple workers can use the same `workerId`. In order to ensure `workerId` uniqueness on server-side, the
@@ -372,9 +372,6 @@ for (LockedExternalTask task : tasks) {
 }
 ```
 
-:::note
-External tasks created with engine versions < 7.21.0 will not have the `createTime` attribute. When using fetch and lock by `createTime` on them the behavior depends on how your database handles sorting of null values.
-:::
 
 #### Multi-level sorting
 

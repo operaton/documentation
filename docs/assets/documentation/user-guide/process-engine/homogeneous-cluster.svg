@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 424" width="840" height="424" role="img" aria-labelledby="title desc">
+  <title id="title">Homogeneous Cluster</title>
+  <desc id="desc">Two cluster nodes each run Process Application A and Process Application B on Operaton (engine, job acquisition and job execution); both nodes use one shared database.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .node-title { font-size: 16px; font-weight: 700; fill: #334155; }
+      .app-label { font-size: 13px; font-weight: 600; fill: #1f5f3b; text-anchor: middle; }
+      .platform-title { font-size: 15px; font-weight: 700; fill: #ffffff; text-anchor: end; }
+      .card-label { font-size: 13px; font-weight: 600; fill: #0a4a5e; text-anchor: middle; }
+      .node { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .app { fill: #eaf6ef; stroke: #359962; stroke-width: 1.5; }
+      .platform { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .card { fill: #ffffff; stroke: #0a607c; stroke-width: 1.5; }
+      .card-back { fill: #e7f2f5; stroke: #0a607c; stroke-width: 1.25; }
+      .edge-db { stroke: #b07d00; stroke-width: 2; fill: none; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .db-label { font-size: 15px; font-weight: 600; fill: #6b4b00; text-anchor: middle; }
+    </style>
+    <marker id="arrow-db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b07d00"/>
+    </marker>
+    <!-- Operaton on one node: stacked cards mean "one or more" (engines, job acquisitions) -->
+    <g id="operaton-platform">
+      <rect class="platform" x="0" y="0" width="216" height="168" rx="10"/>
+      <text class="platform-title" x="204" y="24">Operaton</text>
+      <!-- engines -->
+      <rect class="card-back" x="20" y="32" width="96" height="44" rx="6"/>
+      <rect class="card-back" x="16" y="36" width="96" height="44" rx="6"/>
+      <rect class="card" x="12" y="40" width="96" height="44" rx="6"/>
+      <text class="card-label" x="60" y="67">Engine</text>
+      <!-- job acquisitions -->
+      <rect class="card-back" x="20" y="100" width="96" height="48" rx="6"/>
+      <rect class="card-back" x="16" y="104" width="96" height="48" rx="6"/>
+      <rect class="card" x="12" y="108" width="96" height="48" rx="6"/>
+      <text class="card-label" x="60" y="128">Job</text>
+      <text class="card-label" x="60" y="145">Acquisition</text>
+      <!-- job execution (thread pool) -->
+      <rect class="card" x="124" y="108" width="80" height="48" rx="6"/>
+      <text class="card-label" x="164" y="128">Job</text>
+      <text class="card-label" x="164" y="145">Execution</text>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="839" height="423" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- node 1 -->
+  <g id="node-1" transform="translate(24,24)">
+    <rect class="node" x="0" y="0" width="384" height="200" rx="12"/>
+    <text class="node-title" x="16" y="28">Node 1</text>
+    <rect class="app" x="16" y="64" width="120" height="52" rx="8"/>
+    <text class="app-label" x="76" y="86">Process</text>
+    <text class="app-label" x="76" y="103">Application A</text>
+    <rect class="app" x="16" y="128" width="120" height="52" rx="8"/>
+    <text class="app-label" x="76" y="150">Process</text>
+    <text class="app-label" x="76" y="167">Application B</text>
+    <use href="#operaton-platform" x="152" y="16"/>
+  </g>
+
+  <!-- node 2 -->
+  <g id="node-2" transform="translate(432,24)">
+    <rect class="node" x="0" y="0" width="384" height="200" rx="12"/>
+    <text class="node-title" x="16" y="28">Node 2</text>
+    <rect class="app" x="16" y="64" width="120" height="52" rx="8"/>
+    <text class="app-label" x="76" y="86">Process</text>
+    <text class="app-label" x="76" y="103">Application A</text>
+    <rect class="app" x="16" y="128" width="120" height="52" rx="8"/>
+    <text class="app-label" x="76" y="150">Process</text>
+    <text class="app-label" x="76" y="167">Application B</text>
+    <use href="#operaton-platform" x="152" y="16"/>
+  </g>
+
+  <!-- both nodes use the same database -->
+  <g id="db-edges">
+    <path class="edge-db" d="M216,224 C216,272 330,276 352,300" marker-end="url(#arrow-db)"/>
+    <path class="edge-db" d="M624,224 C624,272 510,276 488,300" marker-end="url(#arrow-db)"/>
+  </g>
+
+  <!-- shared database -->
+  <g id="database">
+    <path class="db" d="M340,312 v52 a80,14 0 0 0 160,0 v-52"/>
+    <ellipse class="db" cx="420" cy="312" rx="80" ry="14"/>
+    <text class="db-label" x="420" y="402">Shared Database</text>
+  </g>
+</svg>

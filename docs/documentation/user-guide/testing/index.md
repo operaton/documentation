@@ -26,7 +26,7 @@ If you want to use the JUnit 5 `ProcessEngineExtension`, you need to add the fol
       <groupId>org.operaton.bpm</groupId>
       <artifactId>operaton-engine</artifactId>
       <classifier>junit5</classifier>
-      <version>1.0.0</version>
+      <version>2.1.2</version>
       <scope>test</scope>
     </dependency>
 ```
@@ -141,7 +141,7 @@ public class MyBusinessProcessTest {
 ```
 
 :::note
-  Our [Project Templates for Maven](../../user-guide/process-applications/maven-archetypes.md) give you a complete running project including a JUnit test out of the box.
+  [Operaton Starter](../../user-guide/process-applications/operaton-starter.md) generates a complete running project including a JUnit test out of the box.
 :::
 
 
@@ -218,32 +218,32 @@ When using the in-memory H2 database for unit tests, the following instructions 
 
 Suppose we have put a breakpoint somewhere in our unit test. In Eclipse this is done by double-clicking in the left border next to the code:
 
-![API Test Debugging](/img/documentation/user-guide/testing/api-test-debug-breakpoint.png)
+![API Test Debugging](../../../assets/documentation/user-guide/testing/api-test-debug-breakpoint.png)
 
 If we now run the unit test in debug mode (right-click in test class, select 'Run as' and then 'JUnit test'), the test execution halts at our breakpoint, where we can now inspect the variables of our test as shown in the right upper panel.
 
-![API Test Debugging](/img/documentation/user-guide/testing/api-test-debug-view.png)
+![API Test Debugging](../../../assets/documentation/user-guide/testing/api-test-debug-view.png)
 
 To inspect the data, open up the 'Display' window (if this window isn't there, open Window->Show View->Other and select Display.) and type (code completion is available) `org.h2.tools.Server.createWebServer("-web").start()`
 
-![API Test Debugging](/img/documentation/user-guide/testing/api-test-debug-start-h2-server.png)
+![API Test Debugging](../../../assets/documentation/user-guide/testing/api-test-debug-start-h2-server.png)
 
 Select the line you've just typed and right-click on it. Now select 'Display' (or execute the shortcut instead of right-clicking)
 
-![API Test Debugging](/img/documentation/user-guide/testing/api-test-debug-start-h2-server-2.png)
+![API Test Debugging](../../../assets/documentation/user-guide/testing/api-test-debug-start-h2-server-2.png)
 
 Now open up a browser and go to http://localhost:8082, and fill in the JDBC URL to the in-memory database (by default this is jdbc:h2:mem:operaton), and hit the connect button.
 
-![API Test Debugging](/img/documentation/user-guide/testing/api-test-debug-h2-login.png)
+![API Test Debugging](../../../assets/documentation/user-guide/testing/api-test-debug-h2-login.png)
 
 You can now see the engine database and use it to understand how and why your unit test is executing your process in a certain way.
 
-![API Test Debugging](/img/documentation/user-guide/testing/api-test-debug-h2-tables.png)
+![API Test Debugging](../../../assets/documentation/user-guide/testing/api-test-debug-h2-tables.png)
 
 
 ## Operaton Assertions
 
-Additional to normal JUnit assertions, [Operaton Assert](https://github.com/operaton/operaton/tree/v1.0.0/test-utils/assert) adds a fluent API for asserting typical scenarios in a process integrating with [AssertJ](https://joel-costigliola.github.io/assertj/).
+Additional to normal JUnit assertions, [Operaton Assert](https://github.com/operaton/operaton/tree/v2.2.3/test-utils/assert) adds a fluent API for asserting typical scenarios in a process integrating with [AssertJ](https://joel-costigliola.github.io/assertj/).
 
 ```java
 assertThat(processInstance).isWaitingAt("UserTask_InformCustomer");
@@ -283,7 +283,7 @@ the AssertJ dependency will be present in your project already.
 Each version of Operaton Assert is bound to a specific version of Operaton and AssertJ. Only these default combinations are recommended (and supported) by Operaton.
 Nevertheless, each version of Operaton Assert can be combined with newer patch versions of the Operaton engine, though such combinations must be thoroughly tested before being used in production.
 All versions prior to 3.0.0 belong to the community extension are not part of the official Operaton product support.
-With Operaton.17.0 the project was moved into the [Operaton repository](https://github.com/operaton/operaton) and will use the same versioning as Operaton in the future.
+The project is maintained in the [Operaton repository](https://github.com/operaton/operaton) and shares the same versioning as Operaton.
 
 <table class="table table-striped">
   <tr>
@@ -342,33 +342,6 @@ For these versions, use the following Maven coordinates:
 import static org.assertj.core.api.Assertions.*;
 ```
 
-## Community extensions to support testing
-
-There are a couple of well documented and heavily used community extensions that can make testing much more productive and fun.
-
-### Operaton Scenario Tests
-
-[Operaton-bpm-assert-scenario](https://github.com/operaton/operaton-bpm-assert-scenario/) enables you to write more robust test suites. The idea is, that you only have to adapt your tests if your process models changes in a way that affects the tested behavior. It concentrates much less on the concrete path through a given process model, but on the external effects the path through the model has.
-
-```java
-@Test
-public void testHappyPath() {
-  // "given" part of the test
-  when(process.waitsAtUserTask("CompleteWork")).thenReturn(
-    (task) -> task.complete()
-  );
-  // "when" part of the test
-  run(process).startByKey("ReadmeProcess").execute();
-  // "then" part of the test
-  verify(process).hasFinished("WorkFinished");
-}
-```
-
-### Operaton Test Coverage
-
-[Operaton-bpm-process-test-coverage](https://github.com/operaton/operaton-bpm-process-test-coverage/) visualises test process pathes and checks your process model coverage ratio. Running typical JUnit tests leaves html files in the build output.
-
-
 ## Resolving Beans Without Spring/CDI
 
 The `Mocks` class can be used to make beans available inside the *Expression Language* or in *Script Tasks* without the need of any bean manager.
@@ -410,7 +383,7 @@ To test this application, all components, including the application server itsel
 
 The following drawing shows a schematic representation of what this looks like for our example of a Java EE application:
 
-![Testing Scopes](/img/documentation/user-guide/testing/test-scopes.png)
+![Testing Scopes](../../../assets/documentation/user-guide/testing/test-scopes.svg)
 
 Three test scopes are defined:
 

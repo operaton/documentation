@@ -16,13 +16,10 @@ This section explains some core process engine concepts that are used in both th
 
 ## Process Definitions
 
-A process definition defines the structure of a process. You could say that the process definition *is* the process. Operaton uses [BPMN 2.0](http://operaton.org/bpmn/tutorial.html) as its primary modeling language for modeling process definitions.
+A process definition defines the structure of a process. You could say that the process definition *is* the process. Operaton uses [BPMN 2.0](../../reference/bpmn20/index.md) as its primary modeling language for modeling process definitions.
 
 :::note[BPMN 2.0 Reference]
-  Operaton comes with two BPMN 2.0 References:
-
-* The [BPMN 2.0 Modeling Reference](http://operaton.org/bpmn/reference.html#!/reference) introduces the fundamentals of BPMN 2.0 and helps you to get started modeling processes. (Make sure to read the [Tutorial](http://operaton.org/bpmn/tutorial.html) as well.)
-* The [BPMN 2.0 Implementation Reference](../../reference/bpmn20/index.md) covers the implementation of the individual BPMN 2.0 constructs Operaton. You should consult this reference if you want to implement and execute BPMN processes.
+The [BPMN 2.0 Reference](../../reference/bpmn20/index.md) explains every BPMN 2.0 element: what it means, when to use it, and how Operaton executes it. It is the place to start if you are new to BPMN, and the place to look up XML and Operaton extensions when you implement a process.
 :::
 
 
@@ -43,7 +40,7 @@ List<ProcessDefinition> processDefinitions = repositoryService.createProcessDefi
 
 The above query returns all deployed process definitions for the key `invoice` ordered by their `version` property.
 
-You can also restref page="getProcessDefinitions" text="query for process definitions using the REST API" tag="Process-Definition.
+You can also <RestRef operation="getProcessDefinitions" text="query for process definitions using the REST API" tag="Process-Definition" />.
 
 
 ### Keys and Versions
@@ -89,7 +86,7 @@ You may optionally pass in a couple of variables:
 
 Process variables are available to all tasks in a process instance and are automatically persisted to the database in case the process instance reaches a wait state.
 
-It is also possible to restref page="startProcessInstance" text="start a process instance using the REST API" tag="Process-Definition.
+It is also possible to <RestRef operation="startProcessInstance" text="start a process instance using the REST API" tag="Process-Definition" />.
 
 ### Start Process Instances via Tasklist
 
@@ -153,7 +150,7 @@ You can query for all currently running process instances using the `ProcessInst
 
 The above query would select all process instances for the `invoice` process where the `creditor` is `Nice Pizza Inc.`.
 
-You can also restref page="getProcessInstances" text="query for process instances using the REST API" tag="Process-Instance.
+You can also <RestRef operation="getProcessInstances" text="query for process instances using the REST API" tag="Process-Instance" />.
 
 
 ### Interact With a Process Instance
@@ -188,7 +185,7 @@ If you would like to suspend all process instances of a given process definition
 
 If your process instance contains multiple execution paths (like for instance after a [parallel gateway](../../reference/bpmn20/gateways/parallel-gateway.md), you must be able to differentiate the currently active paths inside the process instance. In the following example, two user tasks *receive payment* and *ship order* can be active at the same time.
 
-![Example img](/img/documentation/user-guide/process-engine/parallel-gw.png)Parallel Gateway
+![Example img](../../../assets/documentation/user-guide/process-engine/parallel-gw.png)Parallel Gateway
 
 Internally, the process engine creates two concurrent executions inside the process instance, one for each concurrent path of execution. Executions are also created for scopes, for example if the process engine reaches a [Embedded Sub Process](../../reference/bpmn20/subprocesses/embedded-subprocess.md) or in case of [Multi Instance](../../reference/bpmn20/tasks/task-markers.md).
 
@@ -207,7 +204,7 @@ runtimeService.createExecutionQuery()
 
 The above query returns all executions for a given process instance.
 
-You can also restref page="getExecutions" text="query for executions using the REST API" tag="Execution.
+You can also <RestRef operation="getExecutions" text="query for executions using the REST API" tag="Execution" />.
 
 
 ## Activity Instances
@@ -273,7 +270,7 @@ Currently, activity instances can only be retrieved for a process instance:
 ActivityInstance rootActivityInstance = runtimeService.getActivityInstance(processInstance.getProcessInstanceId());
 ```
 
-You can restref page="getActivityInstanceTree" text="retrieve the activity instance tree using the REST API" tag="Process-Instance as well.
+You can <RestRef operation="getActivityInstanceTree" text="retrieve the activity instance tree using the REST API" tag="Process-Instance" /> as well.
 
 
 ### Identity & Uniqueness

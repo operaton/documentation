@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 308" width="520" height="308" role="img" aria-labelledby="title desc">
+  <title id="title">JBoss Service Dependencies</title>
+  <desc id="desc">Three applications depend on two process engine services: Application 1 and Application 2 depend on Process Engine 1, Application 3 depends on Process Engine 2.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .container { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .container-title { font-size: 13px; font-weight: 700; fill: #334155; }
+      .app { fill: #eaf6ef; stroke: #359962; stroke-width: 1.5; }
+      .app-label { font-size: 14px; font-weight: 600; fill: #1f5f3b; text-anchor: middle; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .label-inv { font-size: 14px; font-weight: 600; fill: #ffffff; text-anchor: middle; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .legend { font-size: 12px; fill: #475569; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="519" height="307" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- module service container -->
+  <g id="service-container">
+    <rect class="container" x="24" y="24" width="472" height="232" rx="12"/>
+    <text class="container-title" x="44" y="48">JBoss Module Service Container</text>
+  </g>
+
+  <!-- applications -->
+  <g id="applications">
+    <rect class="app" x="48" y="64" width="120" height="48" rx="8"/>
+    <text class="app-label" x="108" y="93">Application 1</text>
+    <rect class="app" x="192" y="64" width="120" height="48" rx="8"/>
+    <text class="app-label" x="252" y="93">Application 2</text>
+    <rect class="app" x="352" y="64" width="120" height="48" rx="8"/>
+    <text class="app-label" x="412" y="93">Application 3</text>
+  </g>
+
+  <!-- process engine services -->
+  <g id="process-engines">
+    <rect class="engine" x="108" y="180" width="144" height="52" rx="8"/>
+    <text class="label-inv" x="180" y="211">Process Engine 1</text>
+    <rect class="engine" x="340" y="180" width="144" height="52" rx="8"/>
+    <text class="label-inv" x="412" y="211">Process Engine 2</text>
+  </g>
+
+  <!-- dependencies -->
+  <g id="dependencies">
+    <line class="edge" x1="120" y1="112" x2="164" y2="176" marker-end="url(#arrow)"/>
+    <line class="edge" x1="240" y1="112" x2="196" y2="176" marker-end="url(#arrow)"/>
+    <line class="edge" x1="412" y1="112" x2="412" y2="176" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- legend -->
+  <g id="legend">
+    <line class="edge" x1="388" y1="280" x2="420" y2="280" marker-end="url(#arrow)"/>
+    <text class="legend" x="428" y="284">dependency</text>
+  </g>
+</svg>

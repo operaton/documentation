@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_orderExclusiveGateway" targetNamespace="http://operaton.org/docs/bpmn">
+  <bpmn:process id="orderExclusiveGateway" name="Order: exclusive gateway" isExecutable="false">
+    <bpmn:startEvent id="orderReceived" name="Order received">
+      <bpmn:outgoing>flowToCheck</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="checkStock" name="Check stock">
+      <bpmn:incoming>flowToCheck</bpmn:incoming>
+      <bpmn:outgoing>flowToGateway</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="inStock" name="Items available?" default="flowNo">
+      <bpmn:incoming>flowToGateway</bpmn:incoming>
+      <bpmn:outgoing>flowInStock</bpmn:outgoing>
+      <bpmn:outgoing>flowBackorder</bpmn:outgoing>
+      <bpmn:outgoing>flowNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="reserveItems" name="Reserve items">
+      <bpmn:incoming>flowInStock</bpmn:incoming>
+      <bpmn:outgoing>flowReserved</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="orderFromSupplier" name="Order from supplier">
+      <bpmn:incoming>flowBackorder</bpmn:incoming>
+      <bpmn:outgoing>flowOrdered</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="rejectOrder" name="Reject order">
+      <bpmn:incoming>flowNo</bpmn:incoming>
+      <bpmn:outgoing>flowRejected</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="orderConfirmed" name="Order confirmed">
+      <bpmn:incoming>flowReserved</bpmn:incoming>
+      <bpmn:incoming>flowOrdered</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="orderRejected" name="Order rejected">
+      <bpmn:incoming>flowRejected</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flowToCheck" sourceRef="orderReceived" targetRef="checkStock" />
+    <bpmn:sequenceFlow id="flowToGateway" sourceRef="checkStock" targetRef="inStock" />
+    <bpmn:sequenceFlow id="flowInStock" name="in stock" sourceRef="inStock" targetRef="reserveItems">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${stock &gt;= quantity}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flowBackorder" name="can be reordered" sourceRef="inStock" targetRef="orderFromSupplier">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${reorderable}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flowNo" name="otherwise" sourceRef="inStock" targetRef="rejectOrder" />
+    <bpmn:sequenceFlow id="flowReserved" sourceRef="reserveItems" targetRef="orderConfirmed" />
+    <bpmn:sequenceFlow id="flowOrdered" sourceRef="orderFromSupplier" targetRef="orderConfirmed" />
+    <bpmn:sequenceFlow id="flowRejected" sourceRef="rejectOrder" targetRef="orderRejected" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="orderExclusiveGateway">
+      <bpmndi:BPMNShape id="orderReceived_di" bpmnElement="orderReceived">
+        <dc:Bounds x="152" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="133" y="245" width="74" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="checkStock_di" bpmnElement="checkStock">
+        <dc:Bounds x="240" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="inStock_di" bpmnElement="inStock" isMarkerVisible="true">
+        <dc:Bounds x="395" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="330" y="158" width="82" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reserveItems_di" bpmnElement="reserveItems">
+        <dc:Bounds x="560" y="70" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderFromSupplier_di" bpmnElement="orderFromSupplier">
+        <dc:Bounds x="560" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="rejectOrder_di" bpmnElement="rejectOrder">
+        <dc:Bounds x="560" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderConfirmed_di" bpmnElement="orderConfirmed">
+        <dc:Bounds x="732" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="711" y="245" width="79" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="orderRejected_di" bpmnElement="orderRejected">
+        <dc:Bounds x="732" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="715" y="355" width="71" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flowToCheck_di" bpmnElement="flowToCheck">
+        <di:waypoint x="188" y="220" /><di:waypoint x="240" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowToGateway_di" bpmnElement="flowToGateway">
+        <di:waypoint x="340" y="220" /><di:waypoint x="395" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowInStock_di" bpmnElement="flowInStock">
+        <di:waypoint x="420" y="195" /><di:waypoint x="420" y="110" /><di:waypoint x="560" y="110" />
+        <bpmndi:BPMNLabel><dc:Bounds x="466" y="92" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowBackorder_di" bpmnElement="flowBackorder">
+        <di:waypoint x="445" y="220" /><di:waypoint x="560" y="220" />
+        <bpmndi:BPMNLabel><dc:Bounds x="458" y="202" width="86" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowNo_di" bpmnElement="flowNo">
+        <di:waypoint x="420" y="245" /><di:waypoint x="420" y="330" /><di:waypoint x="560" y="330" />
+        <bpmndi:BPMNLabel><dc:Bounds x="462" y="312" width="49" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowReserved_di" bpmnElement="flowReserved">
+        <di:waypoint x="660" y="110" /><di:waypoint x="750" y="110" /><di:waypoint x="750" y="202" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowOrdered_di" bpmnElement="flowOrdered">
+        <di:waypoint x="660" y="220" /><di:waypoint x="732" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flowRejected_di" bpmnElement="flowRejected">
+        <di:waypoint x="660" y="330" /><di:waypoint x="732" y="330" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

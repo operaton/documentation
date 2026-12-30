@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="760" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Process Engine Cluster</title>
+  <desc id="desc">Several cluster nodes each run applications and a process engine with its job executor. All process engines connect to one shared database. An optional third-party load balancer distributes requests.</desc>
+  <!-- Operaton diagram style: see process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .node-title { font-size: 14px; font-weight: 700; fill: #334155; }
+      .lb-label { font-size: 14px; font-weight: 600; fill: #475569; text-anchor: middle; }
+      .app-label { font-size: 12px; font-weight: 600; fill: #1f5f3b; text-anchor: middle; }
+      .label-inv { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .sub-inv { font-size: 12px; text-anchor: middle; fill: #d4ecf3; }
+      .node { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .lb { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .app { fill: #eaf6ef; stroke: #359962; stroke-width: 1.5; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .edge-db { stroke: #b07d00; stroke-width: 2; fill: none; }
+      .edge-opt { stroke: #94a3b8; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+      .db-label { font-size: 15px; font-weight: 600; fill: #6b4b00; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b07d00"/>
+    </marker>
+    <marker id="arrow-opt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <!-- one cluster node; reused three times with <use> -->
+    <g id="cluster-node-body">
+      <rect class="node" x="0" y="0" width="200" height="190" rx="12"/>
+      <rect class="app" x="16" y="36" width="52" height="34" rx="6"/>
+      <text class="app-label" x="42" y="58">App</text>
+      <rect class="app" x="74" y="36" width="52" height="34" rx="6"/>
+      <text class="app-label" x="100" y="58">App</text>
+      <rect class="app" x="132" y="36" width="52" height="34" rx="6"/>
+      <text class="app-label" x="158" y="58">App</text>
+      <rect class="engine" x="16" y="86" width="168" height="84" rx="8"/>
+      <text class="label-inv" x="100" y="124">Process Engine</text>
+      <text class="sub-inv" x="100" y="143">+ Job Executor</text>
+    </g>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="759" height="479" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- optional load balancer -->
+  <g id="load-balancer">
+    <rect class="lb" x="230" y="26" width="300" height="44" rx="22"/>
+    <text class="lb-label" x="380" y="53">Load Balancer (optional, third-party)</text>
+    <path class="edge-opt" d="M330,70 C300,90 160,86 150,106" marker-end="url(#arrow-opt)"/>
+    <line class="edge-opt" x1="380" y1="70" x2="380" y2="106" marker-end="url(#arrow-opt)"/>
+    <path class="edge-opt" d="M430,70 C460,90 600,86 610,106" marker-end="url(#arrow-opt)"/>
+  </g>
+
+  <!-- cluster nodes -->
+  <g id="node-1" transform="translate(50,110)">
+    <use href="#cluster-node-body"/>
+    <text class="node-title" x="16" y="24">Node 1</text>
+  </g>
+  <g id="node-2" transform="translate(280,110)">
+    <use href="#cluster-node-body"/>
+    <text class="node-title" x="16" y="24">Node 2</text>
+  </g>
+  <g id="node-3" transform="translate(510,110)">
+    <use href="#cluster-node-body"/>
+    <text class="node-title" x="16" y="24">Node 3</text>
+  </g>
+
+  <!-- connections to the shared database -->
+  <g id="db-edges">
+    <path class="edge-db" d="M150,280 C150,340 300,340 322,384" marker-end="url(#arrow-db)"/>
+    <line class="edge-db" x1="380" y1="280" x2="380" y2="382" marker-end="url(#arrow-db)"/>
+    <path class="edge-db" d="M610,280 C610,340 460,340 438,384" marker-end="url(#arrow-db)"/>
+  </g>
+
+  <!-- shared database -->
+  <g id="database">
+    <path class="db" d="M290,400 v46 a90,14 0 0 0 180,0 v-46"/>
+    <ellipse class="db" cx="380" cy="400" rx="90" ry="14"/>
+    <text class="db-label" x="380" y="440">Shared Database</text>
+  </g>
+</svg>

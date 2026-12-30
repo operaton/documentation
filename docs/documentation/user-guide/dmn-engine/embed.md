@@ -15,14 +15,14 @@ menu:
 The Operaton DMN engine can be used as a library in a custom application. To achieve this,
 add the `operaton-engine-dmn` artifact to the classpath of the application and then
 configure and build a decision engine instance. This section provides the
-required maven coordinates to add the DMN engine as a dependency to your
+required Maven coordinates to add the DMN engine as a dependency to your
 project. It then shows how to configure and build a new DMN engine instance.
 
 ## Maven Coordinates
 
 The Operaton DMN engine is released to Maven Central.
 
-Start by importing the [`operaton-engine-dmn` BOM](/get-started/apache-maven.md#operaton-dmn-engine-bom)
+Start by importing the [`operaton-engine-dmn` BOM](/get-started/apache-maven.md#operaton-bom-bill-of-materials)
 to ensure correct dependency management.
 
 Next, include the [`operaton-engine-dmn`](/get-started/apache-maven.md#operaton-dmn)
@@ -50,7 +50,7 @@ This section gives more insights of embedded DMN engine configuration. In case y
 
 ### Decision Table Evaluation Listeners
 
-The DMN engine configuration allows you add a custom decision table [evaluation listener](https://docs.operaton.org/reference/latest/javadoc/org/operaton/bpm/dmn/engine/delegate/DmnDecisionTableEvaluationListener.html).
+The DMN engine configuration allows you to add a custom decision table [evaluation listener](https://docs.operaton.org/reference/latest/javadoc/org/operaton/bpm/dmn/engine/delegate/DmnDecisionTableEvaluationListener.html).
 A decision table evaluation listener is notified after a decision table has been evaluated. It receives an evaluation event which contains the result of the evaluation. You can decide if the listener should be notified before or after the default listeners.
 
 ```java
@@ -87,7 +87,7 @@ configuration.setEngineMetricCollector(metricCollector);
 ```
 ### Decision Evaluation Listeners
 
-The DMN engine configuration allows you add a custom [decision evaluation listener](https://docs.operaton.org/reference/latest/javadoc/org/operaton/bpm/dmn/engine/delegate/DmnDecisionEvaluationListener.html). A decision evaluation listener is
+The DMN engine configuration allows you to add a custom [decision evaluation listener](https://docs.operaton.org/reference/latest/javadoc/org/operaton/bpm/dmn/engine/delegate/DmnDecisionEvaluationListener.html). A decision evaluation listener is
 notified after a decision with all the required decisions has been evaluated. It receives an evaluation event
 which contains the result of the evaluation. You can decide if the
 listener should be notified before or after the default listeners.
@@ -327,19 +327,19 @@ configuration.setScriptEngineResolver(new MyScriptEngineResolver());
 
 The DMN engine uses [SLF4J] as logging API. The `operaton-dmn-engine` artifact
 does not have a dependency to any of the existing [SLF4J] backends. This means that
-you can choose which backend you want to use. One example would be [LOGBack], or
+you can choose which backend you want to use. One example would be [Logback], or
 if you want to use Java util logging, you could use the `slf4j-jdk14` artifact.
 For more information on how to configure and use SLF4J, please refer to the
 [user manual].
 
 
 [evaluation listener]: <a class="javadocref" href="https://docs.operaton.org/reference/latest/javadoc/org/operaton/bpm/dmn/engine/delegate/DmnDecisionTableEvaluationListener.html">DmnDecisionTableEvaluationListener</a> Interface
-[DMN model API]: https://github.com/operaton/operaton-dmn-model
+[DMN model API]: ../model-api/dmn-model-api/
 [data types]: ../../user-guide/dmn-engine/data-types.md
-[hit policies]: ../reference/dmn/decision-table/hit-policy.md
-[SLF4J]: http://www.slf4j.org/
-[LOGBack]: http://logback.qos.ch/
-[user manual]: http://www.slf4j.org/manual.html
-[DMN decision table]: ../reference/dmn/decision-table/index.md
-[DMN decision literal expression]: ../reference/dmn/decision-literal-expression/index.md
+[hit policies]: ../../reference/dmn/decision-table/hit-policy.md
+[SLF4J]: https://www.slf4j.org/
+[Logback]: https://logback.qos.ch/
+[user manual]: https://www.slf4j.org/manual.html
+[DMN decision table]: ../../reference/dmn/decision-table/index.md
+[DMN decision literal expression]: ../../reference/dmn/decision-literal-expression/index.md
 [expressions]: ../../user-guide/dmn-engine/expressions-and-scripts.md

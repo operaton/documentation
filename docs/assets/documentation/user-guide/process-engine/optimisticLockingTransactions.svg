@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="800" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">Transactions with Optimistic Locking</title>
+  <desc id="desc">Transaction 1 reads the user, does something, deletes the user and ends without problem; Transaction 2 runs concurrently, reads the same user, does something more and then fails to update the user, which is a problem.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .heading { font-size: 16px; font-weight: 700; fill: #334155; }
+      .lane { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .step { fill: #ffffff; stroke: #0f7b9d; stroke-width: 1.5; }
+      .step-label { font-size: 13px; font-weight: 600; fill: #0a4a5e; text-anchor: middle; }
+      .tx-bound { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .tx-bound-label { font-size: 13px; font-weight: 600; fill: #ffffff; text-anchor: middle; }
+      .step-error { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.75; }
+      .step-error-label { font-size: 13px; font-weight: 600; fill: #b91c1c; text-anchor: middle; }
+      .edge { stroke: #64748b; stroke-width: 1.5; fill: none; }
+      .ok { font-size: 13px; font-weight: 600; font-style: italic; fill: #359962; text-anchor: end; }
+      .problem { font-size: 13px; font-weight: 700; fill: #dc2626; text-anchor: end; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="799" height="339" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- Transaction 1: steps are 112x52, columns every 152px -->
+  <g id="transaction-1">
+    <rect class="lane" x="16" y="16" width="768" height="140" rx="10"/>
+    <text class="heading" x="32" y="44">Transaction 1</text>
+    <rect class="tx-bound" x="32" y="64" width="112" height="52" rx="26"/>
+    <text class="tx-bound-label" x="88" y="95">Start T1</text>
+    <line class="edge" x1="144" y1="90" x2="182" y2="90" marker-end="url(#arrow)"/>
+    <rect class="step" x="184" y="64" width="112" height="52" rx="10"/>
+    <text class="step-label" x="240" y="95">Read</text>
+    <line class="edge" x1="296" y1="90" x2="334" y2="90" marker-end="url(#arrow)"/>
+    <rect class="step" x="336" y="64" width="112" height="52" rx="10"/>
+    <text class="step-label" x="392" y="95">Do something</text>
+    <line class="edge" x1="448" y1="90" x2="486" y2="90" marker-end="url(#arrow)"/>
+    <rect class="step" x="488" y="64" width="112" height="52" rx="10"/>
+    <text class="step-label" x="544" y="95">Delete User</text>
+    <line class="edge" x1="600" y1="90" x2="638" y2="90" marker-end="url(#arrow)"/>
+    <rect class="tx-bound" x="640" y="64" width="112" height="52" rx="26"/>
+    <text class="tx-bound-label" x="696" y="95">End T1</text>
+    <text class="ok" x="752" y="142">No problem</text>
+  </g>
+
+  <!-- Transaction 2 -->
+  <g id="transaction-2">
+    <rect class="lane" x="16" y="172" width="768" height="152" rx="10"/>
+    <text class="heading" x="32" y="200">Transaction 2</text>
+    <rect class="tx-bound" x="32" y="220" width="112" height="52" rx="26"/>
+    <text class="tx-bound-label" x="88" y="251">Start T2</text>
+    <line class="edge" x1="144" y1="246" x2="182" y2="246" marker-end="url(#arrow)"/>
+    <rect class="step" x="184" y="220" width="112" height="52" rx="10"/>
+    <text class="step-label" x="240" y="251">Read</text>
+    <line class="edge" x1="296" y1="246" x2="334" y2="246" marker-end="url(#arrow)"/>
+    <rect class="step" x="336" y="220" width="112" height="52" rx="10"/>
+    <text class="step-label" x="392" y="251">Do something</text>
+    <line class="edge" x1="448" y1="246" x2="486" y2="246" marker-end="url(#arrow)"/>
+    <rect class="step" x="488" y="220" width="112" height="52" rx="10"/>
+    <text class="step-label" x="544" y="242">Do something</text>
+    <text class="step-label" x="544" y="258">more</text>
+    <line class="edge" x1="600" y1="246" x2="638" y2="246" marker-end="url(#arrow)"/>
+    <rect class="step-error" x="640" y="220" width="112" height="52" rx="10"/>
+    <text class="step-error-label" x="696" y="251">Update User</text>
+    <text class="problem" x="752" y="302">Problem</text>
+  </g>
+</svg>

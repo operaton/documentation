@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 368" width="800" height="368" role="img" aria-labelledby="title desc">
+  <title id="title">One Process Engine per Tenant</title>
+  <desc id="desc">Three tenant-specific process engines run on shared application server resources; each engine uses its own data source pointing to a separate database, schema or table set.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .heading { font-size: 16px; font-weight: 700; fill: #334155; }
+      .note-end { font-size: 12px; fill: #64748b; text-anchor: end; }
+      .label-inv { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .tenant-1 { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #0a607c; }
+      .tenant-2 { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #7c3aed; }
+      .tenant-3 { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #b45309; }
+      .db-label { font-size: 13px; font-weight: 600; text-anchor: middle; fill: #6b4b00; }
+      .caption { font-size: 15px; font-weight: 600; text-anchor: middle; fill: #6b4b00; }
+      .server { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .engine { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .pill-1 { fill: #e7f2f5; stroke: #0f7b9d; }
+      .pill-2 { fill: #f3effd; stroke: #7c3aed; }
+      .pill-3 { fill: #fff7ed; stroke: #d97706; }
+      .edge-1 { stroke: #0f7b9d; stroke-width: 2; fill: none; }
+      .edge-2 { stroke: #7c3aed; stroke-width: 2; fill: none; }
+      .edge-3 { stroke: #d97706; stroke-width: 2; fill: none; }
+      .db { fill: #fff4d6; stroke: #d99a00; stroke-width: 2; }
+    </style>
+    <marker id="arrow-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f7b9d"/></marker>
+    <marker id="arrow-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+    <!-- one database cylinder, centred on x=0 -->
+    <g id="db-cylinder">
+      <path class="db" d="M-64,0 v40 a64,12 0 0 0 128,0 v-40"/>
+      <ellipse class="db" cx="0" cy="0" rx="64" ry="12"/>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="799" height="367" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- shared application server resources -->
+  <g id="application-server">
+    <rect class="server" x="32" y="28" width="736" height="148" rx="12"/>
+    <text class="heading" x="52" y="56">Shared Application Server Resources</text>
+    <text class="note-end" x="748" y="56">Tenant-specific Process Engines</text>
+  </g>
+
+  <!-- tenant-specific process engines -->
+  <g id="tenant-engines">
+    <rect class="engine" x="64" y="76" width="200" height="80" rx="10"/>
+    <text class="label-inv" x="164" y="108">Process Engine</text>
+    <rect class="pill-1" x="124" y="122" width="80" height="22" rx="11"/>
+    <text class="tenant-1" x="164" y="137">Tenant 1</text>
+
+    <rect class="engine" x="300" y="76" width="200" height="80" rx="10"/>
+    <text class="label-inv" x="400" y="108">Process Engine</text>
+    <rect class="pill-2" x="360" y="122" width="80" height="22" rx="11"/>
+    <text class="tenant-2" x="400" y="137">Tenant 2</text>
+
+    <rect class="engine" x="536" y="76" width="200" height="80" rx="10"/>
+    <text class="label-inv" x="636" y="108">Process Engine</text>
+    <rect class="pill-3" x="596" y="122" width="80" height="22" rx="11"/>
+    <text class="tenant-3" x="636" y="137">Tenant 3</text>
+  </g>
+
+  <!-- each engine has its own data source -->
+  <g id="data-source-edges">
+    <line class="edge-1" x1="164" y1="156" x2="164" y2="222" marker-end="url(#arrow-1)"/>
+    <line class="edge-2" x1="400" y1="156" x2="400" y2="222" marker-end="url(#arrow-2)"/>
+    <line class="edge-3" x1="636" y1="156" x2="636" y2="222" marker-end="url(#arrow-3)"/>
+  </g>
+
+  <!-- separate databases / schemas / tables -->
+  <g id="tenant-data">
+    <use href="#db-cylinder" x="164" y="236"/>
+    <text class="db-label" x="164" y="272">Tenant 1 data</text>
+    <use href="#db-cylinder" x="400" y="236"/>
+    <text class="db-label" x="400" y="272">Tenant 2 data</text>
+    <use href="#db-cylinder" x="636" y="236"/>
+    <text class="db-label" x="636" y="272">Tenant 3 data</text>
+    <text class="caption" x="400" y="336">Separate Databases / Schemas / Tables</text>
+  </g>
+</svg>

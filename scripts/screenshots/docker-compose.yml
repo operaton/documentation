@@ -1,0 +1,37 @@
+# Operaton stack used to capture the documentation screenshots.
+# Serves the legacy web applications at /operaton/app/ and Webapps Neo at /.
+services:
+  operaton:
+    image: operaton/operaton:2.3.0-M1
+    container_name: operaton-screenshots
+    ports:
+      - "${OPERATON_PORT:-8090}:8080"
+    environment:
+      # Serve Webapps Neo at / in addition to the legacy apps, so a legacy
+      # screenshot and its Neo counterpart show the same engine data.
+      OPERATON_BPM_RUN_ENABLE_NEW_WEB_APPS: "true"
+      # Pinned so rendered timestamps do not depend on the machine running this.
+      TZ: Europe/Berlin
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/engine-rest/engine || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 20s
+
+  # Capture runs in a pinned Playwright image, not against a host browser, so
+  # text rendering does not differ between machines. Run it with
+  # `docker compose run --rm capture <command>`.
+  capture:
+    image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    profiles: ["tools"]
+    working_dir: /repo/scripts/screenshots
+    volumes:
+      - ../..:/repo
+    environment:
+      OPERATON_BASE_URL: http://operaton:8080
+      TZ: Europe/Berlin
+    depends_on:
+      operaton:
+        condition: service_healthy
+    entrypoint: ["node"]

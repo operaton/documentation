@@ -82,18 +82,18 @@ ENGINE-08050 Process application Dinner App DMN successfully deployed
 
 Now, use Cockpit to check if the decision table is successfully deployed. Go to [http://localhost:8080/operaton/app/cockpit](http://localhost:8080/operaton/app/cockpit). Log in with *demo / demo*. Go to "Decisions" section. Your decision table *Dish* should be listed as deployed decision definition.
 
-![Example image](/img/get-started/dmn/cockpit-dish-dmn.png)
+![Example image](../../assets/get-started/dmn/cockpit-dish-dmn.png)
 
 
 ## Verify the Evaluation with Cockpit
 
 Click on the decision *Dish*. This opens a dialog where you see when the decision table was evaluated.
 
-![Example image](/img/get-started/dmn/cockpit-decision-overview-dish-dmn.png)
+![Example image](../../assets/get-started/dmn/cockpit-decision-overview-dish-dmn.png)
 
 If you click on the id, you can see the historic data of the evaluation. The matched rules are highlighted and the input and output values are listed in the table below.
 
-![Example image](/img/get-started/dmn/cockpit-decision-history-dish-dmn.png)
+![Example image](../../assets/get-started/dmn/cockpit-decision-history-dish-dmn.png)
 
 Verify that the 5th rule was matched and the output value for the desired dish is "Stew".
 
@@ -103,8 +103,8 @@ Congratulations, you have now successfully set up a project with your first DMN 
 
 Next,
 
-* see how you can evaluate the decision using the [REST API](/docs/documentation/reference/rest/decision-definition/post-evaluate/),
+* see how you can evaluate the decision using the [REST API](https://docs.operaton.org/reference/latest/rest-api/#tag/Condition/operation/evaluateCondition),
 * learn more about DMN by reading the [DMN Reference](/docs/documentation/reference/dmn/),
 * learn more about the [Decision API exposed by Operaton Process Engine](/docs/documentation/user-guide/process-engine/decisions/),
 * check how you can invoke the decision from a [BPMN Business Rule Task](/docs/documentation/reference/bpmn20/tasks/business-rule-task/),
-* Bonus Step: [Decision Requirements Graph](../drg)
+* Bonus Step: [Decision Requirements Graph](drg.md)

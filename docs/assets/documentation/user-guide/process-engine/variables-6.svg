@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 456" width="720" height="456" role="img" aria-labelledby="title desc">
+  <title id="title">Local Variable on a Task</title>
+  <desc id="desc">The scope tree of a process instance with variables: Execution 1 (the process instance) holds customer = "Kermit", Execution 2 holds worker = "Fozzie" and Execution 3 holds worker = "Gonzo"; Task 1 and Task 2 are children of Execution 2 and Execution 3. Task 1 additionally holds a local variable customer = "Hugo", which hides the customer variable of Execution 1.</desc>
+  <!-- Operaton diagram style: see ../../introduction/process-engine-architecture.svg for the palette.
+       Series: variables-4.svg, variables-5.svg and variables-6.svg share the scope tree positions. -->
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; fill: #1e293b; }
+      .execution { fill: #0f7b9d; stroke: #0a607c; stroke-width: 1.5; }
+      .execution-label { font-size: 14px; font-weight: 600; text-anchor: middle; fill: #ffffff; }
+      .execution-sub { font-size: 12px; text-anchor: middle; fill: #d4ecf3; }
+      .task { fill: #e7f2f5; stroke: #0f7b9d; stroke-width: 1.5; }
+      .task-label { font-size: 14px; font-weight: 600; text-anchor: middle; fill: #0a4a5e; }
+      .parent-edge { fill: none; stroke: #334155; stroke-width: 2; }
+      .variable-link { fill: none; stroke: #d97706; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .variables { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+      .variable-field { fill: #fff7ed; stroke: #d97706; stroke-width: 1.25; }
+      .variable-text { font-size: 13px; fill: #7c3d06; }
+      .variable-key { font-weight: 600; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <!-- empty variable card (140 x 92); name and value texts are added per use -->
+    <g id="variable-card">
+      <rect class="variables" x="0" y="0" width="140" height="92" rx="10"/>
+      <rect class="variable-field" x="8" y="8" width="124" height="34" rx="7"/>
+      <rect class="variable-field" x="8" y="50" width="124" height="34" rx="7"/>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0.5" y="0.5" width="719" height="455" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <!-- ===== scope tree (identical in variables-4/5/6) ===== -->
+  <g id="scope-tree">
+    <g id="parent-edges">
+      <line class="parent-edge" x1="112" y1="136" x2="204" y2="99" marker-end="url(#arrow)"/>
+      <line class="parent-edge" x1="408" y1="136" x2="316" y2="99" marker-end="url(#arrow)"/>
+      <line class="parent-edge" x1="92" y1="200" x2="92" y2="175" marker-end="url(#arrow)"/>
+      <line class="parent-edge" x1="428" y1="200" x2="428" y2="175" marker-end="url(#arrow)"/>
+    </g>
+    <g id="execution-1">
+      <rect class="execution" x="185" y="32" width="150" height="64" rx="8"/>
+      <text class="execution-label" x="260" y="59">Execution 1</text>
+      <text class="execution-sub" x="260" y="78">(= Process Instance)</text>
+    </g>
+    <g id="execution-2">
+      <rect class="execution" x="32" y="136" width="120" height="36" rx="8"/>
+      <text class="execution-label" x="92" y="159">Execution 2</text>
+    </g>
+    <g id="task-1">
+      <rect class="task" x="32" y="200" width="120" height="36" rx="8"/>
+      <text class="task-label" x="92" y="223">Task 1</text>
+    </g>
+    <g id="execution-3">
+      <rect class="execution" x="368" y="136" width="120" height="36" rx="8"/>
+      <text class="execution-label" x="428" y="159">Execution 3</text>
+    </g>
+    <g id="task-2">
+      <rect class="task" x="368" y="200" width="120" height="36" rx="8"/>
+      <text class="task-label" x="428" y="223">Task 2</text>
+    </g>
+  </g>
+
+  <!-- ===== variables ===== -->
+  <g id="variables-execution-1">
+    <line class="variable-link" x1="335" y1="64" x2="548" y2="64"/>
+    <use href="#variable-card" x="548" y="18"/>
+    <text class="variable-text" x="564" y="49"><tspan class="variable-key">name:</tspan> “customer”</text>
+    <text class="variable-text" x="564" y="91"><tspan class="variable-key">value:</tspan> “Kermit”</text>
+  </g>
+  <g id="variables-execution-2">
+    <line class="variable-link" x1="152" y1="166" x2="236" y2="252"/>
+    <use href="#variable-card" x="184" y="252"/>
+    <text class="variable-text" x="200" y="283"><tspan class="variable-key">name:</tspan> “worker”</text>
+    <text class="variable-text" x="200" y="325"><tspan class="variable-key">value:</tspan> “Fozzie”</text>
+  </g>
+  <g id="variables-execution-3">
+    <line class="variable-link" x1="488" y1="166" x2="572" y2="252"/>
+    <use href="#variable-card" x="520" y="252"/>
+    <text class="variable-text" x="536" y="283"><tspan class="variable-key">name:</tspan> “worker”</text>
+    <text class="variable-text" x="536" y="325"><tspan class="variable-key">value:</tspan> “Gonzo”</text>
+  </g>
+  <g id="variables-task-1">
+    <line class="variable-link" x1="92" y1="236" x2="92" y2="340"/>
+    <use href="#variable-card" x="22" y="340"/>
+    <text class="variable-text" x="38" y="371"><tspan class="variable-key">name:</tspan> “customer”</text>
+    <text class="variable-text" x="38" y="413"><tspan class="variable-key">value:</tspan> “Hugo”</text>
+  </g>
+</svg>

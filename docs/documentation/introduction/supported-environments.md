@@ -14,7 +14,7 @@ menu:
 Run Operaton in every Java-runnable environment. Operaton is supported with our QA infrastructure in the following environments.
 
 :::note[Supported Environments]
-  Please note that the environments listed in this section depend on the version of Operaton. Please select the corresponding version of this documentation to see the environment that fits to your version of Operaton. e.g., [supported environments for version 7.15](http://docs.operaton.org/7.15/guides/user-guide/#introduction-supported-environments)
+  Please note that the environments listed in this section depend on the version of Operaton. Please select the corresponding version of this documentation to see the environment that fits your version of Operaton.
 :::
 
 
@@ -32,18 +32,19 @@ Run Operaton in every Java-runnable environment. Operaton is supported with our 
 
 ### Container-Managed Process Engine and Operaton Cockpit, Tasklist, Admin
 
-* Apache Tomcat 9.0 / 10.1
-* JBoss EAP 7.4 / 8.0
-* WildFly Application Server 23.0 / 26.0 / 33.0
-  see [Installation guide](../installation/full/wildfly/index.md))
+* Apache Tomcat 11.0
+  (see [Installation guide](../installation/full/tomcat/index.md))
+* WildFly Application Server 41
+  (see [Installation guide](../installation/full/wildfly/index.md))
 
 ## Databases
 
 ### Supported Database Products
 
-* MySQL  8.0
-* Oracle 19c / 23ai
-* IBM DB2 11.5 (excluding IBM z/OS for all versions)
+* MySQL 8.4
+* MariaDB 10.11
+* Oracle 19c / 21c / 26ai
+* IBM DB2 11.5 / 12.1 (excluding IBM z/OS for all versions)
 * PostgreSQL 14 / 15 / 16
 * Amazon Aurora PostgreSQL compatible with PostgreSQL 14 / 15
 * Microsoft SQL Server 2017 / 2019 / 2022 (see [Configuration Note](../user-guide/process-engine/database/mssql-configuration.md))
@@ -52,7 +53,15 @@ Run Operaton in every Java-runnable environment. Operaton is supported with our 
   * SQL Server on Azure Virtual Machines
   * Azure SQL Managed Instance
   * Azure SQL Database
-* H2 2.3 (not recommended for [Cluster Mode](./architecture.md#clustering-model) - see [Deployment Note](../user-guide/process-engine/deployments.md))
+* H2 2.5 (not recommended for [Cluster Mode](./architecture.md#clustering-model) - see [Deployment Note](../user-guide/process-engine/deployments.md))
+
+:::note[End of Vendor Support]
+Database versions are removed from this list with the first Operaton minor release after their vendor's end of support:
+
+* IBM DB2 11.5: 30 April 2027
+* Microsoft SQL Server 2017: 12 October 2027
+* Oracle 19c: 31 December 2029 (end of Premier Support)
+:::
 
 ### Database Clustering & Replication
 
@@ -68,21 +77,22 @@ Clustered or replicated databases are supported given the following conditions. 
 
 ## Java
 
-* Java 11 / 17 / 21 (if supported by your application server/container)
+* Java 17 / 21 / 25 (if supported by your application server/container)
 
 
 ## Java Runtime
 
-* Oracle JDK 11 / 17 / 21
-* OpenJDK 11 / 17 / 21, including builds of the following products:
+* Oracle JDK 17 / 21 / 25
+* OpenJDK 17 / 21 / 25, including builds of the following products:
   * Oracle OpenJDK
   * Eclipse Temurin JDK
   * Amazon Corretto
   * Azul Zulu
 
-## Camunda Modeler
+## Operaton Modeler
 
-[Supported environments](https://docs.camunda.io/docs/reference/supported-environments/#camunda-modeler) for Camunda Modeler have moved to [docs.camunda.io](https://docs.camunda.io/).
+Operaton Modeler is documented separately. See the [Operaton Modeler installation guide](../installation/operaton-modeler.md)
+and the [Operaton Modeler repository](https://github.com/operaton/operaton-modeler) for current installation and build information.
 
 ## Maintenance Policy
 

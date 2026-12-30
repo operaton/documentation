@@ -17,7 +17,7 @@ This document contains information about the features provided by Operaton.
 
 To give you an overview of Operaton, the following illustration shows the most important components along with some typical user roles.
 
-![Operaton Components and Roles](/img/documentation/introduction/architecture-overview.png)
+![Operaton Components and Roles](../../assets/documentation/introduction/architecture-overview.svg)
 
 
 ## Process Engine & Infrastructure
@@ -30,7 +30,7 @@ To give you an overview of Operaton, the following illustration shows the most i
 ## Modeler
 
 * [Operaton Modeler](../modeling-bpmn/index.md): Modeling tool for BPMN 2.0 and CMMN 1.1 diagrams as well as DMN 1.3 decision tables.
-* [bpmn.io](http://bpmn.io/): Open-source project for the modeling framework and toolkits.
+* [bpmn.io](https://bpmn.io/): Open-source project for the modeling framework and toolkits.
 
 ## Web Applications
 

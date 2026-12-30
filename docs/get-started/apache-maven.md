@@ -12,7 +12,23 @@ menu:
 
 This page lists the most commonly used Apache Maven Coordinates for Operaton.
 
-Most Operaton artifacts are pushed to [maven central](https://central.sonatype.com/search?q=org.operaton.bpm).
+Operaton release artifacts are published to [Maven Central](https://central.sonatype.com/search?q=org.operaton.bpm).
+Snapshot artifacts are published to Central's snapshot repository. Add it only when you intentionally depend on `*-SNAPSHOT` versions:
+
+```xml
+<repositories>
+  <repository>
+    <id>central-snapshots</id>
+    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <releases>
+      <enabled>false</enabled>
+    </releases>
+    <snapshots>
+      <enabled>true</enabled>
+    </snapshots>
+  </repository>
+</repositories>
+```
 
 
 ## Operaton BOM (Bill of Materials)
@@ -23,7 +39,7 @@ Most Operaton artifacts are pushed to [maven central](https://central.sonatype.c
     <dependency>
       <groupId>org.operaton.bpm</groupId>
       <artifactId>operaton-bom</artifactId>
-      <version>1.0.0</version>
+      <version>2.2.3</version>
       <scope>import</scope>
       <type>pom</type>
     </dependency>
@@ -82,7 +98,7 @@ This BOM allows to use the DMN engine standalone without the BPMN engine and the
   <dependency>
     <groupId>org.operaton.bpm.dmn</groupId>
     <artifactId>operaton-engine-dmn-bom</artifactId>
-    <version>1.0.0</version>
+    <version>2.2.3</version>
     <type>pom</type>
     <scope>import</scope>
   </dependency>

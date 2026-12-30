@@ -1,6 +1,6 @@
 ---
 
-title: 'Setup a Java Project for DMN'
+title: 'Set Up a Java Project for DMN'
 sidebar_position: 20
 
 menu:
@@ -21,15 +21,9 @@ DMN is a modeling language for *decisions*, whereas BPMN is a language for *proc
 
 ## Create a new Maven Project
 
-:::note[Fancy to save work and use a project template instead?]
-
-You don't have to setup the project manually but can also use a Maven Archetype (which is like a project template), see [Maven Archetypes](/docs/documentation/user-guide/process-applications/maven-archetypes/) for details. The archetype will create a project according to our best practices.
-
-:::
-
 In Eclipse, go to `File / New / Other ...`. This opens the *New Project Wizard*. In the *New Project Wizard* select `Maven / Maven Project`. Click Next.
 
-![Example image](/img/get-started/dmn/eclipse-new-project.png)
+![Example image](../../assets/get-started/dmn/eclipse-new-project.png)
 
 On the first page of the *New Maven Project Wizard* select *Create a simple project (skip archetype selection)*. Click Next.
 
@@ -51,7 +45,7 @@ The next step consists of setting up the Maven dependencies for your new process
   <packaging>war</packaging>
 
   <properties>
-    <operaton.version>1.0.0</operaton.version>
+    <operaton.version>2.2.3</operaton.version>
     <maven.compiler.release>11</maven.compiler.release>
   </properties>
 
@@ -77,7 +71,7 @@ The next step consists of setting up the Maven dependencies for your new process
     <dependency>
       <groupId>javax.servlet</groupId>
       <artifactId>javax.servlet-api</artifactId>
-      <version>3.0.1</version>
+      <version>4.0.1</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>
@@ -87,12 +81,12 @@ The next step consists of setting up the Maven dependencies for your new process
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.11.0</version>
+        <version>3.15.0</version>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
-        <version>3.3.2</version>
+        <version>3.5.1</version>
         <configuration>
           <failOnMissingWebXml>false</failOnMissingWebXml>
         </configuration>
