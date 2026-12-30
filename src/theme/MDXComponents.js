@@ -8,6 +8,7 @@
  */
 import BpmnViewer from '@site/src/components/BpmnViewer';
 import NeoPreview from '@site/src/components/NeoPreview';
+import RegisterAnchors from '@site/src/components/RegisterAnchors';
 import RestRef from '@site/src/components/RestRef';
 import MDXComponents from '@theme-original/MDXComponents';
 
@@ -18,6 +19,7 @@ export default {
   // Add custom components that can be used in any MDX file without importing
   BpmnViewer,
   NeoPreview,
+  RegisterAnchors,
   RestRef,
 
   // You can also add aliases for convenience
