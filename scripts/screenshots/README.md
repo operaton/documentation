@@ -75,7 +75,10 @@ reproduces them with `annotations` — `{ highlight }`, `{ hatch }` and
 they are as reproducible as the screen beneath them and follow the element they point at.
 A target is a selector, or a rectangle where no element covers the region. The Tasklist
 plugin points are the application's own `<view>` elements, so their hatches mark exactly
-where a plugin renders.
+where a plugin renders. The hatch is opaque, as in the inherited pictures, and drawn in the
+documentation site's own blue (`--ifm-color-primary`, #0f7b9d): it stands in
+for the plugin's content, and a see-through hatch over the page's own fields looks like a
+rendering fault.
 
 A detail crop — a few hundred pixels cut out of a full screen — sets `viewport` to the
 full screen and `clipX`/`clipY` to the cut, because the applications lay out differently

@@ -368,11 +368,17 @@ function drawAnnotations(marks) {
       el.style.background = "rgba(255, 240, 80, 0.32)";
       layer.appendChild(el);
     } else if (m.hatch !== undefined) {
+      // Opaque, as in the inherited pictures: the box stands in for whatever a
+      // plugin would render there. A see-through hatch let the page's own
+      // fields and text show through and read as a rendering fault. The tile
+      // is the originals' pattern — one dot every second pixel on white — in the
+      // documentation site's own blue (src/css/custom.css, --ifm-color-primary),
+      // laid on the window's grid, so neighbouring boxes meet without a seam.
       const el = document.createElement("div");
       place(el, r);
       el.style.background =
-        "repeating-linear-gradient(45deg, rgba(40, 60, 230, 0.55) 0 1px, transparent 1px 4px)," +
-        "repeating-linear-gradient(-45deg, rgba(40, 60, 230, 0.55) 0 1px, transparent 1px 4px)";
+        "#fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E" +
+        `%3Crect width='1' height='1' fill='%230f7b9d'/%3E%3C/svg%3E") ${-r.x}px ${-r.y}px / 2px 2px repeat`;
       layer.appendChild(el);
     } else if (m.callout !== undefined) {
       const b = m.box;
