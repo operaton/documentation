@@ -138,7 +138,7 @@ Example configuration for [Servlet Process Application](../../user-guide/process
 
 ```java
 @ProcessApplication
-public class InvoiceProcessApplication extends ServletProcessApplication {
+public class InvoiceProcessApplication extends JakartaServletProcessApplication {
 
   protected CdiEventListener cdiEventListener = new CdiEventListener();
 

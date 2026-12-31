@@ -49,7 +49,7 @@ Example: If the RESTEasy configuration is
       org.jboss.resteasy.plugins.server.servlet.FilterDispatcher
   </filter-class>
   <init-param>
-      <param-name>javax.ws.rs.Application</param-name>
+      <param-name>jakarta.ws.rs.Application</param-name>
       <param-value>org.operaton.bpm.engine.rest.impl.application.DefaultApplication</param-value>
   </init-param>
 </filter>

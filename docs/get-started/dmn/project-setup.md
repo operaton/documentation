@@ -46,7 +46,7 @@ The next step consists of setting up the Maven dependencies for your new process
 
   <properties>
     <operaton.version>2.2.3</operaton.version>
-    <maven.compiler.release>11</maven.compiler.release>
+    <maven.compiler.release>17</maven.compiler.release>
   </properties>
 
   <dependencyManagement>
@@ -69,9 +69,9 @@ The next step consists of setting up the Maven dependencies for your new process
     </dependency>
 
     <dependency>
-      <groupId>javax.servlet</groupId>
-      <artifactId>javax.servlet-api</artifactId>
-      <version>4.0.1</version>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.1.0</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>
@@ -107,10 +107,10 @@ Next, you need to create a package, e.g., `org.operaton.bpm.getstarted.dmn` and 
 package org.operaton.bpm.getstarted.dmn;
 
 import org.operaton.bpm.application.ProcessApplication;
-import org.operaton.bpm.application.impl.ServletProcessApplication;
+import org.operaton.bpm.application.impl.JakartaServletProcessApplication;
 
 @ProcessApplication("Dinner App DMN")
-public class DinnerApplication extends ServletProcessApplication
+public class DinnerApplication extends JakartaServletProcessApplication
 {
   //empty implementation
 }
