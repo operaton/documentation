@@ -37,7 +37,7 @@ we highly recommend you consider the <a href="https://quarkus.io/guides/cdi-refe
 
 The `operaton-engine-cdi-jakarta` module allows referencing CDI beans and calling methods on CDI beans in
 model expression properties (e.g., `operaton:expression`, `operaton:delegateExpression`, etc.).
-Quarkus ArC currently doesn't support the CDI API method `javax.enterprise.inject.spi.BeanManager#getELResolver`,
+Quarkus ArC currently doesn't support the CDI API method `jakarta.enterprise.inject.spi.BeanManager#getELResolver`,
 which the engine uses to resolve method calls on CDI beans. This is why currently, only referencing
 CDI beans is supported.
 
@@ -117,7 +117,7 @@ Programmatically destroying a `@BusinessProcessScoped` bean instance is currentl
 
 The following API methods will throw an `UnsupportedOperationException`:
 
-* `javax.enterprise.inject.Instance#destroy`
+* `jakarta.enterprise.inject.Instance#destroy`
 * `io.quarkus.arc.InjectableContext#getState`
 * `io.quarkus.arc.InjectableContext#destroy`
 * `io.quarkus.arc.InjectableContext#destroy(Contextual<?> contextual)`

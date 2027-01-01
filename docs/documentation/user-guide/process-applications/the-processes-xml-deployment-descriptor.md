@@ -75,7 +75,7 @@ If you want to specify a custom location for the processes.xml file, you need to
     name="my-app",
     deploymentDescriptors={"path/to/my/processes.xml"}
 )
-public class MyProcessApp extends ServletProcessApplication {
+public class MyProcessApp extends JakartaServletProcessApplication {
 
 }
 ```

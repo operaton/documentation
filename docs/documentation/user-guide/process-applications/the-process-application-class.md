@@ -12,8 +12,8 @@ menu:
 
 You can delegate the bootstrapping of the process engine and process deployment to a process application class. The basic ProcessApplication functionality is provided by the `org.operaton.bpm.application.AbstractProcessApplication` base class. Based on this class there is a set of environment-specific sub classes that realize integration within a specific environment:
 
-* **ServletProcessApplication**: To be used for process applications in a Servlet container like Apache Tomcat.
-* **JakartaServletProcessApplication**: To be used for process applications in a Jakarta Servlet 5.0+ container like WildFly 27 and above.
+* **JakartaServletProcessApplication**: To be used for process applications in a Jakarta Servlet container like Apache Tomcat or WildFly.
+* **ServletProcessApplication**: Deprecated duplicate of the `JakartaServletProcessApplication`. Use the `JakartaServletProcessApplication` instead.
 * **EjbProcessApplication**: To be used in a Java EE application server like IBM WebSphere Application Server.
 * **JakartaEjbProcessApplication**: To be used in a Jakarta EE 9+ application server like Wildfly 27+.
 * **EmbeddedProcessApplication**: To be used when embedding the process engine in an ordinary Java SE application.
@@ -23,16 +23,19 @@ In the following section, we walk through the different implementations and disc
 
 ## The ServletProcessApplication and JakartaServletProcessApplication
 
-:::note[Jakarta Servlet environments]
-  The `JakartaServletProcessApplication` can only be used in environments working with Jakarta Servlet 5.0 and above like WildFly 27+.
-  The mechanisms described herein for the `ServletProcessApplication` apply in the same way.
+:::warning[ServletProcessApplication is deprecated]
+  Since the `javax` namespace was removed, the `ServletProcessApplication` is a duplicate of the `JakartaServletProcessApplication`.
+  It is deprecated since Operaton 2.3. Extend the `JakartaServletProcessApplication` instead.
+
+  Since Operaton 2.3, subclasses of the `ServletProcessApplication` are detected in the same way, in a Servlet container
+  like Apache Tomcat as well as in WildFly. Earlier versions do not pick them up automatically.
 :::
 
 **Supported on:** Apache Tomcat, Wildfly. The Servlet process application is supported on all containers. Read the [note about Servlet Process Application and EJB/Java EE containers](#using-servlet-process-applications-inside-an-ejbjakarta-eejava-ee-container-such-as-wildfly)
 
 **Packaging**: WAR (or embedded WAR inside EAR)
 
-The `ServletProcessApplication` class is the base class for developing process applications based on the Servlet Specification (Java Web Applications). The servlet process application implements the Java EE `javax.servlet.ServletContextListener` interface which allows it to participate in the deployment lifecycle of your Web application
+The `JakartaServletProcessApplication` class is the base class for developing process applications based on the Jakarta Servlet Specification (Java Web Applications). The servlet process application implements the `jakarta.servlet.ServletContextListener` interface which allows it to participate in the deployment lifecycle of your Web application
 
 The following is an example of a Servlet Process Application:
 
@@ -40,10 +43,10 @@ The following is an example of a Servlet Process Application:
 package org.operaton.bpm.example.loanapproval;
 
 import org.operaton.bpm.application.ProcessApplication;
-import org.operaton.bpm.application.impl.ServletProcessApplication;
+import org.operaton.bpm.application.impl.JakartaServletProcessApplication;
 
 @ProcessApplication("Loan Approval App")
-public class LoanApprovalApplication extends ServletProcessApplication {
+public class LoanApprovalApplication extends JakartaServletProcessApplication {
   // empty implementation
 }
 ```
@@ -51,9 +54,9 @@ public class LoanApprovalApplication extends ServletProcessApplication {
 Notice the `@ProcessApplication` annotation. This annotation fulfills two purposes:
 
 * **provide the name of the ProcessApplication**: You can provide a custom name for your process application using the annotation: `@ProcessApplication("Loan Approval App")`. If no name is provided, a name is automatically detected. In case of a servlet process application, the name of the `ServletContext` is used.
-* **trigger auto-deployment**. In a Servlet 3.0 container, the annotation is sufficient for making sure that the process application is automatically picked up by the servlet container and automatically added as a ServletContextListener to the Servlet Container deployment. This functionality is realized by a `javax.servlet.ServletContainerInitializer` implementation named `org.operaton.bpm.application.impl.ServletProcessApplicationDeployer` which is located in the operaton-engine module. The implementation works for both embedded deployment of the operaton-engine.jar as a web application library in the `WEB-INF/lib` folder of your WAR file, or for the deployment of the operaton-engine.jar as a shared library in the shared library (e.g., Apache Tomcat global `lib/` folder) directory of your application server. The Servlet 3.0 Specification foresees both deployment scenarios. In case of embedded deployment, the `ServletProcessApplicationDeployer` is notified once, when the web application is deployed. In case of deployment as a shared library, the `ServletProcessApplicationDeployer` is notified for each WAR file containing a class annotated with `@ProcessApplication` (as required by the Servlet 3.0 Specification).
+* **trigger auto-deployment**. In a Jakarta Servlet container, the annotation is sufficient for making sure that the process application is automatically picked up by the servlet container and automatically added as a ServletContextListener to the Servlet Container deployment. This functionality is realized by a `jakarta.servlet.ServletContainerInitializer` implementation named `org.operaton.bpm.application.impl.JakartaServletProcessApplicationDeployer` which is located in the operaton-engine module. The implementation works for both embedded deployment of the operaton-engine.jar as a web application library in the `WEB-INF/lib` folder of your WAR file, or for the deployment of the operaton-engine.jar as a shared library in the shared library (e.g., Apache Tomcat global `lib/` folder) directory of your application server. The Jakarta Servlet Specification foresees both deployment scenarios. In case of embedded deployment, the `JakartaServletProcessApplicationDeployer` is notified once, when the web application is deployed. In case of deployment as a shared library, the `JakartaServletProcessApplicationDeployer` is notified for each WAR file containing a class annotated with `@ProcessApplication` (as required by the Jakarta Servlet Specification).
 
-This means that in case you deploy to a Servlet 3.0 compliant container (such as Apache Tomcat) annotating your class with `@ProcessApplication` is sufficient.
+This means that in case you deploy to a Jakarta Servlet container (such as Apache Tomcat) annotating your class with `@ProcessApplication` is sufficient.
 
 :::note
   [Operaton Starter](../../user-guide/process-applications/operaton-starter.md) generates a complete running project for a process application.
@@ -61,13 +64,12 @@ This means that in case you deploy to a Servlet 3.0 compliant container (such as
 
 ### Using Servlet process applications inside an EJB/Jakarta EE/Java EE container such as Wildfly
 
-You can use the `ServletProcessApplication` inside an EJB / Java EE container such as Wildfly 26 and below.
-In Jakarta EE 9+ containers like WildFly 27 and above, you need to use the `JakartaServletProcessApplication`.
+You can use the `JakartaServletProcessApplication` inside a Jakarta EE container such as WildFly.
 
 Process application bootstrapping and deployment will work in the same way as in a Servlet container.
 However, you will not be able to use all Jakarta EE/Java EE features at runtime. In contrast to the
-`EjbProcessApplication` (see the next section), the `ServletProcessApplication` and `JakartaServletProcessApplication`
-do not perform proper Jakarta EE/Java EE cross-application context switching. When the process engine invokes Java
+`EjbProcessApplication` (see the next section), the `JakartaServletProcessApplication`
+does not perform proper Jakarta EE/Java EE cross-application context switching. When the process engine invokes Java
 Delegates from your application, only the Context Class Loader of the current Thread is set to the classloader of your application.
 This does allow the process engine to resolve Java Delegate implementations from your application but the container will not
 perform an EE context switch to your application. As a consequence, if you use the Servlet process application inside a
@@ -205,7 +207,7 @@ public class MyEjbProcessApplication extends EjbProcessApplication {
 }
 ```
 
-Furthermore, to provide the servlet context path a custom Java EE `javax.servlet.ServletContextListener` must be added to your application. Inside your custom implementation of the `ServletContextListener` you have to
+Furthermore, to provide the servlet context path a custom `jakarta.servlet.ServletContextListener` must be added to your application. Inside your custom implementation of the `ServletContextListener` you have to
 
 * inject your custom EJB process application using the `@EJB` annotation,
 * resolve the servlet context path and
@@ -236,9 +238,9 @@ Finally, the custom `ProcessArchiveServletContextListener` has to be added to yo
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app version="2.5" xmlns="http://java.sun.com/xml/ns/javaee"
+<web-app version="6.1" xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd">
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd">
 
   <listener>
     <listener-class>org.my.project.ProcessArchiveServletContextListener</listener-class>

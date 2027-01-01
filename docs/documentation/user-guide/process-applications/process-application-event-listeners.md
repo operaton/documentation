@@ -21,7 +21,7 @@ When using the process application API, the process engine makes sure that Event
 On top of the Execution and Task Listeners which are [explicitly configured in the BPMN 2.0 XML](../../user-guide/process-engine/delegation-code.md#execution-listener), the process application API supports defining a global ExecutionListener and a global TaskListener which are notified about *all events* happening in the processes deployed by a process application:
 ```java
     @ProcessApplication
-    public class InvoiceProcessApplication extends ServletProcessApplication {
+    public class InvoiceProcessApplication extends JakartaServletProcessApplication {
 
       public TaskListener getTaskListener() {
         return new TaskListener() {

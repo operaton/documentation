@@ -67,7 +67,7 @@ To evaluate the *Beverages* decision, we extend the existing method in your Appl
 package org.operaton.bpm.getstarted.dmn;
 
 @ProcessApplication("Dinner App DMN")
-public class DinnerApplication extends ServletProcessApplication
+public class DinnerApplication extends JakartaServletProcessApplication
 {
 
   protected final static Logger LOGGER = Logger.getLogger(DinnerApplication.class.getName());
