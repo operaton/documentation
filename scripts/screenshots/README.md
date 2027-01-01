@@ -66,6 +66,24 @@ the difference to a noise budget rather than to zero.
 Webapps Neo pictures show process definition IDs, which are minted at deployment. They
 are stable while the engine lives, and change when the stack is torn down and re-seeded.
 
+## Annotations
+
+Many inherited pictures carry hand-drawn marks: a labelled box with an arrow, a yellow
+wash over the region the prose talks about, a hatched box where a plugin renders. A shot
+reproduces them with `annotations` — `{ highlight }`, `{ hatch }` and
+`{ callout, target, box }` — which are drawn into the page just before the capture, so
+they are as reproducible as the screen beneath them and follow the element they point at.
+A target is a selector, or a rectangle where no element covers the region. The Tasklist
+plugin points are the application's own `<view>` elements, so their hatches mark exactly
+where a plugin renders. The hatch is opaque, as in the inherited pictures, and drawn in the
+documentation site's own blue (`--ifm-color-primary`, #0f7b9d): it stands in
+for the plugin's content, and a see-through hatch over the page's own fields looks like a
+rendering fault.
+
+A detail crop — a few hundred pixels cut out of a full screen — sets `viewport` to the
+full screen and `clipX`/`clipY` to the cut, because the applications lay out differently
+in a narrow window.
+
 ## What is not captured
 
 The screens catalogued in [operaton/documentation#285](https://github.com/operaton/documentation/issues/285)

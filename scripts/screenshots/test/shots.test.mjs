@@ -71,3 +71,46 @@ test("rejects a new: true shot without dimensions", () => {
     /missing height/,
   );
 });
+
+// Annotations reproduce the hand-drawn marks of the inherited pictures; a
+// malformed one should fail before a browser starts, not draw nothing.
+test("accepts well-formed annotations", () => {
+  assert.doesNotThrow(() =>
+    validateShots(
+      [
+        shot({
+          asset: "documentation/webapps/neo/processes.png",
+          new: true,
+          annotations: [
+            { highlight: ".tasks-list" },
+            { hatch: { x: 0, y: 0, width: 10, height: 10 } },
+            { callout: "Filters", target: ".filters", box: { x: 50, y: 340, width: 110, height: 60 } },
+          ],
+        }),
+      ],
+      root,
+    ),
+  );
+});
+
+test("rejects an annotation that is two kinds at once", () => {
+  assert.throws(
+    () =>
+      validateShots(
+        [shot({ asset: "documentation/webapps/neo/processes.png", new: true, annotations: [{ highlight: "a", hatch: "b" }] })],
+        root,
+      ),
+    /exactly one of/,
+  );
+});
+
+test("rejects a callout without a box", () => {
+  assert.throws(
+    () =>
+      validateShots(
+        [shot({ asset: "documentation/webapps/neo/processes.png", new: true, annotations: [{ callout: "Filters", target: ".filters" }] })],
+        root,
+      ),
+    /needs a box/,
+  );
+});
