@@ -63,8 +63,47 @@ glyphs a fraction of a pixel apart from one render to the next — 13 pixels of 
 so a re-run can rewrite that file with a visually identical picture. The test suite pins
 the difference to a noise budget rather than to zero.
 
+Two Admin screens show data the engine produces as it runs, and change from run to
+run: `admin-diagnostics.png` lists an installation ID and command counters, and
+`admin-execution-metrics.png` the last twelve months up to today. The authorization
+crops are otherwise stable to within a few levels of anti-aliasing on box shadows,
+which no eye sees.
+
+A chart grows its bars in an animation timed by `Date.now()`, which the frozen clock
+would hold at its first frame. A `tick` step moves the frozen clock on by a fixed amount,
+so the animation finishes and the picture stays reproducible.
+
 Webapps Neo pictures show process definition IDs, which are minted at deployment. They
 are stable while the engine lives, and change when the stack is torn down and re-seeded.
+
+## Annotations
+
+Many inherited pictures carry hand-drawn marks: a labelled box with an arrow, a yellow
+wash over the region the prose talks about, a hatched box where a plugin renders. A shot
+reproduces them with `annotations` — `{ highlight }`, `{ hatch }` and
+`{ callout, target, box }` — which are drawn into the page just before the capture, so
+they are as reproducible as the screen beneath them and follow the element they point at.
+A target is a selector, or a rectangle where no element covers the region. The Tasklist
+plugin points are the application's own `<view>` elements, so their hatches mark exactly
+where a plugin renders. The hatch is opaque, as in the inherited pictures, and drawn in the
+documentation site's own blue (`--ifm-color-primary`, #0f7b9d): it stands in
+for the plugin's content, and a see-through hatch over the page's own fields looks like a
+rendering fault.
+
+A detail crop — a few hundred pixels cut out of a full screen — sets `viewport` to the
+full screen and `clipX`/`clipY` to the cut, because the applications lay out differently
+in a narrow window.
+
+## Admin data
+
+The Admin pages walk through users *lemmy* and *ozzy* in a *support* group, tenants
+*tenantOne* and *tenantTwo*, and rules for an *accounting* group; the seed creates the
+users, the group and the tenants. It does not create *accounting*: an authorization may
+name a group that does not exist, and the group would change how Tasklist renders the
+invoice tasks' candidate groups. Most authorization pictures show a rule while it is
+being entered, so the shot types it in and `blur`s the last field, which drops the focus
+ring and scrolls a long ID back to its start. A `fill` value may be an async function,
+for an ID the engine minted, such as a filter's or a process instance's.
 
 ## What is not captured
 

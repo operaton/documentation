@@ -1,10 +1,19 @@
 // Shot definitions: one declarative entry per existing screenshot.
 //
-// A Shot is { asset, url, waitFor, width, height, clipY?, steps?, new? }.
+// A Shot is { asset, url, waitFor, width, height, clipX?, clipY?, viewport?,
+//             steps?, annotations?, new? }.
 //   asset    path relative to docs/assets/ — the picture this shot replaces
 //   url      path relative to the engine's base URL
 //   waitFor  selector that must appear before the screen counts as loaded
-//   steps    optional [{ click?, fill?, value?, press?, waitFor? }], in order
+//   clipX/Y  offset of the picture within the window, for a detail crop
+//   viewport optional { width, height } of the window, when it is larger than
+//            the picture; by default the window just fits the clip
+//   steps    optional [{ click?, fill?, value?, select?, option?, press?,
+//            scrollTop?, hover?, blur?, tick?, waitFor? }], in order; tick
+//            moves the frozen clock on by that many ms; a fill's value may be
+//            an async function, for an ID the engine minted
+//   annotations optional marks drawn over the screen — see annotate() in
+//            browser.mjs: { highlight }, { hatch }, { callout, target, box, to? }
 //   new      true for a picture that is not in the docs yet (a Neo preview);
 //            width and height are then authoritative instead of checked
 //
@@ -53,6 +62,8 @@ export function validateShots(shots, repoRoot) {
     if (seen.has(shot.asset)) throw new Error(`duplicate asset path: ${shot.asset}`);
     seen.add(shot.asset);
 
+    for (const mark of shot.annotations ?? []) validateAnnotation(shot, mark);
+
     const out = resolveOutputPath(shot, repoRoot);
     // A `new: true` shot has no picture to replace — a Neo preview, say — so
     // its declared dimensions are authoritative rather than checked.
@@ -70,5 +81,22 @@ export function validateShots(shots, repoRoot) {
           `${actual.width}x${actual.height} — a replacement matches its original's dimensions`,
       );
     }
+  }
+}
+
+const isRect = (r) => r !== null && typeof r === "object" && ["x", "y", "width", "height"].every((k) => typeof r[k] === "number");
+
+/** An annotation is exactly one kind of mark, aimed at a selector or a rectangle. */
+function validateAnnotation(shot, mark) {
+  const kinds = ["highlight", "hatch", "callout"].filter((k) => mark[k] !== undefined);
+  if (kinds.length !== 1) {
+    throw new Error(`shot ${shot.asset}: an annotation needs exactly one of highlight, hatch, callout`);
+  }
+  const target = mark.highlight ?? mark.hatch ?? mark.target;
+  if (typeof target !== "string" && !isRect(target)) {
+    throw new Error(`shot ${shot.asset}: annotation target must be a selector or {x, y, width, height}`);
+  }
+  if (mark.callout !== undefined && !isRect(mark.box)) {
+    throw new Error(`shot ${shot.asset}: callout "${mark.callout}" needs a box {x, y, width, height}`);
   }
 }
